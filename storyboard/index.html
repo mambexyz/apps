@@ -138,7 +138,9 @@ select{font:inherit;font-size:13px;color:var(--ink);background:var(--p2);border:
 #pOnion{width:300px}
 .lr.ah{background:#1f1f1f;cursor:default;color:var(--dim);font-size:11px;letter-spacing:.6px;text-transform:uppercase}
 .lr.ah .ln{padding-left:10px}
-.lr.ah button{height:26px;padding:0 8px;border-radius:6px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--acc)}
+.lr.ah button{height:26px;padding:0 7px;border-radius:6px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--acc)}
+.lr.ah button[data-a="arec"]{color:#ff6b5b}
+.lr.ah button.recon{color:#fff;background:#c62f22;font-variant-numeric:tabular-nums}
 .lr.tr.on{background:#22282f}
 .lr.tr.on .ln{color:#8fdde2;font-weight:600}
 .lb.muted{color:#ff9b9b}
@@ -1322,6 +1324,7 @@ function start() {
   dirty = true; req(); requestAnimationFrame(tick);
 }
 function stop() {
+  if (rec) recStop();
   if (!playing) return;
   playing = false; audioStop(); $("#fPlay").innerHTML = PLAY; $("#fPlay").setAttribute("aria-label", "Reproducir");
   dirty = true; req(); save();
@@ -1334,7 +1337,7 @@ function tick() {
   const [a, b] = bounds(), now = clock(), at = () => playF0 + Math.floor(Math.max(0, now - playT0) * doc.fps / 1000);
   let n = at();
   if (n > b) {
-    if (!doc.loop) { setFrame(b, true); stop(); return; }
+    if (!doc.loop || rec) { setFrame(b, true); stop(); return; }
     // next lap starts exactly where this one ended
     playT0 += (b + 1 - playF0) * 1000 / doc.fps; playF0 = a;
     if (now - playT0 > (b - a + 1) * 1000 / doc.fps) playT0 = now;
@@ -1472,7 +1475,7 @@ for (const t of ["touchstart", "touchmove"]) tlc.addEventListener(t, e => e.prev
 function buildLayers() {
   const rows = [...doc.layers].reverse();
   $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span><button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
-    + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span><button data-a="aimp">＋ Audio</button></div>`)
+    + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("");
   $$("#llist .lr[data-id] .ln").forEach((el, i) => el.textContent = (rows[i].ref ? "▣ " : "") + rows[i].name);
   $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
@@ -1486,7 +1489,7 @@ function updVar() {
 $("#llist").addEventListener("click", e => {
   const row = e.target.closest(".lr"); if (!row) return;
   const a = e.target.closest("[data-a]");
-  if (row.classList.contains("ah")) { if (a) { closePops(); $("#aFile").click(); } return; }
+  if (row.classList.contains("ah")) { if (a) { closePops(); if (a.dataset.a === "arec") recToggle(); else $("#aFile").click(); } return; }
   if (row.dataset.t) {
     const t = doc.tracks.find(x => x.id === row.dataset.t); if (!t) return;
     actTrack = t.id;
@@ -1700,12 +1703,12 @@ function trackFor(t0, t1) {
   const t = { id: uid(), name: `Audio ${doc.tracks.length + 1}`, mute: false, v: 1, clips: [] };
   doc.tracks.push(t); return t;
 }
-async function importAudio(files) {
+async function importAudio(files, at0, msg) {
   const A = actx();
   if (!A) return toast("Este navegador no reproduce audio");
   wake(); stop();
-  let at = doc.frame / doc.fps, n = 0, grew = false;
-  toast("Importando audio…");
+  let at = at0 ?? doc.frame / doc.fps, n = 0, grew = false;
+  toast(msg ? "Guardando la grabación…" : "Importando audio…");
   for (const f of files) {
     try {
       const data = await f.arrayBuffer(), buf = await decode(A, data.slice(0)), src = uid();
@@ -1721,7 +1724,51 @@ async function importAudio(files) {
   }
   if (!n) return;
   buildLayers(); save();
-  toast(`${n > 1 ? `${n} audios importados` : `Audio importado: ${selClip.name}`}${grew ? " · alargué la escena para que quepa" : ""}`);
+  toast(`${msg || (n > 1 ? `${n} audios importados` : `Audio importado: ${selClip.name}`)}${grew ? " · alargué la escena para que quepa" : ""}`);
+}
+
+// ----- recording from the microphone -----
+// Recording plays the scene from the playhead (picture and the other audio) so you can act to it;
+// the take lands on a free track exactly where playback started. Headphones avoid recording the speakers.
+let rec = null;
+const recTime = () => { const t = rec ? Math.floor((performance.now() - rec.wall) / 1000) : 0; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+function recToggle() { if (rec) stop(); else recStart(); }
+async function recStart() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return toast("Este navegador no deja grabar audio");
+  stop(); wake();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { return toast("Sin permiso para usar el micrófono · revísalo en Ajustes › Safari"); }
+  const type = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+  let mr;
+  try { mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined); }
+  catch (e) { stream.getTracks().forEach(t => t.stop()); return toast("No se pudo empezar a grabar"); }
+  const chunks = [];
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec = { mr, stream, chunks, doc, wall: performance.now(), t0: 0, timer: 0 };
+  mr.start(250);
+  start();  // play from the playhead
+  rec.t0 = playF0 / doc.fps;
+  rec.timer = setInterval(() => { const b = $("#recB"); if (b) b.textContent = `■ ${recTime()}`; }, 250);
+  buildLayers();
+  toast("Grabando · toca ■ o pausa para parar");
+}
+function recStop() {
+  const r = rec;
+  rec = null;
+  clearInterval(r.timer);
+  r.mr.onstop = async () => {
+    r.stream.getTracks().forEach(t => t.stop());
+    buildLayers();
+    const mime = (r.mr.mimeType || r.chunks[0] && r.chunks[0].type || "audio/mp4").split(";")[0];
+    const blob = new Blob(r.chunks, { type: mime });
+    if (!blob.size) return toast("La grabación salió vacía");
+    if (doc !== r.doc) return toast("Grabación descartada: cambiaste de escena");
+    const n = doc.tracks.reduce((m, t) => m + t.clips.filter(c => /^Voz \d+$/.test(c.name)).length, 0) + 1;
+    const ext = mime.includes("webm") ? "webm" : mime.includes("ogg") ? "ogg" : "m4a";
+    await importAudio([new File([blob], `Voz ${n}.${ext}`, { type: mime })], r.t0, `Grabación añadida: Voz ${n}`);
+  };
+  try { r.mr.stop(); } catch (e) { r.stream.getTracks().forEach(t => t.stop()); buildLayers(); }
 }
 $("#aFile").addEventListener("change", e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) importAudio(fs); });
 
