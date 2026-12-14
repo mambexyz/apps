@@ -146,6 +146,9 @@ body.clean .selbar,body.home .selbar{display:none}
 #pXf{width:340px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
 #pXf .row{grid-template-columns:84px minmax(0,1fr) 52px}
 #pXf .btnrow .tb{height:34px;font-size:12px}
+.curve{margin:8px 0 4px;background:#1b1b1b;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.curve canvas{width:100%;height:170px;display:block;touch-action:none;cursor:pointer}
+.curve.off{opacity:.45;pointer-events:none}
 #pText{width:340px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
 #pText .row{grid-template-columns:84px minmax(0,1fr) 46px}
 #pText .btnrow .tb{height:34px;font-size:12px}
@@ -378,7 +381,9 @@ body.sf .tlw{display:none}
   <div class="row"><span>Opacidad</span><input type="range" id="fO" min="0" max="100" step="1"><output id="oFO"></output></div>
   <div class="row"><span>Tinte</span><input type="range" id="fTA" min="0" max="100" step="1"><output id="oFTA"></output></div>
   <div class="btnrow"><button class="tb" id="fTC"><span class="dot" id="fDot"></span>Tinte = color actual</button></div>
-  <div class="row"><span>Hacia el siguiente</span><select id="fE"></select><output></output></div>
+  <div class="row"><span>Curva hacia el siguiente</span><select id="fE"></select><output></output></div>
+  <div class="curve" id="fCurveBox"><canvas id="fCurve"></canvas></div>
+  <div class="btnrow"><button class="tb" id="fSaveCurve">Guardar curva</button><button class="tb" id="fDelCurve">Borrar curva guardada</button></div>
   <div class="btnrow"><button class="tb" id="fKey">◆ Keyframe aquí</button><button class="tb" id="fDelKey">Quitar keyframe</button></div>
   <p class="note" id="fNote"></p>
   <div class="btnrow"><button class="tb danger" id="fClear">Quitar animación</button></div>
@@ -476,7 +481,8 @@ try {
   if (d && d.doc && Array.isArray(d.doc.layers) && d.doc.layers.length) doc = docFrom(d.doc);
   else if (d && Array.isArray(d.strokes)) doc.layers[0].keys[0].strokes = d.strokes.filter(okStroke);
   if (d && d.S) {
-    for (const k of ["brush", "color", "smooth", "sens", "penOnly", "penOnlySet", "paper", "auto", "recent"]) if (k in d.S) S[k] = d.S[k];
+    for (const k of ["brush", "color", "smooth", "sens", "penOnly", "penOnlySet", "paper", "auto", "recent", "selMode", "xfLock", "easeUser"]) if (k in d.S) S[k] = d.S[k];
+    S.easeUser = (Array.isArray(S.easeUser) ? S.easeUser : []).filter(u => u && Array.isArray(u.cb) && u.cb.length === 4 && u.cb.every(Number.isFinite)).map(u => ({ n: String(u.n || "Curva").slice(0, 24), cb: u.cb })).slice(0, 16);
     if (d.S.set) for (const k in d.S.set) if (S.set[k]) Object.assign(S.set[k], d.S.set[k]);
     if (d.S.onion) Object.assign(S.onion, d.S.onion);
     if (!BR[S.brush]) S.brush = "ink";
@@ -501,11 +507,13 @@ function textFrom(T) {
 }
 // A layer's motion: a pivot (layer coordinates) and keyframes of position (where the pivot sits), rotation, size, opacity and tint.
 function xfFrom(X) {
-  const n = (v, d) => Number.isFinite(+v) ? +v : d, eases = ["io", "lin", "out", "in", "back", "hold"];
+  const n = (v, d) => Number.isFinite(+v) ? +v : d, eases = ["io", "soft", "lin", "out", "in", "back", "anti", "hold", "custom"];
+  const cbOk = c => Array.isArray(c) && c.length === 4 && c.every(v => Number.isFinite(+v));
   const keys = (Array.isArray(X.keys) ? X.keys : []).filter(k => k && Number.isFinite(+k.f)).map(k => ({
     f: Math.max(0, Math.round(k.f)), x: n(k.x, 0), y: n(k.y, 0), r: clampv(n(k.r, 0), -3600, 3600),
     sx: clampv(n(k.sx, 1), -20, 20), sy: clampv(n(k.sy, 1), -20, 20), o: clampv(n(k.o, 1), 0, 1),
-    tc: /^#[0-9a-f]{6}$/i.test(k.tc) ? k.tc : "#ff9500", ta: clampv(n(k.ta, 0), 0, 1), e: eases.includes(k.e) ? k.e : "io",
+    tc: /^#[0-9a-f]{6}$/i.test(k.tc) ? k.tc : "#ff9500", ta: clampv(n(k.ta, 0), 0, 1), e: eases.includes(k.e) && (k.e !== "custom" || cbOk(k.cb)) ? k.e : "io",
+    ...(k.e === "custom" && cbOk(k.cb) ? { cb: [clampv(+k.cb[0], 0, 1), clampv(+k.cb[1], -1, 2), clampv(+k.cb[2], 0, 1), clampv(+k.cb[3], -1, 2)] } : {}),
   })).sort((a, b) => a.f - b.f);
   return { px: n(X.px, 0), py: n(X.py, 0), keys: keys.filter((k, i) => !i || k.f !== keys[i - 1].f) };
 }
@@ -553,7 +561,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
 // settings go to localStorage; the open scene or styleframe goes to IndexedDB under its id
 function saveNow() {
   clearTimeout(saveT); saveT = 0;
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 4, S: { brush: S.brush, color: S.color, smooth: S.smooth, sens: S.sens, penOnly: S.penOnly, penOnlySet: S.penOnlySet, recent: S.recent, paper: S.paper, onion: S.onion, auto: S.auto, set: S.set } })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 4, S: { brush: S.brush, color: S.color, smooth: S.smooth, sens: S.sens, penOnly: S.penOnly, penOnlySet: S.penOnlySet, recent: S.recent, paper: S.paper, onion: S.onion, auto: S.auto, set: S.set, selMode: S.selMode, xfLock: S.xfLock, easeUser: S.easeUser } })); } catch (e) {}
   if (!inEditor) return Promise.resolve();
   return idb.put("docs", doc.id, doc).catch(() => { if (!saveWarned) { saveWarned = true; toast("No se pudo guardar el dibujo en este navegador"); } });
 }
@@ -1865,15 +1873,17 @@ new ResizeObserver(() => { updVar(); tlDirty(); }).observe($("#tl"));
 
 
 // ---------- motion: layers and groups with animated position, rotation, size, opacity and tint ----------
-const EASES = [["io", "Suave"], ["lin", "Lineal"], ["out", "Frenar al llegar"], ["in", "Acelerar al salir"], ["back", "Rebote"], ["hold", "Salto (sin transición)"]];
-function easeT(e, t) {
-  if (e === "lin") return t;
-  if (e === "in") return t * t * t;
-  if (e === "out") return 1 - (1 - t) ** 3;
-  if (e === "back") return 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
-  if (e === "hold") return 0;
-  return t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const EASES = [["io", "Suave (entra y sale)"], ["soft", "Natural"], ["lin", "Lineal"], ["out", "Frenar al llegar"], ["in", "Acelerar al salir"], ["back", "Pasarse y volver"], ["anti", "Anticipación"], ["hold", "Salto (sin transición)"]];
+const EASE_CB = { lin: [0, 0, 1, 1], io: [.65, 0, .35, 1], soft: [.25, .1, .25, 1], out: [.33, 1, .68, 1], in: [.32, 0, .67, 0], back: [.34, 1.56, .64, 1], anti: [.36, 0, .66, -.56] };
+// y of a cubic Bézier (0,0)-(x1,y1)-(x2,y2)-(1,1) at x = p
+function bez(cb, p) {
+  const [x1, y1, x2, y2] = cb, B = (a, b, t) => 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t;
+  let lo = 0, hi = 1, t = p;
+  for (let i = 0; i < 40; i++) { if (B(x1, x2, t) < p) lo = t; else hi = t; t = (lo + hi) / 2; }
+  return B(y1, y2, t);
 }
+const curveOf = k => k.e === "custom" && k.cb ? k.cb : EASE_CB[k.e] || EASE_CB.io;
+const easeK = (k, t) => k.e === "hold" ? 0 : bez(curveOf(k), t);
 function mixHex(a, b, t) {
   const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), ch = s => Math.round(((A >> s) & 255) * (1 - t) + ((B >> s) & 255) * t);
   return "#" + ((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0");
@@ -1887,8 +1897,8 @@ function xfAt(l, f) {
   if (i < 0) return { ...ks[0] };
   const a = ks[i], b = ks[i + 1];
   if (!b || a.f === f) return { ...a };
-  const t = easeT(a.e, (f - a.f) / (b.f - a.f)), L = (p, q) => p + (q - p) * t;
-  return { x: L(a.x, b.x), y: L(a.y, b.y), r: L(a.r, b.r), sx: L(a.sx, b.sx), sy: L(a.sy, b.sy), o: clamp(L(a.o, b.o), 0, 1), ta: clamp(L(a.ta, b.ta), 0, 1), tc: mixHex(a.tc, b.tc, clamp(t, 0, 1)), e: a.e };
+  const t = easeK(a, (f - a.f) / (b.f - a.f)), L = (p, q) => p + (q - p) * t;
+  return { x: L(a.x, b.x), y: L(a.y, b.y), r: L(a.r, b.r), sx: L(a.sx, b.sx), sy: L(a.sy, b.sy), o: clamp(L(a.o, b.o), 0, 1), ta: clamp(L(a.ta, b.ta), 0, 1), tc: mixHex(a.tc, b.tc, clamp(t, 0, 1)), e: a.e, ...(a.cb ? { cb: [...a.cb] } : {}) };
 }
 const xfMat = (l, v) => new DOMMatrix().translate(v.x, v.y).rotate(v.r).scale(v.sx, v.sy).translate(-l.xf.px, -l.xf.py);
 const layerMat = (l, f = doc.frame) => { const v = xfAt(l, f); return v ? xfMat(l, v) : null; };
@@ -2219,7 +2229,96 @@ function drawXfKeys(c, l, y, act) {
 }
 
 // ----- the motion panel -----
-$("#fE").innerHTML = EASES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+// the easing menu: presets, the user's saved curves, and "custom" when the handles were moved
+function buildEaseMenu() {
+  const u = S.easeUser || [];
+  $("#fE").innerHTML = EASES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")
+    + (u.length ? `<optgroup label="Mis curvas">${u.map((c, i) => `<option value="u:${i}">★ ${c.n.replace(/[<&]/g, "")}</option>`).join("")}</optgroup>` : "")
+    + `<option value="custom">Personalizada</option>`;
+}
+buildEaseMenu();
+const segKey = l => l && l.xf ? [...l.xf.keys].reverse().find(k => k.f <= doc.frame) : null;
+const segOk = (l, k) => k && k !== l.xf.keys[l.xf.keys.length - 1];
+const sameCb = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-3);
+function easeValue(k) {
+  if (k.e !== "custom") return k.e;
+  const i = (S.easeUser || []).findIndex(u => sameCb(u.cb, k.cb));
+  return i >= 0 ? `u:${i}` : "custom";
+}
+// graph: time to the right, progress upward; the dashed lines are 0 % and 100 %
+const CV = { pad: 22, lo: -.6, hi: 1.6 };
+function curveGeom() {
+  const c = $("#fCurve"), w = c.clientWidth || 300, h = c.clientHeight || 170, r = Math.min(window.devicePixelRatio || 1, 2);
+  if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
+  const X0 = CV.pad, X1 = w - CV.pad, Y = v => 8 + (CV.hi - v) / (CV.hi - CV.lo) * (h - 16);
+  return { c, w, h, r, X: t => X0 + (X1 - X0) * t, Y, iX: x => (x - X0) / (X1 - X0), iY: y => CV.hi - (y - 8) / (h - 16) * (CV.hi - CV.lo) };
+}
+function drawCurve() {
+  const g = curveGeom(), x = g.c.getContext("2d"), l = curLayer(), k = segKey(l), ok = !!l && !l.ref && segOk(l, k);
+  $("#fCurveBox").classList.toggle("off", !ok);
+  x.setTransform(g.r, 0, 0, g.r, 0, 0); x.clearRect(0, 0, g.w, g.h);
+  x.strokeStyle = "#3a3a3a"; x.lineWidth = 1; x.setLineDash([4, 4]);
+  for (const v of [0, 1]) { x.beginPath(); x.moveTo(g.X(0), g.Y(v)); x.lineTo(g.X(1), g.Y(v)); x.stroke(); }
+  x.setLineDash([]);
+  if (!ok) { x.fillStyle = "#9a9894"; x.font = "12px -apple-system, system-ui, sans-serif"; x.textAlign = "center"; x.fillText("Pon dos keyframes de movimiento para editar la curva", g.w / 2, g.h / 2); return; }
+  if (k.e === "hold") {
+    x.strokeStyle = "#5ab0ff"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(g.X(0), g.Y(0)); x.lineTo(g.X(1), g.Y(0)); x.lineTo(g.X(1), g.Y(1)); x.stroke(); return;
+  }
+  const cb = curveOf(k), p1 = [g.X(cb[0]), g.Y(cb[1])], p2 = [g.X(cb[2]), g.Y(cb[3])];
+  x.strokeStyle = "#ff9500"; x.lineWidth = 1.5;
+  x.beginPath(); x.moveTo(g.X(0), g.Y(0)); x.lineTo(p1[0], p1[1]); x.moveTo(g.X(1), g.Y(1)); x.lineTo(p2[0], p2[1]); x.stroke();
+  x.strokeStyle = "#5ab0ff"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(g.X(0), g.Y(0));
+  x.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], g.X(1), g.Y(1)); x.stroke();
+  x.fillStyle = "#ece9e4"; for (const q of [[g.X(0), g.Y(0)], [g.X(1), g.Y(1)]]) { x.beginPath(); x.arc(q[0], q[1], 3.5, 0, Math.PI * 2); x.fill(); }
+  x.fillStyle = "#ff9500"; for (const q of [p1, p2]) { x.beginPath(); x.arc(q[0], q[1], 8, 0, Math.PI * 2); x.fill(); }
+  // where the playhead sits on the curve
+  const nx = l.xf.keys[l.xf.keys.indexOf(k) + 1], t = (doc.frame - k.f) / (nx.f - k.f);
+  if (t > 0 && t < 1) { x.fillStyle = "#ff4d4d"; x.beginPath(); x.arc(g.X(t), g.Y(bez(cb, t)), 4, 0, Math.PI * 2); x.fill(); }
+}
+let curveDrag = null;
+$("#fCurve").addEventListener("pointerdown", e => {
+  const l = curLayer(), k = segKey(l);
+  if (!segOk(l, k) || k.e === "hold") return;
+  const g = curveGeom(), r = e.target.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, cb = curveOf(k);
+  const d1 = Math.hypot(px - g.X(cb[0]), py - g.Y(cb[1])), d2 = Math.hypot(px - g.X(cb[2]), py - g.Y(cb[3]));
+  curveDrag = { id: e.pointerId, h: d1 <= d2 ? 0 : 1, k, prev: snap(), moved: false };
+  e.target.setPointerCapture(e.pointerId); e.preventDefault();
+});
+$("#fCurve").addEventListener("pointermove", e => {
+  const d = curveDrag;
+  if (!d || d.id !== e.pointerId) return;
+  const g = curveGeom(), r = e.target.getBoundingClientRect(), cb = [...curveOf(d.k)];
+  const tx = clamp(Math.round(g.iX(e.clientX - r.left) * 100) / 100, 0, 1), ty = clamp(Math.round(g.iY(e.clientY - r.top) * 100) / 100, -1, 2);
+  if (d.h === 0) { cb[0] = tx; cb[1] = ty; } else { cb[2] = tx; cb[3] = ty; }
+  d.k.e = "custom"; d.k.cb = cb; d.moved = true;
+  $("#fE").value = easeValue(d.k); drawCurve(); dirty = true; req();
+});
+const curveUp = e => {
+  const d = curveDrag;
+  if (!d || d.id !== e.pointerId) return;
+  curveDrag = null;
+  if (d.moved) { pushUndo(d.prev); save(); syncXf(); }
+};
+$("#fCurve").addEventListener("pointerup", curveUp);
+$("#fCurve").addEventListener("pointercancel", curveUp);
+$("#fSaveCurve").addEventListener("click", () => {
+  const k = segKey(curLayer());
+  if (!k || k.e === "hold") return toast("Elige primero un tramo entre dos keyframes");
+  const u = S.easeUser || (S.easeUser = []);
+  if (u.length >= 16) return toast("Máximo 16 curvas guardadas");
+  const name = prompt("Nombre de la curva", `Curva ${u.length + 1}`);
+  if (!name) return;
+  u.push({ n: name.trim().slice(0, 24) || `Curva ${u.length + 1}`, cb: [...curveOf(k)] });
+  const prev = snap(); k.e = "custom"; k.cb = [...u[u.length - 1].cb]; pushUndo(prev);
+  buildEaseMenu(); syncXf(); save(); toast("Curva guardada: la encuentras en el menú, en todas tus escenas");
+});
+$("#fDelCurve").addEventListener("click", () => {
+  const v = $("#fE").value;
+  if (!v.startsWith("u:")) return toast("Elige en el menú una de tus curvas guardadas para borrarla");
+  const u = S.easeUser, i = +v.slice(2);
+  if (!confirm(`¿Borrar la curva guardada «${u[i].n}»? Las animaciones que la usan no cambian.`)) return;
+  u.splice(i, 1); buildEaseMenu(); syncXf(); save();
+});
 function openXf() {
   const l = curLayer();
   if (l.ref) return toast("Las referencias no se animan");
@@ -2239,8 +2338,10 @@ function syncXf() {
   set("#fSX", "#oFSX", Math.abs(vv.sx) * 100, `${Math.round(vv.sx * 100)} %`); set("#fSY", "#oFSY", Math.abs(vv.sy) * 100, `${Math.round(vv.sy * 100)} %`);
   set("#fO", "#oFO", vv.o * 100, `${Math.round(vv.o * 100)} %`); set("#fTA", "#oFTA", vv.ta * 100, `${Math.round(vv.ta * 100)} %`);
   $("#fDot").style.background = vv.tc; $("#fLock").classList.toggle("on", S.xfLock !== false);
-  const seg = [...keys].reverse().find(k => k.f <= doc.frame);
-  $("#fE").value = seg ? seg.e : "io"; $("#fE").disabled = !seg || seg === keys[keys.length - 1];
+  const seg = segKey(l);
+  $("#fE").value = seg ? easeValue(seg) : "io"; $("#fE").disabled = !segOk(l, seg);
+  $("#fSaveCurve").disabled = !segOk(l, seg) || seg.e === "hold"; $("#fDelCurve").disabled = !(S.easeUser || []).length;
+  requestAnimationFrame(drawCurve);
   $("#fDelKey").disabled = !here; $("#fClear").disabled = !keys.length;
   $("#fNote").textContent = !keys.length ? "Sin animación todavía. Pon un keyframe aquí, ve a otro fotograma y cambia la posición, el giro o el tamaño: el movimiento entre los dos se calcula solo."
     : here ? `Keyframe en el fotograma ${doc.frame + 1}. Los puntos azules de la línea de tiempo son los keyframes de movimiento: arrástralos para cambiar el tiempo.`
@@ -2259,9 +2360,13 @@ for (const id of ["#fX", "#fY", "#fR", "#fSX", "#fSY", "#fO", "#fTA"]) $(id).add
 $("#fTC").addEventListener("click", () => { const l = curLayer(), prev = snap(); setXfKey(l, { tc: S.color, ta: Math.max(curXf(l).ta, .5) }); pushUndo(prev); syncXf(); save(); });
 $("#fLock").addEventListener("click", () => { S.xfLock = S.xfLock === false; syncXf(); save(); });
 $("#fE").addEventListener("change", e => {
-  const l = curLayer(), seg = l.xf && [...l.xf.keys].reverse().find(k => k.f <= doc.frame);
+  const l = curLayer(), seg = segKey(l), v = e.target.value;
   if (!seg) return;
-  const prev = snap(); seg.e = e.target.value; pushUndo(prev); dirty = true; req(); tlDirty(); syncXf(); save();
+  const prev = snap();
+  if (v.startsWith("u:")) { seg.e = "custom"; seg.cb = [...S.easeUser[+v.slice(2)].cb]; }
+  else if (v === "custom") { seg.cb = [...curveOf(seg)]; seg.e = "custom"; }
+  else { seg.e = v; delete seg.cb; }
+  pushUndo(prev); dirty = true; req(); tlDirty(); syncXf(); save();
 });
 $("#fKey").addEventListener("click", () => { const l = curLayer(), prev = snap(); setXfKey(l, {}); pushUndo(prev); syncXf(); save(); toast(`Keyframe de movimiento en el fotograma ${doc.frame + 1}`); });
 $("#fDelKey").addEventListener("click", () => {
