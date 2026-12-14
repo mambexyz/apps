@@ -232,6 +232,7 @@ body.film #addR,body.film .lhead .lt{display:none}
 body.film .lhead{padding-left:2px}
 body.film .lhead .lbtns button{padding:0 4px}
 #pCam{width:330px}
+#lPcBox .row{grid-template-columns:76px minmax(0,1fr) 56px}
 #pCam .row{grid-template-columns:64px minmax(0,1fr) 56px}
 #pVClip,#pScenes{width:350px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
 #pVClip .row{grid-template-columns:84px minmax(0,1fr) 56px}
@@ -297,7 +298,7 @@ body.film .lhead .lbtns button{padding:0 4px}
 </div>
 
 <div class="pop low" id="pRef">
-  <h3>Añadir referencia</h3>
+  <h3>Añadir referencia o elemento</h3>
   <div id="refList"></div>
   <p class="note">Entra como capa bloqueada y semitransparente debajo del dibujo. Sirve de guía; no se exporta.</p>
 </div>
@@ -360,6 +361,13 @@ body.film .lhead .lbtns button{padding:0 4px}
   <div class="row" id="lDpRow" title="Parallax con la cámara: 0 se queda fija al cuadro, menos de 100 % es fondo lejano, más de 100 % es primer plano"><span>Profundidad</span><input type="range" id="lDp" min="0" max="2" step="0.05"><output id="oLDp"></output></div>
   <div class="btnrow"><button class="tb" id="lUp">Subir</button><button class="tb" id="lDown">Bajar</button><button class="tb danger" id="lDel">Borrar capa</button></div>
   <div class="btnrow"><button class="tb" id="lXf">Movimiento…</button><button class="tb" id="lUngroup">Desagrupar</button></div>
+  <div id="lPcBox">
+    <h3 style="margin-top:14px">Elemento animado</h3>
+    <div class="row"><span>Empieza</span><input type="range" id="lPcOff" min="0" step="1"><output id="oLPcOff"></output></div>
+    <div class="row"><span>Velocidad</span><select id="lPcSp"><option value="0.25">×0.25</option><option value="0.5">×0.5</option><option value="0.75">×0.75</option><option value="1">×1 (normal)</option><option value="1.5">×1.5</option><option value="2">×2</option><option value="3">×3</option></select><output></output></div>
+    <div class="btnrow"><button class="tb" id="lPcLoop">En bucle</button><button class="tb" id="lPcOpen">Abrir elemento</button></div>
+    <p class="note" id="lPcNote"></p>
+  </div>
 </div>
 
 <div class="pop low" id="pClip">
@@ -585,6 +593,11 @@ function textFrom(T) {
     cin: curveFrom(T.cin, "out"), cout: curveFrom(T.cout, "in"),
   };
 }
+// An animated element placed as a layer: which element (src), the frame where it starts (off), loop or hold its last frame, speed
+function pcFrom(C) {
+  const n = (v, d) => Number.isFinite(+v) ? +v : d;
+  return { src: String(C.src).replace(/[^a-z0-9]/gi, "").slice(0, 24), name: String(C.name || "Elemento").slice(0, 60), off: Math.max(0, Math.round(n(C.off, 0))), loop: C.loop !== false, sp: clampv(n(C.sp, 1), .1, 8) };
+}
 // The clips of a film's video track: which scene (src), where it sits in the film (t, d in film frames),
 // where it starts inside the scene (a, seconds), speed, transitions, fit and an animatable framing (xf, keys relative to the clip start).
 function vclipsFrom(C) {
@@ -625,6 +638,7 @@ function docFrom(D) {
         ...(l.grp ? { grp: true } : {}),
         ...(l.dp != null && Number.isFinite(+l.dp) && +l.dp !== 1 ? { dp: clampv(+l.dp, 0, 3) } : {}),
         ...(l.vt ? { vt: true, clips: vclipsFrom(l.clips) } : {}),
+        ...(l.pc && typeof l.pc === "object" && l.pc.src ? { pc: pcFrom(l.pc) } : {}),
         keys: (Array.isArray(l.keys) ? l.keys : []).filter(k => k && Number.isFinite(k.f)).map(k => ({ f: Math.max(0, Math.round(k.f)), strokes: (Array.isArray(k.strokes) ? k.strokes : []).filter(okStroke) })).sort((a, b) => a.f - b.f),
       })),
     };
@@ -997,6 +1011,7 @@ function renderScene(c) {
 function renderLayer(c, l) {
   if (l.vt) return drawVTrack(c, l);
   const v = xfAt(l, doc.frame), m = v && xfMat(l, v);
+  if (l.pc) return paintLayer(c, l, v, m, x => drawPc(x, l));
   if (l.text) return paintLayer(c, l, v, m, x => drawText(x, l, doc.frame), true);
   if (!offscreen && !playing && S.onion.on && l.id === doc.active) { c.save(); if (m) c.transform(m.a, m.b, m.c, m.d, m.e, m.f); onion(c, l, doc.frame); c.restore(); }
   const k = heldKey(l, doc.frame);
@@ -1637,6 +1652,7 @@ const tlDirty = () => { if (!tlRaf) tlRaf = requestAnimationFrame(() => { tlRaf 
 function canEdit() {
   const l = curLayer();
   if (l.text) { toast("Es una capa de texto: arrástrala para moverla o tócala para editarla"); return false; }
+  if (l.pc) { toast("Es un elemento animado: muévelo con Mover (V) o ábrelo desde su menú para dibujar dentro"); return false; }
   if (l.vt) { toast("Es una pista de video: pon escenas con ＋Escena, o crea una capa para dibujar encima"); return false; }
   if (l.ref) { toast("Es una capa de referencia: crea o elige otra capa para dibujar"); return false; }
   if (!l.vis) { toast("La capa está oculta"); return false; }
@@ -1764,6 +1780,7 @@ function drawTL() {
     const cy = y + ROW / 2, col = !l.vis ? "#5c5a57" : act ? "#ece9e4" : "#a9a6a1";
     if (l.text) drawTextBar(c, l, y, act);
     if (l.vt) drawVClips(c, l, y, act);
+    if (l.pc) drawPcBar(c, l, y, act);
     if (l.xf && l.xf.keys.length) drawXfKeys(c, l, y, act);
     l.keys.forEach((k, j) => {
       const x0 = X(k.f), x1 = X(j + 1 < l.keys.length ? l.keys[j + 1].f : doc.len);
@@ -1828,6 +1845,10 @@ tlc.addEventListener("pointerdown", e => {
         }
         if (selV) { selV = null; tlDirty(); }
       }
+      if (l.pc && !l.lock && y - RUL + $("#llist").scrollTop - r * ROW <= ROW - 15) {
+        const sp = pcSpan(l);
+        if (x >= X(l.pc.off) - 6 && x <= X(sp[1]) + 6) { tlp = { mode: "pcbar", id: e.pointerId, l, x, off: l.pc.off, moved: false, snap: null }; return; }
+      }
       if (l.xf && l.xf.keys.length && !l.lock && y - RUL + $("#llist").scrollTop - r * ROW > ROW - 15) {
         const xk = l.xf.keys.find(k => Math.abs(X(k.f) - x) < 10);
         if (xk) { tlp = { mode: "xkey", id: e.pointerId, l, k: xk, x, moved: false, snap: null }; setFrame(xk.f); return; }
@@ -1861,6 +1882,12 @@ tlc.addEventListener("pointermove", e => {
     dirty = true; req(); tlDirty(); return;
   }
   if (tlp.mode === "vclip") return vclipMove(e, x);
+  if (tlp.mode === "pcbar") {
+    if (!tlp.moved && Math.abs(x - tlp.x) < 4) return;
+    if (!tlp.moved) { tlp.moved = true; tlp.snap = snap(); }
+    tlp.l.pc = { ...tlp.l.pc, off: clamp(tlp.off + Math.round((x - tlp.x) / pxf), 0, doc.len - 1) };
+    setFrame(tlp.l.pc.off, true); dirty = true; req(); tlDirty(); return;
+  }
   if (tlp.mode === "ckey") {
     if (!tlp.moved && Math.abs(x - tlp.x) < 4) return;
     if (!tlp.moved) { tlp.moved = true; tlp.snap = snap(); }
@@ -1897,6 +1924,7 @@ const tlUp = e => {
   if (tlp.mode === "scrub" && hasAudio()) wake();
   if (tlp.mode === "tbar") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else setFrame(xToF(tlp.x)); }
   if (tlp.mode === "xkey") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else openXf(); }
+  if (tlp.mode === "pcbar") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else { setFrame(xToF(tlp.x)); openLayerMenu(); } }
   if (tlp.mode === "ckey") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else { setFrame(tlp.k.f); if (S.tool !== "cam") setTool("cam"); syncCam(); closePops(); $("#pCam").classList.add("open"); } }
   if (tlp.mode === "vclip") { const p = tlp; if (p.moved) { autoCross(p.c, p.l); fitFilmLen(); pushUndo(p.snap); save(); } else { setFrame(xToF(p.x)); openVClip(); } tlDirty(); }
   if (tlp.mode === "key" && tlp.moved) { pushUndo(tlp.snap); dirty = true; req(); save(); }
@@ -1914,7 +1942,7 @@ function buildLayers() {
     + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
     + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:#ff6b5b">● Grabando…</span></div>` : "");
-  $$("#llist .lr[data-id] .ln").forEach((el, i) => el.textContent = rows[i].text ? `T · ${rows[i].text.s.split("\n")[0] || "Texto"}` : (rows[i].ref ? "▣ " : rows[i].vt ? "▶ " : "") + rows[i].name);
+  $$("#llist .lr[data-id] .ln").forEach((el, i) => el.textContent = rows[i].text ? `T · ${rows[i].text.s.split("\n")[0] || "Texto"}` : (rows[i].ref ? "▣ " : rows[i].vt ? "▶ " : rows[i].pc ? "✦ " : "") + rows[i].name);
   $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
   $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? doc.layers.length : doc.layers.length + 1 + doc.tracks.length + (rec ? 1 : 0), 2, 5) * ROW}px`;
   updVar(); tlDirty();
@@ -1955,7 +1983,7 @@ function openLayerMenu(plain) {
   if (l.text && !plain) return openText();
   $("#lUngroup").style.display = l.grp ? "" : "none"; $("#lXf").disabled = !!l.ref || !!l.vt;
   $("#lName").value = l.name; $("#lOp").value = l.op; $("#oLOp").textContent = `${Math.round(l.op * 100)} %`;
-  $("#lDpRow").style.display = l.ref ? "none" : ""; $("#lDp").value = l.dp ?? 1; $("#oLDp").textContent = dpLabel(l.dp ?? 1);
+  $("#lDpRow").style.display = l.ref ? "none" : ""; $("#lPcBox").style.display = l.pc ? "" : "none"; if (l.pc) syncPc(l); $("#lDp").value = l.dp ?? 1; $("#oLDp").textContent = dpLabel(l.dp ?? 1);
   disarmL(); closePops(); $("#pLayer").classList.add("open");
 }
 $("#lName").addEventListener("input", e => { curLayer().name = e.target.value.slice(0, 40) || "Capa"; buildLayers(); save(); });
@@ -2336,6 +2364,7 @@ $("#sDel").addEventListener("click", () => delSel());
 
 // ----- move tool: the whole layer (drawing, group or text); each change sets a keyframe at this frame -----
 function layerBounds(l) {
+  if (l.pc) return pcBounds(l);
   if (l.text) {
     const tb = textBoxes.get(l.id);
     if (!tb) return null;
@@ -2728,7 +2757,7 @@ async function loadSubDocs(p, selfId) {
   subDocs.clear();
   if (!p) return;
   for (const it of p.items) {
-    if (it.id === selfId || (it.type !== "scene" && it.type !== "elem")) continue;
+    if (it.id === selfId || !(it.type === "elem" || (it.type === "scene" && doc.kind === "film"))) continue;
     const D = await idb.get("docs", it.id).catch(() => null);
     if (D && Array.isArray(D.layers) && D.layers.length) subDocs.set(it.id, docFrom({ ...D, id: it.id, kind: it.type }));
   }
@@ -2792,7 +2821,7 @@ function drawVTrack(c, l) {
       c.fillText(`No encuentro la escena «${cl.name}»`, doc.w / 2, doc.h / 2);
     } else if (a > .001) {
       const [sd, sf] = got, m = clipMat(cl, sd, v);
-      const body = x => { x.save(); x.transform(m.a, m.b, m.c, m.d, m.e, m.f); drawDocAt(x, sd, sf, true); x.restore(); };
+      const body = x => { x.save(); x.transform(m.a, m.b, m.c, m.d, m.e, m.f); drawDocAt(x, sd, sf, sd.kind !== "elem"); x.restore(); };
       if (a < 1) composite(c, a, body); else body(c);
     }
     if (dip) { c.globalAlpha = dipA; c.fillStyle = dip === "black" ? "#000" : "#fff"; c.fillRect(0, 0, doc.w, doc.h); }
@@ -2992,6 +3021,75 @@ $("#vcOpen").addEventListener("click", async () => {
   if (!vOk()) return;
   const it = curProj.items.find(i => i.id === selV.c.src);
   if (!it) return toast("No encontré esa escena en el proyecto");
+  closePops(); await saveNow(); await syncItem(); openItem(curProj, it);
+});
+
+// ----- animated elements (precomps) -----
+const pcDur = (l, ed) => ed.len / ed.fps * doc.fps / l.pc.sp;
+function pcSpan(l) {
+  const ed = subDocs.get(l.pc.src), d = ed ? pcDur(l, ed) : doc.len;
+  return [l.pc.off, l.pc.loop ? doc.len : Math.min(doc.len, l.pc.off + Math.ceil(d))];
+}
+function pcFrame(l, ed, F) {
+  const t = (F - l.pc.off) / doc.fps * l.pc.sp;
+  if (t < 0) return null;
+  const f = Math.floor(t * ed.fps + 1e-6);
+  return l.pc.loop ? f % ed.len : Math.min(f, ed.len - 1);
+}
+function drawPc(x, l) {
+  const ed = subDocs.get(l.pc.src);
+  if (!ed) {
+    if (offscreen) return;
+    x.save(); x.setLineDash([16, 12]); x.lineWidth = 4; x.strokeStyle = "#a970ff"; x.strokeRect(40, 40, doc.w - 80, doc.h - 80);
+    x.fillStyle = "#a970ff"; x.font = `600 ${Math.round(doc.h / 20)}px -apple-system, system-ui, sans-serif`; x.textAlign = "center";
+    x.fillText(`No encuentro el elemento «${l.pc.name}»`, doc.w / 2, doc.h / 2); x.restore(); return;
+  }
+  const f = pcFrame(l, ed, doc.frame);
+  if (f !== null) drawDocAt(x, ed, f, false);
+}
+// the drawn part of the element at this frame, for the move tool
+function pcBounds(l) {
+  const ed = subDocs.get(l.pc.src);
+  if (!ed) return null;
+  const f = pcFrame(l, ed, doc.frame) ?? 0;
+  if (ed.layers.some(q => q.vis && (q.xf || q.text || q.pc || q.vt) && !q.ref) || (ed.cam && ed.cam.keys.length)) return [0, 0, ed.w, ed.h];
+  const all = ed.layers.filter(q => q.vis && !q.ref).flatMap(q => { const k = heldKey(q, f); return k ? k.strokes : []; });
+  return all.length ? strokesBox(all) : [0, 0, ed.w, ed.h];
+}
+function drawPcBar(c, l, y, act) {
+  const ed = subDocs.get(l.pc.src), [a, b] = pcSpan(l), x0 = X(a), x1 = X(b), top = y + 5, hh = ROW - 11;
+  c.save(); c.beginPath(); c.rect(x0, top, x1 - x0, hh); c.clip();
+  c.fillStyle = act ? "#7a4fb8" : "#553a7d"; c.fillRect(x0, top, x1 - x0, hh);
+  if (ed && l.pc.loop) { const d = pcDur(l, ed); c.fillStyle = "rgba(255,255,255,.35)"; for (let f = a + d; f < b; f += d) c.fillRect(X(f) - 1, top, 2, hh); }
+  c.fillStyle = "#f4ecff"; c.font = "11px -apple-system, system-ui, sans-serif"; c.textBaseline = "middle";
+  c.fillText(`✦ ${l.pc.name}${l.pc.loop ? "  ⟳" : ""}${Math.abs(l.pc.sp - 1) > .01 ? `  ×${l.pc.sp}` : ""}${ed ? "" : "  (no encontrado)"}`, Math.max(x0, 0) + 6, top + hh / 2);
+  c.restore();
+}
+async function addPcLayer(id) {
+  let ed = subDocs.get(id);
+  if (!ed) { const D = await idb.get("docs", id).catch(() => null); if (!D) return toast("No encontré ese elemento"); ed = docFrom({ ...D, id, kind: "elem" }); subDocs.set(id, ed); }
+  const prev = snap(), lid = doc.nextId++, i = doc.layers.indexOf(curLayer());
+  const l = { ...newLayer(lid, ed.name, []), pc: pcFrom({ src: id, name: ed.name, off: doc.kind === "frame" ? 0 : doc.frame, loop: true, sp: 1 }) };
+  doc.layers.splice(i + 1, 0, l); doc.active = lid;
+  pushUndo(prev); buildLayers(); dirty = true; req(); tlDirty(); save();
+  setTool("move");
+  toast(`«${ed.name}» entra donde está el cabezal y se repite en bucle · muévelo y escálalo aquí, o anímalo con Movimiento`);
+}
+function syncPc(l) {
+  const ed = subDocs.get(l.pc.src);
+  $("#lPcOff").max = Math.max(0, doc.len - 1); $("#lPcOff").value = l.pc.off; $("#oLPcOff").textContent = `f ${l.pc.off + 1}`;
+  $("#lPcSp").value = String(l.pc.sp); if ($("#lPcSp").value !== String(l.pc.sp)) $("#lPcSp").value = "1";
+  $("#lPcLoop").classList.toggle("on", l.pc.loop); $("#lPcLoop").textContent = l.pc.loop ? "En bucle ✓" : "Una vez (se queda al final)";
+  $("#lPcNote").textContent = ed ? `«${ed.name}»: ${(ed.len / ed.fps).toFixed(2)} s a ${ed.fps} fps; mantiene su tiempo real aquí. Para cambiar el dibujo, ábrelo: los cambios se ven en todas las escenas que lo usan.` : "No encuentro este elemento en el proyecto.";
+}
+const pcEdit = (fn, done) => e => { const l = curLayer(); if (!l.pc) return; editStart(); l.pc = { ...l.pc, ...fn(l, e) }; syncPc(l); dirty = true; req(); tlDirty(); if (done) editEnd(); else save(); };
+$("#lPcOff").addEventListener("input", pcEdit((l, e) => ({ off: +e.target.value })));
+$("#lPcOff").addEventListener("change", () => editEnd());
+$("#lPcSp").addEventListener("change", pcEdit((l, e) => ({ sp: +e.target.value }), true));
+$("#lPcLoop").addEventListener("click", pcEdit(l => ({ loop: !l.pc.loop }), true));
+$("#lPcOpen").addEventListener("click", async () => {
+  const l = curLayer(), it = l.pc && curProj && curProj.items.find(i => i.id === l.pc.src);
+  if (!it) return toast("No encontré ese elemento en el proyecto");
   closePops(); await saveNow(); await syncItem(); openItem(curProj, it);
 });
 
@@ -3845,13 +3943,16 @@ $("#addR").addEventListener("click", () => {
     if (!fr.length && !p.images.length) return "";
     return `<h3>${esc(p.name)}</h3><div class="rgrid">${fr.map(i => `<button data-rf="${i.id}"><i style="${bgThumb(i.thumb)}"></i><span>${esc(i.name)}</span></button>`).join("")}${p.images.map(i => `<button data-ri="${i.src}"><i style="${bgThumb(i.thumb)};background-color:#2a2a2a"></i><span>${esc(i.name)}</span></button>`).join("")}</div>`;
   }).join("");
-  $("#refList").innerHTML = html || `<p class="note" style="margin-top:0">Todavía no hay styleframes ni imágenes. Créalos en la pantalla del proyecto o en la biblioteca.</p>`;
+  const el = curProj ? curProj.items.filter(i => i.type === "elem" && i.id !== doc.id) : [];
+  const elh = el.length ? `<h3>Elementos animados</h3><div class="rgrid">${el.map(i => `<button data-pe="${i.id}"><i style="${bgThumb(i.thumb)}"></i><span>${esc(i.name)}</span></button>`).join("")}</div>` : "";
+  $("#refList").innerHTML = (elh + html) || `<p class="note" style="margin-top:0">Todavía no hay styleframes ni imágenes. Créalos en la pantalla del proyecto o en la biblioteca.</p>`;
   closePops(); $("#pRef").classList.add("open");
 });
 $("#refList").addEventListener("click", async e => {
-  const b = e.target.closest("[data-rf],[data-ri]");
+  const b = e.target.closest("[data-rf],[data-ri],[data-pe]");
   if (!b) return;
   closePops();
+  if (b.dataset.pe) return addPcLayer(b.dataset.pe);
   const name = b.querySelector("span").textContent;
   if (b.dataset.ri) return addRefLayer(b.dataset.ri, name);
   try {
@@ -3876,7 +3977,7 @@ function renderHome() {
   if (!p) { $("#hMain").innerHTML = ""; return; }
   const isLib = p.kind === "lib";
   const card = it => `<div class="hcard${it.type === "film" ? " film" : ""}"><button class="th" data-open="${it.id}" style="${bgThumb(it.thumb)}" aria-label="Abrir"></button><div class="mt"><span>${esc(it.name)}</span><small>${it.type === "frame" ? `${it.w}×${it.h}` : `${(it.len / it.fps).toFixed(1)} s · ${it.fps} fps${it.type === "film" ? ` · ${it.w}×${it.h}` : ""}`}</small><button class="dots" data-menu="${it.id}" aria-label="Opciones">⋯</button></div></div>`;
-  const scenes = p.items.filter(i => i.type === "scene"), frames = p.items.filter(i => i.type === "frame");
+  const scenes = p.items.filter(i => i.type === "scene"), frames = p.items.filter(i => i.type === "frame"), elems = p.items.filter(i => i.type === "elem");
   const ready = exportReady && exportReady.p === p;
   $("#hMain").innerHTML = `
   <div class="htop"><h1 id="hName" title="Renombrar">${esc(p.name)}</h1><span class="sp"></span>
@@ -3886,7 +3987,8 @@ function renderHome() {
   <div class="hpan"><div class="hsec"><b>Película</b><span>cortes · cada uno con su formato y fps · las escenas se montan en pistas de video</span></div><div class="hgrid">${p.items.filter(i => i.type === "film").map(card).join("")}<button class="hnew" data-new="film">＋ Corte</button></div></div>
   <div class="hpan"><div class="hsec"><b>Escenas</b><span>${scenes.length}</span></div><div class="hgrid">${scenes.map(card).join("")}<button class="hnew" data-new="scene">＋ Escena</button></div></div>`}
   <div class="hpan"><div class="hsec"><b>Styleframes</b><span>un solo cuadro · se usan como referencia en las escenas</span></div><div class="hgrid">${frames.map(card).join("")}<button class="hnew" data-new="frame">＋ Styleframe</button></div></div>
-  <div class="hpan"><div class="hsec"><b>Imágenes</b><span>referencias importadas · los elementos animados llegan con las precomps</span></div><div class="hgrid">${p.images.map(im => `<div class="hcard"><span class="th" style="${bgThumb(im.thumb)};background-color:#2a2a2a"></span><div class="mt"><span>${esc(im.name)}</span><small>${im.w}×${im.h}</small><button class="dots" data-imenu="${im.src}" aria-label="Opciones">⋯</button></div></div>`).join("")}<button class="hnew" data-new="image">＋ Imagen</button></div></div>`;
+  <div class="hpan"><div class="hsec"><b>Elementos animados</b><span>animaciones reutilizables sin fondo · se ponen como capa en escenas o como clip en la película</span></div><div class="hgrid">${elems.map(card).join("")}<button class="hnew" data-new="elem">＋ Elemento</button></div></div>
+  <div class="hpan"><div class="hsec"><b>Imágenes</b><span>referencias importadas</span></div><div class="hgrid">${p.images.map(im => `<div class="hcard"><span class="th" style="${bgThumb(im.thumb)};background-color:#2a2a2a"></span><div class="mt"><span>${esc(im.name)}</span><small>${im.w}×${im.h}</small><button class="dots" data-imenu="${im.src}" aria-label="Opciones">⋯</button></div></div>`).join("")}<button class="hnew" data-new="image">＋ Imagen</button></div></div>`;
 }
 function selectProj(id) { const p = projs.find(x => x.id === id); if (p) { curProj = p; exportReady = null; renderHome(); $("#hMain").scrollTop = 0; } }
 $("#hProjs").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) selectProj(b.dataset.p); });
