@@ -136,6 +136,12 @@ select{font:inherit;font-size:13px;color:var(--ink);background:var(--p2);border:
 .pop.low{top:auto;bottom:calc(var(--tlh,0px) + 12px)}
 #pLayer{left:max(10px,env(safe-area-inset-left));right:auto;width:300px}
 #pOnion{width:300px}
+#pText{width:340px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
+#pText .row{grid-template-columns:84px minmax(0,1fr) 46px}
+#pText .btnrow .tb{height:34px;font-size:12px}
+.ta{height:auto;min-height:60px;padding:8px 12px;resize:none;line-height:1.3;display:block}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:1px solid #fff6}
+body.sf .xanim{display:none}
 .lr.ah{background:#1f1f1f;cursor:default;color:var(--dim);font-size:11px;letter-spacing:.6px;text-transform:uppercase}
 .lr.ah .ln{padding-left:10px}
 .lr.ah button{height:26px;padding:0 7px;border-radius:6px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--acc)}
@@ -204,7 +210,8 @@ body.sf .tlw{display:none}
 .rgrid button{border-radius:8px;overflow:hidden;background:#2a2a2a;border:1px solid #3a3a3a;padding:0;font-size:11px;color:var(--dim)}
 .rgrid button i{display:block;aspect-ratio:16/10;background:#f4f1ea center/contain no-repeat}
 .rgrid button span{display:block;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lhead .lbtns{display:flex;gap:2px}
+.lhead .lbtns{display:flex;gap:0}
+.lhead .lbtns button{white-space:nowrap;padding:0 5px}
 #bHome{width:44px}
 @media (max-width:820px){.title small,#meter i{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -310,7 +317,7 @@ body.sf .tlw{display:none}
     <button class="ib sm" id="zIn" title="Acercar la línea de tiempo" aria-label="Acercar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
   </div>
   <div class="tlb" id="tlb">
-    <div class="lcol"><div class="lhead">Capas<span class="lbtns"><button id="addR" title="Añadir una imagen o styleframe de referencia">＋ Ref</button><button id="addL">＋ Capa</button></span></div><div class="llist" id="llist"></div></div>
+    <div class="lcol"><div class="lhead">Capas<span class="lbtns"><button id="addT" title="Añadir una capa de texto (T)">＋T</button><button id="addR" title="Añadir una imagen o styleframe de referencia">＋Ref</button><button id="addL">＋Capa</button></span></div><div class="llist" id="llist"></div></div>
     <div class="tlw"><canvas id="tlc"></canvas></div>
   </div>
 </div>
@@ -339,6 +346,25 @@ body.sf .tlw{display:none}
   <div class="btnrow"><button class="tb" id="tImp">Importar audio…</button><button class="tb danger" id="tDel">Borrar pista</button></div>
 </div>
 <input type="file" id="aFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.aif,.aiff,.caf,.ogg,.flac" multiple hidden>
+
+<div class="pop low" id="pText">
+  <h3>Texto</h3>
+  <textarea class="txt ta" id="xS" rows="2" maxlength="500" aria-label="Texto"></textarea>
+  <div class="row"><span>Fuente</span><select id="xFont"></select><output></output></div>
+  <div class="row"><span>Tamaño</span><input type="range" id="xSize" min="16" max="400" step="2"><output id="oXSize"></output></div>
+  <div class="btnrow"><button class="tb" id="xB"><b>B</b></button><button class="tb" data-al="left">Izq.</button><button class="tb" data-al="center">Centro</button><button class="tb" data-al="right">Der.</button></div>
+  <div class="btnrow"><button class="tb" id="xCol"><span class="dot" id="xDot"></span>Usar color actual</button><button class="tb" id="xBox">Caja de fondo</button></div>
+  <div class="xanim">
+    <h3 style="margin-top:16px">Animación</h3>
+    <div class="row"><span>Entrada</span><select id="xIn"></select><output></output></div>
+    <div class="row"><span>Duración</span><input type="range" id="xDin" min="1" max="48" step="1"><output id="oXDin"></output></div>
+    <div class="row"><span>Salida</span><select id="xOut"></select><output></output></div>
+    <div class="row"><span>Duración</span><input type="range" id="xDout" min="1" max="48" step="1"><output id="oXDout"></output></div>
+    <div class="btnrow"><button class="tb" id="xF0">Empieza aquí</button><button class="tb" id="xF1">Termina aquí</button></div>
+    <p class="note" id="xRange"></p>
+  </div>
+  <div class="btnrow"><button class="tb" id="xLayer">Opciones de capa…</button></div>
+</div>
 
 <div class="pop low" id="pOnion">
   <h3>Papel cebolla</h3>
@@ -400,6 +426,7 @@ let doc = { name: "Escena 1", fps: 24, len: 96, step: 2, frame: 0, active: 1, ne
 let undoS = [], redoS = [];
 const okStroke = s => s && BR[s.b] && Array.isArray(s.pts);
 let view = { z: .5, x: 0, y: 0 }, W = 0, H = 0, dpr = 1, dirty = true, raf = 0;
+let textDrag = null;
 let drawing = null, erasing = null, panning = null, cursor = null, space = false, penSeen = false;
 const touches = new Map(); let gest = null;
 const paths = new WeakMap(), boxes = new WeakMap(), grains = new Map(), sprites = new Map();
@@ -421,6 +448,19 @@ try {
 } catch (e) {}
 // Builds a clean document from saved or opened data; anything missing or broken gets a default.
 function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+// A text layer: what it says, how it looks, where it sits (frame pixels), when it shows (f0..f1) and how it comes in and out.
+function textFrom(T) {
+  const n = (v, d) => Number.isFinite(+v) ? +v : d, pick = (v, list, d) => list.includes(v) ? v : d;
+  const f0 = Math.max(0, Math.round(n(T.f0, 0)));
+  return {
+    s: String(T.s ?? "Texto").slice(0, 500), font: pick(T.font, ["sans", "serif", "mono", "round", "hand", "heavy"], "sans"),
+    size: clampv(n(T.size, 120), 8, 1000), b: T.b !== false, al: pick(T.al, ["left", "center", "right"], "center"),
+    c: /^#[0-9a-f]{6}$/i.test(T.c) ? T.c : "#1c1c1c", box: !!T.box, x: n(T.x, 960), y: n(T.y, 860),
+    f0, f1: Math.max(f0, Math.round(n(T.f1, f0 + 47))),
+    ain: pick(T.ain, ["none", "fade", "up", "left", "scale", "type", "words"], "fade"), din: clampv(Math.round(n(T.din, 6)), 1, 96),
+    aout: pick(T.aout, ["none", "fade", "down", "scale", "type"], "fade"), dout: clampv(Math.round(n(T.dout, 6)), 1, 96),
+  };
+}
 function docFrom(D) {
     const num = (v, def) => Number.isFinite(+v) ? +v : def;
     const doc = {
@@ -431,6 +471,7 @@ function docFrom(D) {
       layers: D.layers.map((l, i) => ({
         id: num(l.id, i + 1), name: String(l.name || `Capa ${i + 1}`).slice(0, 40), vis: l.vis !== false, lock: !!l.lock, op: clampv(num(l.op, 1), 0, 1),
         ...(typeof l.ref === "string" && l.ref ? { ref: l.ref.replace(/[^a-z0-9]/gi, "").slice(0, 24) } : {}),
+        ...(l.text && typeof l.text === "object" ? { text: textFrom(l.text) } : {}),
         keys: (Array.isArray(l.keys) ? l.keys : []).filter(k => k && Number.isFinite(k.f)).map(k => ({ f: Math.max(0, Math.round(k.f)), strokes: (Array.isArray(k.strokes) ? k.strokes : []).filter(okStroke) })).sort((a, b) => a.f - b.f),
       })),
     };
@@ -723,10 +764,72 @@ function drawRef(c, l) {
   const k = Math.min(doc.w / im.naturalWidth, doc.h / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
   c.save(); c.globalAlpha *= l.op; c.drawImage(im, (doc.w - w) / 2, (doc.h - h) / 2, w, h); c.restore();
 }
+const FONTS = { sans: '-apple-system, "SF Pro Display", system-ui, sans-serif', serif: 'Georgia, "Times New Roman", serif', mono: 'ui-monospace, "SF Mono", Menlo, monospace', round: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif', hand: '"Marker Felt", "Chalkboard SE", Noteworthy, "Comic Sans MS", cursive', heavy: 'Impact, "Arial Black", "Helvetica Neue", sans-serif' };
+const easeOut = t => 1 - (1 - t) ** 3, backOut = t => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
+const textBoxes = new Map();
+// Draws a text layer at frame f with its entrance and exit animations.
+function drawText(c, l, f) {
+  const T = l.text, lines = T.s.split("\n"), lh = T.size * 1.2;
+  let a = l.op, dx = 0, dy = 0, sc = 1, chars = Infinity;
+  if (f < T.f0 || f > T.f1) {
+    // outside its time the text is hidden; the selected one shows faintly in the editor so you can place it
+    if (offscreen || playing || l.id !== doc.active) return;
+    a *= .25;
+  } else {
+    const total = T.s.replace(/\n/g, "").length;
+    const ti = clamp((f - T.f0 + 1) / T.din, 0, 1), to = clamp((T.f1 + 1 - f) / T.dout, 0, 1), ei = easeOut(ti), eo = easeOut(to);
+    if (T.ain === "fade") a *= ei;
+    else if (T.ain === "up") { dy += (1 - ei) * T.size * .8; a *= ei; }
+    else if (T.ain === "left") { dx -= (1 - ei) * T.size * 3; a *= ei; }
+    else if (T.ain === "scale") { sc *= Math.max(0, backOut(ti)); a *= Math.min(1, ti * 4); }
+    else if (T.ain === "type") chars = Math.floor(total * ti);
+    else if (T.ain === "words") {
+      const ends = []; let k = 0;
+      for (const w of T.s.replace(/\n/g, "").split(/(\s+)/)) { k += w.length; if (w.trim()) ends.push(k); }
+      chars = ends.length ? ends[Math.max(0, Math.ceil(ends.length * ti) - 1)] : 0;
+      if (ti <= 0) chars = 0;
+    }
+    if (T.aout === "fade") a *= eo;
+    else if (T.aout === "down") { dy += (1 - eo) * T.size * .8; a *= eo; }
+    else if (T.aout === "scale") sc *= eo;
+    else if (T.aout === "type") chars = Math.min(chars, Math.floor(total * to));
+  }
+  c.save();
+  c.font = `${T.b ? 700 : 400} ${T.size}px ${FONTS[T.font]}`;
+  c.textAlign = T.al; c.textBaseline = "middle";
+  const wMax = Math.max(1, ...lines.map(t => c.measureText(t).width)), hAll = lines.length * lh;
+  const left = T.al === "center" ? -wMax / 2 : T.al === "left" ? 0 : -wMax;
+  if (!offscreen) textBoxes.set(l.id, [T.x + left, T.y - hAll / 2, wMax, hAll]);
+  if (a <= .001 || sc <= .001) { c.restore(); return; }
+  c.globalAlpha *= a;
+  c.translate(T.x + dx, T.y + dy); c.scale(sc, sc);
+  if (T.box) {
+    const p = T.size * .25;
+    // the box always contrasts with the letters: light behind dark text, dark behind light text
+    const n = parseInt(T.c.slice(1), 16), lum = .299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255);
+    c.fillStyle = lum < 140 ? "rgba(255,255,255,.82)" : "rgba(0,0,0,.6)"; c.beginPath();
+    c.roundRect ? c.roundRect(left - p, -hAll / 2 - p * .6, wMax + p * 2, hAll + p * 1.2, p * .8) : c.rect(left - p, -hAll / 2 - p * .6, wMax + p * 2, hAll + p * 1.2);
+    c.fill();
+  }
+  c.fillStyle = T.c;
+  let budget = chars;
+  lines.forEach((t, i) => {
+    if (budget <= 0) return;
+    const show = budget >= t.length ? t : t.slice(0, budget);
+    budget -= t.length;
+    // typed text keeps its final alignment: lay out the full line, draw only the visible part
+    const full = c.measureText(t).width;
+    const x0 = T.al === "center" ? -full / 2 : T.al === "left" ? 0 : -full;
+    c.textAlign = "left";
+    c.fillText(show, x0, -hAll / 2 + lh * (i + .5));
+  });
+  c.restore();
+}
 function renderScene(c) {
   for (const l of doc.layers) {
     if (!l.vis) continue;
     if (l.ref) { if (!offscreen) drawRef(c, l); continue; }
+    if (l.text) { drawText(c, l, doc.frame); continue; }
     if (!offscreen && !playing && S.onion.on && l.id === doc.active) onion(c, l, doc.frame);
     const k = heldKey(l, doc.frame);
     if (!k || !k.strokes.length) continue;
@@ -767,6 +870,13 @@ function frame() {
   const label = `Cámara · ${doc.w}×${doc.h} · ${Math.round(z * 100)} %`, lw = ctx.measureText(label).width + 20;
   ctx.fillStyle = "#ff9500"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y + fh + 6, lw, 24, 6) : ctx.rect(x, y + fh + 6, lw, 24); ctx.fill();
   ctx.fillStyle = "#1c1c1c"; ctx.fillText(label, x + 10, y + fh + 23);
+  const al = curLayer(), tb = al && al.text && !playing && textBoxes.get(al.id);
+  if (tb) {
+    const p = 8;
+    ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5; ctx.strokeStyle = "#ff9500";
+    ctx.strokeRect(x + tb[0] * z - p, y + tb[1] * z - p, tb[2] * z + p * 2, tb[3] * z + p * 2);
+    ctx.setLineDash([]);
+  }
   if (cursor && S.tool === "eraser") {
     ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2 + 1.5, 0, Math.PI * 2); ctx.stroke();
@@ -801,12 +911,13 @@ function fitView() {
 // ---------- history ----------
 function pushUndo(prev) { undoS.push(prev); if (undoS.length > 150) undoS.shift(); redoS = []; }
 // a snapshot copies layers and keyframes; strokes are never changed in place, so they can be shared
-const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })) })), T: JSON.parse(JSON.stringify(doc.tracks)) });
+const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })), ...(l.text ? { text: { ...l.text } } : {}) })), T: JSON.parse(JSON.stringify(doc.tracks)) });
 function restore(s) {
   doc.layers = s.L; doc.tracks = s.T; selClip = null;
   if (!doc.tracks.some(t => t.id === actTrack)) actTrack = null;
   $("#pClip").classList.remove("open"); $("#pTrack").classList.remove("open");
   if (!doc.layers.some(l => l.id === doc.active)) doc.active = doc.layers[doc.layers.length - 1].id;
+  if (curLayer().text) syncText(); else $("#pText").classList.remove("open");
   dirty = true; req(); buildLayers(); tlDirty(); save();
 }
 function undo() { if (!undoS.length) return toast("Nada que deshacer"); redoS.push(snap()); restore(undoS.pop()); toast("Deshacer"); }
@@ -945,7 +1056,7 @@ cv.addEventListener("pointerdown", e => {
     gest.max = Math.max(gest.max, touches.size);
     if (touches.size > 1) {
       if (drawing && drawing.touch) { const d = drawing; drawing = null; abortStroke(d); }
-      if (erasing && erasing.touch) { doc.layers = erasing.snap; erasing = null; dirty = true; tlDirty(); }
+      if (erasing && erasing.touch) { doc.layers = erasing.snap.L; erasing = null; dirty = true; tlDirty(); }
       gest.prev = centroid(); req();
       return;
     }
@@ -956,6 +1067,13 @@ cv.addEventListener("pointerdown", e => {
     return;
   }
   if (drawing || erasing) return;
+  const tl = curLayer();
+  if (tl.text) {
+    if (tl.lock) return toast("La capa está bloqueada");
+    const [wx, wy] = toWorld(e.clientX, e.clientY);
+    textDrag = { id: e.pointerId, wx, wy, sx: e.clientX, sy: e.clientY, x: tl.text.x, y: tl.text.y, l: tl, moved: false, prev: null };
+    return;
+  }
   if (!canEdit()) return;
   if (S.tool === "eraser") {
     const k = heldKey(curLayer(), doc.frame);
@@ -970,7 +1088,14 @@ cv.addEventListener("pointermove", e => {
   if (e.pointerType !== "touch") { if (e.buttons || e.pointerType === "pen") meter(e); if (S.tool === "eraser") { cursor = { x: e.clientX, y: e.clientY }; req(); } }
   if (e.pointerType === "touch" && touches.has(e.pointerId)) {
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.size > 1 || (gest && !drawing && !erasing)) { navTouch(); return; }
+    if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag)) { navTouch(); return; }
+  }
+  if (textDrag && textDrag.id === e.pointerId) {
+    const t = textDrag, [wx, wy] = toWorld(e.clientX, e.clientY);
+    if (!t.moved && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 5) return;
+    if (!t.moved) { t.moved = true; t.prev = snap(); }
+    t.l.text.x = Math.round(t.x + wx - t.wx); t.l.text.y = Math.round(t.y + wy - t.wy); dirty = true; req();
+    return;
   }
   if (drawing && drawing.id === e.pointerId) return addPoints(e);
   if (erasing && erasing.id === e.pointerId) return eraseAt(e);
@@ -980,6 +1105,10 @@ cv.addEventListener("pointermove", e => {
   }
 });
 function up(e) {
+  if (textDrag && textDrag.id === e.pointerId) {
+    const t = textDrag; textDrag = null;
+    if (t.moved) { pushUndo(t.prev); save(); } else if (e.type !== "pointercancel" && (!gest || gest.max < 2)) openText();
+  }
   if (e.pointerType === "touch") {
     touches.delete(e.pointerId);
     if (gest) {
@@ -1237,6 +1366,7 @@ addEventListener("keydown", e => {
   else if (k === "o") setRange("b");
   else if (k === "d") addKey(true);
   else if (k === "c") cutClip();
+  else if (k === "t") { e.preventDefault(); addText(); }
   else if ((k === "backspace" || k === "delete") && selClip) { e.preventDefault(); delClip(); }
   else if (k === "tab") { e.preventDefault(); toggleUI(); }
   else if (k === "[" || k === "]") { const c = cur(); c.size = clamp(Math.round(c.size * (k === "]" ? 1.15 : .87)), 1, 200); syncSliders(); save(); }
@@ -1261,6 +1391,7 @@ const maxScroll = () => Math.max(0, PAD * 2 + doc.len * pxf - tlc.clientWidth);
 const tlDirty = () => { if (!tlRaf) tlRaf = requestAnimationFrame(() => { tlRaf = 0; drawTL(); }); };
 function canEdit() {
   const l = curLayer();
+  if (l.text) { toast("Es una capa de texto: arrástrala para moverla o tócala para editarla"); return false; }
   if (l.ref) { toast("Es una capa de referencia: crea o elige otra capa para dibujar"); return false; }
   if (!l.vis) { toast("La capa está oculta"); return false; }
   if (l.lock) { toast("La capa está bloqueada"); return false; }
@@ -1378,6 +1509,7 @@ function drawTL() {
     c.fillStyle = act ? "#2f2a22" : "#242424"; c.fillRect(0, y, w, ROW);
     c.fillStyle = "#1c1c1c"; c.fillRect(0, y + ROW - 1, w, 1);
     const cy = y + ROW / 2, col = !l.vis ? "#5c5a57" : act ? "#ece9e4" : "#a9a6a1";
+    if (l.text) drawTextBar(c, l, y, act);
     l.keys.forEach((k, j) => {
       const x0 = X(k.f), x1 = X(j + 1 < l.keys.length ? l.keys[j + 1].f : doc.len);
       if (k.strokes.length) { c.fillStyle = col; c.globalAlpha = .15; c.fillRect(x0, cy - 6, Math.max(0, x1 - x0), 12); c.globalAlpha = 1; }
@@ -1429,6 +1561,11 @@ tlc.addEventListener("pointerdown", e => {
     const l = [...doc.layers].reverse()[r];
     if (l) {
       if (doc.active !== l.id) { doc.active = l.id; buildLayers(); dirty = true; req(); }
+      if (l.text && !l.lock) {
+        const T = l.text, a = X(T.f0), b = X(T.f1 + 1);
+        const sub = Math.abs(x - a) < 10 ? "in" : Math.abs(x - b) < 10 ? "out" : x > a && x < b ? "move" : null;
+        if (sub) { tlp = { mode: "tbar", sub, id: e.pointerId, l, x, o: { f0: T.f0, f1: T.f1 }, moved: false, snap: null }; return; }
+      }
       const k = l.keys.find(k => Math.abs(X(k.f) - x) < 11);
       if (k && !l.lock) { tlp = { mode: "key", id: e.pointerId, l, k, x, moved: false, snap: null }; setFrame(k.f); return; }
     }
@@ -1443,6 +1580,15 @@ tlc.addEventListener("pointermove", e => {
   if (e.pointerId !== tlp.id) return;
   const x = e.clientX - tlc.getBoundingClientRect().left;
   if (tlp.mode === "aclip") return audioMove(x, e.clientY - tlc.getBoundingClientRect().top);
+  if (tlp.mode === "tbar") {
+    const p = tlp, T = p.l.text, df = Math.round((x - p.x) / pxf);
+    if (!p.moved && Math.abs(x - p.x) < 5) return;
+    if (!p.moved) { p.moved = true; p.snap = snap(); }
+    if (p.sub === "move") { const d = clamp(df, -p.o.f0, doc.len - 1 - p.o.f1); T.f0 = p.o.f0 + d; T.f1 = p.o.f1 + d; }
+    else if (p.sub === "in") { T.f0 = clamp(p.o.f0 + df, 0, T.f1); setFrame(T.f0); }
+    else { T.f1 = clamp(p.o.f1 + df, T.f0, doc.len - 1); setFrame(T.f1); }
+    dirty = true; req(); tlDirty(); return;
+  }
   if (tlp.mode === "scrub") { const f0 = doc.frame; setFrame(xToF(x)); if (doc.frame !== f0) scrubSound(doc.frame); return; }
   if (tlp.mode === "ra") { doc.range.a = clamp(xToF(x), 0, doc.range.b); setFrame(doc.range.a); return; }
   if (tlp.mode === "rb") { doc.range.b = clamp(xToF(x), doc.range.a, doc.len - 1); setFrame(doc.range.b); return; }
@@ -1463,6 +1609,7 @@ const tlUp = e => {
     tlDirty(); return;
   }
   if (tlp.mode === "scrub" && hasAudio()) wake();
+  if (tlp.mode === "tbar") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else setFrame(xToF(tlp.x)); }
   if (tlp.mode === "key" && tlp.moved) { pushUndo(tlp.snap); dirty = true; req(); save(); }
   if (tlp.mode === "ra" || tlp.mode === "rb") save();
   tlp = null;
@@ -1478,7 +1625,7 @@ function buildLayers() {
     + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
     + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:#ff6b5b">● Grabando…</span></div>` : "");
-  $$("#llist .lr[data-id] .ln").forEach((el, i) => el.textContent = (rows[i].ref ? "▣ " : "") + rows[i].name);
+  $$("#llist .lr[data-id] .ln").forEach((el, i) => el.textContent = rows[i].text ? `T · ${rows[i].text.s.split("\n")[0] || "Texto"}` : (rows[i].ref ? "▣ " : "") + rows[i].name);
   $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
   $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? doc.layers.length : doc.layers.length + 1 + doc.tracks.length + (rec ? 1 : 0), 2, 5) * ROW}px`;
   updVar(); tlDirty();
@@ -1514,8 +1661,9 @@ $("#addL").addEventListener("click", () => {
   doc.active = id; pushUndo(prev);
   buildLayers(); dirty = true; req(); save();
 });
-function openLayerMenu() {
+function openLayerMenu(plain) {
   const l = curLayer();
+  if (l.text && !plain) return openText();
   $("#lName").value = l.name; $("#lOp").value = l.op; $("#oLOp").textContent = `${Math.round(l.op * 100)} %`;
   disarmL(); closePops(); $("#pLayer").classList.add("open");
 }
@@ -1603,6 +1751,80 @@ $("#pOnion").addEventListener("click", e => {
 $("#oOp").addEventListener("input", e => { S.onion.op = +e.target.value; syncAnim(); dirty = true; req(); save(); });
 new ResizeObserver(() => { updVar(); tlDirty(); }).observe($("#tl"));
 
+
+// ---------- text layers ----------
+const T_IN = [["none", "Ninguna"], ["fade", "Aparecer"], ["up", "Subir"], ["left", "Desde la izquierda"], ["scale", "Rebote"], ["type", "Máquina de escribir"], ["words", "Palabra a palabra"]];
+const T_OUT = [["none", "Ninguna"], ["fade", "Desvanecer"], ["down", "Bajar"], ["scale", "Encoger"], ["type", "Borrar letras"]];
+const T_FONTS = [["sans", "Sans"], ["serif", "Serif"], ["round", "Redondeada"], ["mono", "Mono"], ["hand", "Manuscrita"], ["heavy", "Impacto"]];
+const opts = list => list.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+$("#xIn").innerHTML = opts(T_IN); $("#xOut").innerHTML = opts(T_OUT); $("#xFont").innerHTML = opts(T_FONTS);
+function addText() {
+  stop();
+  const prev = snap(), id = doc.nextId++, i = doc.layers.indexOf(curLayer()), sf = doc.kind === "frame";
+  const T = textFrom({
+    s: "Texto", c: S.color, x: Math.round(doc.w / 2), y: Math.round(sf ? doc.h / 2 : doc.h * .82), size: Math.round(doc.h / 9),
+    f0: sf ? 0 : doc.frame, f1: sf ? 0 : Math.min(doc.len - 1, doc.frame + doc.fps * 2 - 1),
+    ain: sf ? "none" : "fade", aout: sf ? "none" : "fade", din: 6, dout: 6,
+  });
+  doc.layers.splice(i + 1, 0, { id, name: "Texto", vis: true, lock: false, op: 1, keys: [], text: T });
+  doc.active = id; pushUndo(prev); buildLayers(); dirty = true; req(); save();
+  openText(true);
+}
+function openText(focus) {
+  if (!curLayer().text) return;
+  closePops(); syncText(); $("#pText").classList.add("open");
+  if (focus) { const t = $("#xS"); t.focus(); t.select(); }
+}
+function syncText() {
+  const l = curLayer(), T = l.text;
+  if (!T) return;
+  if (document.activeElement !== $("#xS")) $("#xS").value = T.s;
+  $("#xFont").value = T.font; $("#xSize").value = T.size; $("#oXSize").textContent = Math.round(T.size);
+  $("#xB").classList.toggle("on", T.b); $("#xBox").classList.toggle("on", T.box);
+  $$("#pText [data-al]").forEach(b => b.classList.toggle("on", b.dataset.al === T.al));
+  $("#xDot").style.background = T.c;
+  $("#xIn").value = T.ain; $("#xOut").value = T.aout;
+  $("#xDin").value = T.din; $("#oXDin").textContent = `${T.din} f`; $("#xDout").value = T.dout; $("#oXDout").textContent = `${T.dout} f`;
+  $("#xDin").disabled = T.ain === "none"; $("#xDout").disabled = T.aout === "none";
+  $("#xRange").textContent = `Se ve del fotograma ${T.f0 + 1} al ${T.f1 + 1}. En la línea de tiempo arrastra su barra para moverla, o sus bordes para cambiar cuándo empieza y termina.`;
+}
+// one undo step per gesture: sliders and typing finish on "change", buttons and menus at once
+const textEdit = (fn, done) => e => {
+  const T = curLayer().text;
+  if (!T) return;
+  editStart(); fn(T, e); dirty = true; req(); tlDirty(); syncText();
+  if (done) editEnd(); else save();
+};
+$("#xS").addEventListener("input", textEdit((T, e) => { T.s = e.target.value.slice(0, 500); buildLayers(); }));
+$("#xS").addEventListener("change", () => editEnd());
+$("#xSize").addEventListener("input", textEdit((T, e) => T.size = +e.target.value));
+$("#xDin").addEventListener("input", textEdit((T, e) => T.din = +e.target.value));
+$("#xDout").addEventListener("input", textEdit((T, e) => T.dout = +e.target.value));
+for (const id of ["#xSize", "#xDin", "#xDout"]) $(id).addEventListener("change", () => editEnd());
+$("#xFont").addEventListener("change", textEdit((T, e) => T.font = e.target.value, true));
+$("#xIn").addEventListener("change", textEdit((T, e) => T.ain = e.target.value, true));
+$("#xOut").addEventListener("change", textEdit((T, e) => T.aout = e.target.value, true));
+$("#xB").addEventListener("click", textEdit(T => T.b = !T.b, true));
+$("#xBox").addEventListener("click", textEdit(T => T.box = !T.box, true));
+$("#xCol").addEventListener("click", textEdit(T => T.c = S.color, true));
+$$("#pText [data-al]").forEach(b => b.addEventListener("click", textEdit(T => T.al = b.dataset.al, true)));
+$("#xF0").addEventListener("click", textEdit(T => { T.f0 = doc.frame; if (T.f1 < T.f0) T.f1 = Math.min(doc.len - 1, T.f0 + doc.fps - 1); }, true));
+$("#xF1").addEventListener("click", textEdit(T => { T.f1 = doc.frame; if (T.f0 > T.f1) T.f0 = Math.max(0, T.f1 - doc.fps + 1); }, true));
+$("#xLayer").addEventListener("click", () => openLayerMenu(true));
+$("#addT").addEventListener("click", addText);
+function drawTextBar(c, l, y, act) {
+  const T = l.text, x0 = X(T.f0), x1 = X(T.f1 + 1), top = y + 5, hh = ROW - 11;
+  c.save();
+  c.beginPath(); c.rect(x0, top, x1 - x0, hh); c.clip();
+  c.fillStyle = act ? "#6a4fa3" : "#4a3a6a"; c.fillRect(x0, top, x1 - x0, hh);
+  c.fillStyle = "rgba(255,255,255,.2)";
+  if (T.ain !== "none") { c.beginPath(); c.moveTo(x0, top); c.lineTo(X(T.f0 + T.din), top); c.lineTo(x0, top + hh); c.closePath(); c.fill(); }
+  if (T.aout !== "none") { c.beginPath(); c.moveTo(x1, top); c.lineTo(X(T.f1 + 1 - T.dout), top); c.lineTo(x1, top + hh); c.closePath(); c.fill(); }
+  c.fillStyle = "#f1ecff"; c.font = "11px -apple-system, system-ui, sans-serif"; c.textBaseline = "middle";
+  c.fillText(`T  ${T.s.split("\n")[0]}`, Math.max(x0, 0) + 6, top + hh / 2);
+  c.restore();
+  if (act) { c.fillStyle = "#fff"; c.fillRect(x0, top, 3, hh); c.fillRect(x1 - 3, top, 3, hh); }
+}
 
 // ---------- audio: tracks of clips under the drawing layers ----------
 // A clip: t = start on the timeline, a = where it starts inside the file, d = length, sl = file length (all seconds),
