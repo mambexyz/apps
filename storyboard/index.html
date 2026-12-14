@@ -233,6 +233,11 @@ body.film .lhead{padding-left:2px}
 body.film .lhead .lbtns button{padding:0 4px}
 #pCam{width:330px}
 #pExport{width:340px}
+.kbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tlh,0px) + 14px);display:none;align-items:center;gap:2px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:6;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100% - 20px);overflow-x:auto;white-space:nowrap}
+.kbar.on{display:flex}
+.kbar #kCount{padding:0 10px;font-size:13px;color:var(--dim)}
+.kbar select{height:36px;max-width:150px}
+body.home .kbar,body.clean .kbar{display:none}
 #ghDlg{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.55);display:none;place-items:center}
 #ghDlg.open{display:grid}
 #ghDlg .card{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 18px 22px}
@@ -314,6 +319,17 @@ body.film .lhead .lbtns button{padding:0 4px}
   <p class="note">Se guarda solo en este iPad. Para una copia de seguridad, usa «Guardar archivo…» en la pantalla del proyecto.</p>
 </div>
 
+<div class="kbar" id="kBar">
+  <span id="kCount">0</span>
+  <button class="tb" id="kbDup" title="Duplicar a continuación">Duplicar</button>
+  <button class="tb" id="kbCopy">Copiar</button>
+  <button class="tb" id="kbPaste" title="Pegar donde está el cabezal">Pegar</button>
+  <button class="tb danger" id="kbDel">Borrar</button>
+  <select id="kbEase" title="Curva de los keyframes de movimiento y cámara"></select>
+  <button class="tb" id="kbShrink" title="Juntar: menos tiempo entre ellos">⇥⇤</button>
+  <button class="tb" id="kbGrow" title="Separar: más tiempo entre ellos">⇤⇥</button>
+  <button class="tb" id="kbX" aria-label="Quitar la selección">✕</button>
+</div>
 <div class="pop" id="pExport">
   <h3>Exportar</h3>
   <div class="btnrow" id="exFmt"><button class="tb" data-xf="mp4">Video</button><button class="tb" data-xf="gif">GIF</button><button class="tb" data-xf="png">Imagen</button></div>
@@ -364,6 +380,7 @@ body.film .lhead .lbtns button{padding:0 4px}
     <button class="tb" id="rOut" title="Terminar el rango aquí (O)">]</button>
     <span class="sep"></span>
     <button class="tb" id="autoB" title="Al dibujar en un fotograma sin dibujo, crear uno nuevo">Auto</button>
+    <button class="tb" id="kSelB" title="Seleccionar varios keyframes: toca para sumar o quitar, o arrastra un recuadro. También: mantén pulsado un hueco y arrastra">Seleccionar</button>
     <button class="tb" id="kEmpty" title="Nuevo dibujo vacío (N)">＋ Vacío</button>
     <button class="tb" id="kDup" title="Duplicar el dibujo actual (D)">＋ Duplicar</button>
     <button class="ib sm" id="kDel" title="Borrar el dibujo de este fotograma" aria-label="Borrar dibujo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9z"/><path d="M9 12h6"/></svg></button>
@@ -1166,7 +1183,7 @@ function pushUndo(prev) { undoS.push(prev); if (undoS.length > 150) undoS.shift(
 // a snapshot copies layers and keyframes; strokes are never changed in place, so they can be shared
 const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })), ...(l.text ? { text: { ...l.text } } : {}), ...(l.xf ? { xf: { ...l.xf, keys: l.xf.keys.map(k => ({ ...k })) } } : {}), ...(l.vt ? { clips: l.clips.map(c => ({ ...c, xf: { ...c.xf, keys: c.xf.keys.map(k => ({ ...k })) } })) } : {}) })), T: JSON.parse(JSON.stringify(doc.tracks)), C: doc.cam ? { ...doc.cam, keys: doc.cam.keys.map(k => ({ ...k })) } : null });
 function restore(s) {
-  doc.layers = s.L; doc.tracks = s.T; selClip = null;
+  doc.layers = s.L; doc.tracks = s.T; selClip = null; kSet([]);
   if (s.C !== undefined) doc.cam = s.C || xfFrom({});
   if ($("#pCam").classList.contains("open")) syncCam();
   if (!doc.tracks.some(t => t.id === actTrack)) actTrack = null;
@@ -1654,6 +1671,8 @@ addEventListener("keydown", e => {
   if ((e.metaKey || e.ctrlKey) && ["c", "v", "d", "g"].includes(k)) { e.preventDefault(); ({ c: copySel, v: pasteClip, d: dupSel, g: groupSel })[k](); return; }
   if ((k === "backspace" || k === "delete") && sel) { e.preventDefault(); delSel(); return; }
   if ((k === "backspace" || k === "delete") && vOk()) { e.preventDefault(); delVClip(); return; }
+  if ((k === "backspace" || k === "delete") && kSel.size) { e.preventDefault(); kDelete(); return; }
+  if (k === "escape" && kSel.size) { kSet([]); return; }
   if (k === "escape" && sel) { dropSel(); return; }
   if (k === "b") setTool("brush"); else if (k === "e") setTool("eraser"); else if (k === "h") setTool("hand");
   else if (k === "s") setTool("select"); else if (k === "v") setTool("move"); else if (k === "k") setTool("bucket"); else if (k === "l") setTool("liquify");
@@ -1810,7 +1829,7 @@ function drawTL() {
   // rows: top layer first
   if (doc.cam && doc.cam.keys.length) {
     c.fillStyle = "#a970ff"; c.strokeStyle = "#1c1c1c"; c.lineWidth = 1;
-    for (const k of doc.cam.keys) { const kx = X(k.f); if (kx < -8 || kx > w + 8) continue; c.beginPath(); c.moveTo(kx, RUL - 12); c.lineTo(kx + 5, RUL - 6); c.lineTo(kx, RUL); c.lineTo(kx - 5, RUL - 6); c.closePath(); c.fill(); c.stroke(); }
+    for (const k of doc.cam.keys) { const kx = X(k.f); if (kx < -8 || kx > w + 8) continue; const ks = kSel.has(k); c.fillStyle = ks ? "#ffd36b" : "#a970ff"; c.strokeStyle = ks ? "#fff" : "#1c1c1c"; c.beginPath(); c.moveTo(kx, RUL - 12); c.lineTo(kx + 5, RUL - 6); c.lineTo(kx, RUL); c.lineTo(kx - 5, RUL - 6); c.closePath(); c.fill(); c.stroke(); }
   }
   c.save(); c.beginPath(); c.rect(0, RUL, w, h - RUL); c.clip();
   [...doc.layers].reverse().forEach((l, i) => {
@@ -1827,10 +1846,10 @@ function drawTL() {
     l.keys.forEach((k, j) => {
       const x0 = X(k.f), x1 = X(j + 1 < l.keys.length ? l.keys[j + 1].f : doc.len);
       if (k.strokes.length) { c.fillStyle = col; c.globalAlpha = .15; c.fillRect(x0, cy - 6, Math.max(0, x1 - x0), 12); c.globalAlpha = 1; }
-      const on = act && k.f === doc.frame, s = 6.5;
+      const on = act && k.f === doc.frame, ks = kSel.has(k), s = ks ? 8 : 6.5;
       c.beginPath(); c.moveTo(x0, cy - s); c.lineTo(x0 + s, cy); c.lineTo(x0, cy + s); c.lineTo(x0 - s, cy); c.closePath();
-      c.fillStyle = on ? "#ff9500" : k.strokes.length ? col : "#242424"; c.fill();
-      c.lineWidth = 1.5; c.strokeStyle = on ? "#ff9500" : col; c.stroke();
+      c.fillStyle = ks ? "#ffd36b" : on ? "#ff9500" : k.strokes.length ? col : "#242424"; c.fill();
+      c.lineWidth = ks ? 2 : 1.5; c.strokeStyle = ks ? "#fff" : on ? "#ff9500" : col; c.stroke();
     });
   });
   drawAudio(c, w, h, sy);
@@ -1842,6 +1861,11 @@ function drawTL() {
     const ra = X(doc.range.a), rb = X(doc.range.b);
     if (ra > 0) c.fillRect(0, RUL, ra, h - RUL);
     if (rb < xe) c.fillRect(rb, RUL, Math.min(xe, w) - rb, h - RUL);
+  }
+  if (tlp && tlp.mode === "marq" && tlp.box) {
+    const [a, b, cc, d] = tlp.box;
+    c.fillStyle = "rgba(255,211,107,.14)"; c.fillRect(a, b, cc - a, d - b);
+    c.strokeStyle = "#ffd36b"; c.lineWidth = 1; c.setLineDash([4, 3]); c.strokeRect(a + .5, b + .5, cc - a, d - b); c.setLineDash([]);
   }
   const xp = Math.round(X(doc.frame));
   c.fillStyle = "#ff4d4d"; c.fillRect(xp - 1, 0, 2, h);
@@ -1863,7 +1887,7 @@ tlc.addEventListener("pointerdown", e => {
   }
   if (y <= RUL && y > RUL - 14 && doc.cam && doc.cam.keys.length) {
     const k = doc.cam.keys.find(k => Math.abs(X(k.f) - x) < 8);
-    if (k) { tlp = { mode: "ckey", id: e.pointerId, k, f0: k.f, x, moved: false, snap: null }; return; }
+    if (k) { if (kHit(e, k, "c", null, x)) return; tlp = { mode: "ckey", id: e.pointerId, k, f0: k.f, x, moved: false, snap: null }; return; }
   }
   if (y <= RUL && doc.range.on) {
     if (Math.abs(x - X(doc.range.a)) < 12) { tlp = { mode: "ra", id: e.pointerId }; return; }
@@ -1893,7 +1917,7 @@ tlc.addEventListener("pointerdown", e => {
       }
       if (l.xf && l.xf.keys.length && !l.lock && y - RUL + $("#llist").scrollTop - r * ROW > ROW - 15) {
         const xk = l.xf.keys.find(k => Math.abs(X(k.f) - x) < 10);
-        if (xk) { tlp = { mode: "xkey", id: e.pointerId, l, k: xk, x, moved: false, snap: null }; setFrame(xk.f); return; }
+        if (xk) { if (kHit(e, xk, "x", l, x)) return; tlp = { mode: "xkey", id: e.pointerId, l, k: xk, x, moved: false, snap: null }; setFrame(xk.f); return; }
       }
       if (l.text && !l.lock) {
         const T = l.text, a = X(T.f0), b = X(T.f1 + 1);
@@ -1901,9 +1925,18 @@ tlc.addEventListener("pointerdown", e => {
         if (sub) { tlp = { mode: "tbar", sub, id: e.pointerId, l, x, o: { f0: T.f0, f1: T.f1 }, moved: false, snap: null }; return; }
       }
       const k = l.keys.find(k => Math.abs(X(k.f) - x) < 11);
-      if (k && !l.lock) { tlp = { mode: "key", id: e.pointerId, l, k, x, moved: false, snap: null }; setFrame(k.f); return; }
+      if (k && !l.lock) { if (kHit(e, k, "d", l, x)) return; tlp = { mode: "key", id: e.pointerId, l, k, x, moved: false, snap: null }; setFrame(k.f); return; }
+    }
+    // an empty spot on a layer row: drag a box (straight away in select mode, or after holding still)
+    if (r < doc.layers.length) {
+      if (kSelMode) { tlp = { mode: "marq", id: e.pointerId, x0: x, y0: y, add: true, box: null }; return; }
+      if (kSel.size) kSet([]);
+      const t = tlp = { mode: "scrub", id: e.pointerId, hx: x, hy: y };
+      t.hold = setTimeout(() => { if (tlp === t) { tlp = { mode: "marq", id: e.pointerId, x0: t.hx, y0: t.hy, add: false, box: [t.hx, t.hy, t.hx, t.hy] }; tlDirty(); toast("Arrastra para elegir varios keyframes"); } }, 420);
+      setFrame(xToF(x)); return;
     }
   }
+  if (kSel.size && !kSelMode) kSet([]);
   tlp = { mode: "scrub", id: e.pointerId };
   setFrame(xToF(x));
 });
@@ -1944,6 +1977,9 @@ tlc.addEventListener("pointermove", e => {
     if (f !== tlp.k.f && !ks.some(k => k.f === f)) { tlp.k.f = f; ks.sort((a, b) => a.f - b.f); setFrame(f); dirty = true; req(); tlDirty(); }
     return;
   }
+  if (tlp.mode === "marq") return marqMove(x, e.clientY - tlc.getBoundingClientRect().top);
+  if (tlp.mode === "kgrp") return kgrpMove(x);
+  if (tlp.mode === "scrub" && tlp.hold && Math.abs(x - tlp.hx) > 6) { clearTimeout(tlp.hold); tlp.hold = 0; }
   if (tlp.mode === "scrub") { const f0 = doc.frame; setFrame(xToF(x)); if (doc.frame !== f0) scrubSound(doc.frame); return; }
   if (tlp.mode === "ra") { doc.range.a = clamp(xToF(x), 0, doc.range.b); setFrame(doc.range.a); return; }
   if (tlp.mode === "rb") { doc.range.b = clamp(xToF(x), doc.range.a, doc.len - 1); setFrame(doc.range.b); return; }
@@ -1963,7 +1999,10 @@ const tlUp = e => {
     if (hasAudio()) wake();
     tlDirty(); return;
   }
+  if (tlp.mode === "scrub" && tlp.hold) clearTimeout(tlp.hold);
   if (tlp.mode === "scrub" && hasAudio()) wake();
+  if (tlp.mode === "marq") { tlp = null; tlDirty(); syncKBar(); return; }
+  if (tlp.mode === "kgrp") { const p = tlp; tlp = null; kgrpUp(p); return; }
   if (tlp.mode === "tbar") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else setFrame(xToF(tlp.x)); }
   if (tlp.mode === "xkey") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else openXf(); }
   if (tlp.mode === "pcbar") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else { setFrame(xToF(tlp.x)); openLayerMenu(); } }
@@ -2516,9 +2555,9 @@ function drawXfKeys(c, l, y, act) {
   for (let i = 0; i < ks.length - 1; i++) { if (ks[i].e === "hold") c.setLineDash([3, 3]); else c.setLineDash([]); c.beginPath(); c.moveTo(X(ks[i].f), yy); c.lineTo(X(ks[i + 1].f), yy); c.stroke(); }
   c.setLineDash([]);
   for (const k of ks) {
-    const on = act && k.f === doc.frame;
-    c.beginPath(); c.arc(X(k.f), yy, 4.5, 0, Math.PI * 2);
-    c.fillStyle = on ? "#ff9500" : "#5ab0ff"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#1c1c1c"; c.stroke();
+    const on = act && k.f === doc.frame, ks = kSel.has(k);
+    c.beginPath(); c.arc(X(k.f), yy, ks ? 5.5 : 4.5, 0, Math.PI * 2);
+    c.fillStyle = ks ? "#ffd36b" : on ? "#ff9500" : "#5ab0ff"; c.fill(); c.lineWidth = ks ? 2 : 1.5; c.strokeStyle = ks ? "#fff" : "#1c1c1c"; c.stroke();
   }
   c.restore();
 }
@@ -3322,6 +3361,146 @@ $("#lPcOpen").addEventListener("click", async () => {
   closePops(); await saveNow(); await syncItem(); openItem(curProj, it);
 });
 
+// ----- several keyframes at once: drawing keys (d), motion keys (x) and camera keys (c) -----
+let kSel = new Map(), kSelMode = false, kClip = null;
+function kSet(list) { kSel = new Map(list.map(o => [o.k, o])); syncKBar(); tlDirty(); }
+// every key on screen with where it sits in the timeline
+function kAll() {
+  const sy = $("#llist").scrollTop, rows = [...doc.layers].reverse(), out = [];
+  rows.forEach((l, i) => {
+    const y = RUL + i * ROW - sy;
+    if (!l.lock) for (const k of l.keys) out.push({ k, t: "d", l, x: X(k.f), y: y + ROW / 2 });
+    if (!l.lock && l.xf) for (const k of l.xf.keys) out.push({ k, t: "x", l, x: X(k.f), y: y + ROW - 6 });
+  });
+  if (doc.cam) for (const k of doc.cam.keys) out.push({ k, t: "c", l: null, x: X(k.f), y: RUL - 6 });
+  return out;
+}
+const kList = o => o.t === "d" ? o.l.keys : o.t === "x" ? o.l.xf.keys : doc.cam.keys;
+const kSort = o => kList(o).sort((a, b) => a.f - b.f);
+// a tap on a key: in select mode (or with shift) it joins or leaves the selection; a selected key drags the whole group
+function kHit(e, k, t, l, x) {
+  const toggle = kSelMode || e.shiftKey;
+  if (!toggle && !(kSel.size > 1 && kSel.has(k))) { if (kSel.size) kSet([]); return false; }
+  tlp = { mode: "kgrp", id: e.pointerId, x, anchor: k, o: { k, t, l }, toggle, moved: false, snap: null, orig: null };
+  return true;
+}
+function marqMove(x, y) {
+  const p = tlp;
+  p.box = [Math.min(p.x0, x), Math.min(p.y0, y), Math.max(p.x0, x), Math.max(p.y0, y)];
+  if (!p.base) p.base = p.add ? [...kSel.values()] : [];
+  const [a, b, c, d] = p.box, hit = kAll().filter(o => o.x >= a - 6 && o.x <= c + 6 && o.y >= b - 6 && o.y <= d + 6);
+  kSet([...p.base, ...hit.filter(o => !p.base.some(q => q.k === o.k))]);
+}
+function kgrpMove(x) {
+  const p = tlp;
+  if (!p.moved && Math.abs(x - p.x) < 6) return;
+  if (!p.moved) {
+    p.moved = true; p.snap = snap();
+    if (!kSel.has(p.anchor)) kSet([...kSel.values(), p.o]);
+    p.orig = new Map([...kSel.keys()].map(k => [k, k.f]));
+  }
+  const fs = [...p.orig.values()], lo = -Math.min(...fs), hi = doc.len - 1 - Math.max(...fs);
+  const df = clamp(Math.round((x - p.x) / pxf), lo, hi);
+  // no landing on a key that isn't moving
+  const clash = [...kSel.values()].some(o => kList(o).some(q => !kSel.has(q) && q.f === p.orig.get(o.k) + df));
+  if (clash) return;
+  for (const o of kSel.values()) o.k.f = p.orig.get(o.k) + df;
+  for (const o of kSel.values()) kSort(o);
+  setFrame(p.anchor.f, true); dirty = true; req(); tlDirty();
+}
+function kgrpUp(p) {
+  if (p.moved) { pushUndo(p.snap); save(); syncKBar(); return; }
+  if (p.toggle) {
+    if (kSel.has(p.anchor)) kSet([...kSel.values()].filter(o => o.k !== p.anchor));
+    else kSet([...kSel.values(), p.o]);
+  }
+  setFrame(p.anchor.f);
+}
+function syncKBar() {
+  const n = kSel.size, bar = $("#kBar");
+  bar.classList.toggle("on", n > 0 || (kSelMode && !!kClip));
+  $("#kCount").textContent = n === 1 ? "1 keyframe" : `${n} keyframes`;
+  for (const id of ["#kbDup", "#kbCopy", "#kbDel", "#kbShrink", "#kbGrow"]) $(id).disabled = !n;
+  $("#kbPaste").disabled = !kClip;
+  const eased = [...kSel.values()].filter(o => o.t !== "d");
+  $("#kbEase").style.display = eased.length ? "" : "none";
+  if (eased.length) {
+    fillEaseSelect($("#kbEase"));
+    const vals = [...new Set(eased.map(o => easeValue(o.k)))];
+    if (![...$("#kbEase").options].some(o => o.value === "")) $("#kbEase").insertAdjacentHTML("afterbegin", `<option value="" disabled>Curva…</option>`);
+    $("#kbEase").value = vals.length === 1 ? vals[0] : "";
+  }
+}
+$("#kSelB").addEventListener("click", () => {
+  kSelMode = !kSelMode; $("#kSelB").classList.toggle("on", kSelMode);
+  if (!kSelMode) kSet([]); else { syncKBar(); toast("Toca keyframes para sumarlos o quitarlos, o arrastra un recuadro en un hueco"); }
+});
+$("#kbX").addEventListener("click", () => { kSet([]); if (kSelMode) $("#kSelB").click(); });
+const kCopyOf = o => o.t === "d" ? { f: o.k.f, strokes: o.k.strokes.map(st => ({ ...st, pts: [...st.pts] })) } : { ...o.k, ...(o.k.cb ? { cb: [...o.k.cb] } : {}) };
+function kCopy() {
+  if (!kSel.size) return;
+  const list = [...kSel.values()], f0 = Math.min(...list.map(o => o.k.f));
+  kClip = list.map(o => ({ t: o.t, lid: o.l ? o.l.id : null, rel: o.k.f - f0, k: kCopyOf(o) }));
+  syncKBar(); toast(`${list.length} keyframe(s) copiados · «Pegar» los pone donde está el cabezal`);
+}
+function kPaste(at) {
+  if (!kClip) return;
+  const prev = snap(), made = [];
+  let skipped = 0;
+  for (const c of kClip) {
+    const f = at + c.rel;
+    if (f > doc.len - 1) { skipped++; continue; }
+    const l = c.lid != null ? doc.layers.find(q => q.id === c.lid) : null;
+    if (c.t !== "c" && (!l || l.lock)) { skipped++; continue; }
+    if (c.t === "x" && !l.xf) { skipped++; continue; }
+    if (c.t === "c" && !doc.cam) doc.cam = xfFrom({});
+    const o = { t: c.t, l }, list = kList(o), k = { ...kCopyOf({ t: c.t, k: c.k }), f };
+    const i = list.findIndex(q => q.f === f);
+    if (i >= 0) list.splice(i, 1, k); else list.push(k);
+    kSort(o); made.push({ ...o, k });
+  }
+  if (!made.length) return toast("No había dónde pegarlos (¿capa bloqueada o fuera de la escena?)");
+  pushUndo(prev); kSet(made); dirty = true; req(); save();
+  toast(`${made.length} keyframe(s) pegados${skipped ? ` · ${skipped} no cabían` : ""}`);
+}
+function kDelete() {
+  if (!kSel.size) return;
+  const prev = snap(), n = kSel.size;
+  for (const o of kSel.values()) { const list = kList(o), i = list.indexOf(o.k); if (i >= 0) list.splice(i, 1); }
+  pushUndo(prev); kSet([]); dirty = true; req(); save();
+  toast(`${n} keyframe(s) borrados · puedes deshacer`);
+}
+function kScale(s) {
+  if (kSel.size < 2) return toast("Elige al menos dos keyframes para juntarlos o separarlos");
+  const list = [...kSel.values()], f0 = Math.min(...list.map(o => o.k.f)), nf = new Map(list.map(o => [o.k, f0 + Math.round((o.k.f - f0) * s)]));
+  if ([...nf.values()].some(f => f > doc.len - 1)) return toast("Se saldrían del final de la escena");
+  for (const o of list) {
+    const ks = kList(o), f = nf.get(o.k);
+    if (ks.some(q => q !== o.k && (kSel.has(q) ? nf.get(q) === f : q.f === f))) return toast(s < 1 ? "Ya no se pueden juntar más" : "Chocarían con otros keyframes");
+  }
+  const prev = snap();
+  for (const o of list) o.k.f = nf.get(o.k);
+  for (const o of list) kSort(o);
+  pushUndo(prev); dirty = true; req(); tlDirty(); save();
+}
+$("#kbCopy").addEventListener("click", kCopy);
+$("#kbPaste").addEventListener("click", () => kPaste(doc.frame));
+$("#kbDup").addEventListener("click", () => { const list = [...kSel.values()]; if (!list.length) return; const end = Math.max(...list.map(o => o.k.f)); kCopy(); kPaste(end + Math.max(1, doc.step)); });
+$("#kbDel").addEventListener("click", kDelete);
+$("#kbShrink").addEventListener("click", () => kScale(.8));
+$("#kbGrow").addEventListener("click", () => kScale(1.25));
+$("#kbEase").addEventListener("change", e => {
+  const v = e.target.value, list = [...kSel.values()].filter(o => o.t !== "d");
+  if (!v || !list.length) return;
+  const prev = snap();
+  for (const o of list) {
+    const k = o.k;
+    if (v.startsWith("u:")) { k.e = "custom"; k.cb = [...S.easeUser[+v.slice(2)].cb]; } else if (v === "custom") { k.cb = [...curveOf(k)]; k.e = "custom"; } else { k.e = v; delete k.cb; }
+  }
+  pushUndo(prev); dirty = true; req(); tlDirty(); save(); syncKBar();
+  toast(`Curva cambiada en ${list.length} keyframe(s)`);
+});
+
 // ----- camera editing -----
 const dpLabel = d => d === 0 ? "fija" : `${Math.round(d * 100)} %`;
 $("#lDp").addEventListener("input", e => {
@@ -4122,7 +4301,7 @@ async function openItem(p, it) {
   for (const k of [...media.keys()]) if (!used.has(k)) media.delete(k);
   inEditor = true;
   document.body.classList.remove("home"); document.body.classList.toggle("sf", doc.kind === "frame"); document.body.classList.toggle("film", doc.kind === "film");
-  selV = null; camLook = false;
+  selV = null; camLook = false; kSet([]); kSelMode = false; $("#kSelB").classList.remove("on");
   afterLoad(); fitView(); requestAnimationFrame(fitView);
   if (doc.layers.every(l => l.keys.every(k => !k.strokes.length)))
     setTimeout(() => toast(doc.kind === "frame" ? "Styleframe: un solo cuadro, con capas" : "Dibuja con el Pencil · en otro fotograma se crea el siguiente dibujo"), 300);
