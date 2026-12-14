@@ -136,6 +136,16 @@ select{font:inherit;font-size:13px;color:var(--ink);background:var(--p2);border:
 .pop.low{top:auto;bottom:calc(var(--tlh,0px) + 12px)}
 #pLayer{left:max(10px,env(safe-area-inset-left));right:auto;width:300px}
 #pOnion{width:300px}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 64px);display:none;align-items:center;gap:2px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:5;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100% - 20px);overflow-x:auto}
+body.seltool .selbar{display:flex}
+body.clean .selbar,body.home .selbar{display:none}
+.selbar button{height:36px;padding:0 10px;border-radius:9px;font-size:13px;white-space:nowrap;flex:none}
+.selbar button:disabled{opacity:.3}
+.selbar button.on{background:var(--acc);color:#1c1c1c}
+.selbar i{width:1px;height:22px;background:var(--line);margin:0 3px;flex:none}
+#pXf{width:340px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
+#pXf .row{grid-template-columns:84px minmax(0,1fr) 52px}
+#pXf .btnrow .tb{height:34px;font-size:12px}
 #pText{width:340px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
 #pText .row{grid-template-columns:84px minmax(0,1fr) 46px}
 #pText .btnrow .tb{height:34px;font-size:12px}
@@ -231,6 +241,8 @@ body.sf .tlw{display:none}
   <span class="sp"></span>
   <button class="ib tool on" data-tool="brush" title="Pincel (B). Tócalo otra vez para elegir pincel" aria-label="Pincel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 5-1 5-4 0-1.5 1-2.5 2.5-2.5S13 16 13 17"/><path d="M10 14L20 4l1 1-10 10"/></svg></button>
   <button class="ib tool" data-tool="eraser" title="Borrador (E)" aria-label="Borrador"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 21h12M4 15l9-11 7 6-9 11H7z"/><path d="M9 9l7 6"/></svg></button>
+  <button class="ib tool" data-tool="select" title="Selección: lazo o rectángulo (S)" aria-label="Selección"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"><path d="M12 4c5 0 8 2.5 8 5.5S17 15 12 15c-1.5 0-3-.3-4-.8C6 16 6 19 8 20"/><path d="M8 14.2C5.6 13.3 4 11.6 4 9.5 4 6.5 7 4 12 4" /></svg></button>
+  <button class="ib tool" data-tool="move" title="Mover: posición, giro, tamaño y animación de la capa (V)" aria-label="Mover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
   <button class="ib tool" data-tool="hand" title="Mano: mover el lienzo (H)" aria-label="Mano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5a2 2 0 0 1 4 0v6M12 10a2 2 0 0 1 4 0v2M16 11a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l1 1"/></svg></button>
   <button class="ib" id="tPaper" title="Papel" aria-label="Papel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg></button>
   <button class="ib" id="tBrushes" title="Pinceles" aria-label="Pinceles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></button>
@@ -327,6 +339,7 @@ body.sf .tlw{display:none}
   <input class="txt" id="lName" maxlength="40" aria-label="Nombre de la capa">
   <div class="row"><span>Opacidad</span><input type="range" id="lOp" min="0" max="1" step="0.05"><output id="oLOp"></output></div>
   <div class="btnrow"><button class="tb" id="lUp">Subir</button><button class="tb" id="lDown">Bajar</button><button class="tb danger" id="lDel">Borrar capa</button></div>
+  <div class="btnrow"><button class="tb" id="lXf">Movimiento…</button><button class="tb" id="lUngroup">Desagrupar</button></div>
 </div>
 
 <div class="pop low" id="pClip">
@@ -347,6 +360,30 @@ body.sf .tlw{display:none}
 </div>
 <input type="file" id="aFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.aif,.aiff,.caf,.ogg,.flac" multiple hidden>
 
+<div class="selbar" id="selBar">
+  <button data-sm="lasso">Lazo</button><button data-sm="rect">Rectángulo</button><i></i>
+  <button id="sDup">Duplicar</button><button id="sCopy">Copiar</button><button id="sPaste">Pegar</button><i></i>
+  <button id="sFlipH" title="Voltear horizontal">⇋</button><button id="sFlipV" title="Voltear vertical">⇵</button><i></i>
+  <button id="sGroup">Agrupar</button><button id="sDel">Borrar</button>
+</div>
+
+<div class="pop low" id="pXf">
+  <h3 id="xfTitle">Movimiento</h3>
+  <div class="row"><span>X</span><input type="range" id="fX" step="1"><output id="oFX"></output></div>
+  <div class="row"><span>Y</span><input type="range" id="fY" step="1"><output id="oFY"></output></div>
+  <div class="row"><span>Giro</span><input type="range" id="fR" min="-720" max="720" step="1"><output id="oFR"></output></div>
+  <div class="row"><span>Ancho</span><input type="range" id="fSX" min="5" max="400" step="1"><output id="oFSX"></output></div>
+  <div class="row"><span>Alto</span><input type="range" id="fSY" min="5" max="400" step="1"><output id="oFSY"></output></div>
+  <div class="btnrow"><button class="tb" id="fLock">Mantener proporción</button></div>
+  <div class="row"><span>Opacidad</span><input type="range" id="fO" min="0" max="100" step="1"><output id="oFO"></output></div>
+  <div class="row"><span>Tinte</span><input type="range" id="fTA" min="0" max="100" step="1"><output id="oFTA"></output></div>
+  <div class="btnrow"><button class="tb" id="fTC"><span class="dot" id="fDot"></span>Tinte = color actual</button></div>
+  <div class="row"><span>Hacia el siguiente</span><select id="fE"></select><output></output></div>
+  <div class="btnrow"><button class="tb" id="fKey">◆ Keyframe aquí</button><button class="tb" id="fDelKey">Quitar keyframe</button></div>
+  <p class="note" id="fNote"></p>
+  <div class="btnrow"><button class="tb danger" id="fClear">Quitar animación</button></div>
+</div>
+
 <div class="pop low" id="pText">
   <h3>Texto</h3>
   <textarea class="txt ta" id="xS" rows="2" maxlength="500" aria-label="Texto"></textarea>
@@ -364,7 +401,7 @@ body.sf .tlw{display:none}
     <div class="btnrow"><button class="tb" id="xF0">Empieza aquí</button><button class="tb" id="xF1">Termina aquí</button></div>
     <p class="note" id="xRange"></p>
   </div>
-  <div class="btnrow"><button class="tb" id="xLayer">Opciones de capa…</button></div>
+  <div class="btnrow"><button class="tb" id="xMove">Movimiento…</button><button class="tb" id="xLayer">Opciones de capa…</button></div>
 </div>
 
 <div class="pop low" id="pOnion">
@@ -427,7 +464,7 @@ let doc = { name: "Escena 1", fps: 24, len: 96, step: 2, frame: 0, active: 1, ne
 let undoS = [], redoS = [];
 const okStroke = s => s && BR[s.b] && Array.isArray(s.pts);
 let view = { z: .5, x: 0, y: 0 }, W = 0, H = 0, dpr = 1, dirty = true, raf = 0;
-let textDrag = null, rotHandle = null;
+let textDrag = null, rotHandle = null, sel = null, selDrag = null, xfDrag = null, clip = null;
 let drawing = null, erasing = null, panning = null, cursor = null, space = false, penSeen = false;
 const touches = new Map(); let gest = null;
 const paths = new WeakMap(), boxes = new WeakMap(), grains = new Map(), sprites = new Map();
@@ -462,6 +499,16 @@ function textFrom(T) {
     aout: pick(T.aout, ["none", "fade", "down", "scale", "type"], "fade"), dout: clampv(Math.round(n(T.dout, 6)), 1, 96),
   };
 }
+// A layer's motion: a pivot (layer coordinates) and keyframes of position (where the pivot sits), rotation, size, opacity and tint.
+function xfFrom(X) {
+  const n = (v, d) => Number.isFinite(+v) ? +v : d, eases = ["io", "lin", "out", "in", "back", "hold"];
+  const keys = (Array.isArray(X.keys) ? X.keys : []).filter(k => k && Number.isFinite(+k.f)).map(k => ({
+    f: Math.max(0, Math.round(k.f)), x: n(k.x, 0), y: n(k.y, 0), r: clampv(n(k.r, 0), -3600, 3600),
+    sx: clampv(n(k.sx, 1), -20, 20), sy: clampv(n(k.sy, 1), -20, 20), o: clampv(n(k.o, 1), 0, 1),
+    tc: /^#[0-9a-f]{6}$/i.test(k.tc) ? k.tc : "#ff9500", ta: clampv(n(k.ta, 0), 0, 1), e: eases.includes(k.e) ? k.e : "io",
+  })).sort((a, b) => a.f - b.f);
+  return { px: n(X.px, 0), py: n(X.py, 0), keys: keys.filter((k, i) => !i || k.f !== keys[i - 1].f) };
+}
 function docFrom(D) {
     const num = (v, def) => Number.isFinite(+v) ? +v : def;
     const doc = {
@@ -473,6 +520,8 @@ function docFrom(D) {
         id: num(l.id, i + 1), name: String(l.name || `Capa ${i + 1}`).slice(0, 40), vis: l.vis !== false, lock: !!l.lock, op: clampv(num(l.op, 1), 0, 1),
         ...(typeof l.ref === "string" && l.ref ? { ref: l.ref.replace(/[^a-z0-9]/gi, "").slice(0, 24) } : {}),
         ...(l.text && typeof l.text === "object" ? { text: textFrom(l.text) } : {}),
+        ...(l.xf && typeof l.xf === "object" ? { xf: xfFrom(l.xf) } : {}),
+        ...(l.grp ? { grp: true } : {}),
         keys: (Array.isArray(l.keys) ? l.keys : []).filter(k => k && Number.isFinite(k.f)).map(k => ({ f: Math.max(0, Math.round(k.f)), strokes: (Array.isArray(k.strokes) ? k.strokes : []).filter(okStroke) })).sort((a, b) => a.f - b.f),
       })),
     };
@@ -831,11 +880,12 @@ function renderScene(c) {
   for (const l of doc.layers) {
     if (!l.vis) continue;
     if (l.ref) { if (!offscreen) drawRef(c, l); continue; }
-    if (l.text) { drawText(c, l, doc.frame); continue; }
-    if (!offscreen && !playing && S.onion.on && l.id === doc.active) onion(c, l, doc.frame);
+    const v = xfAt(l, doc.frame), m = v && xfMat(l, v);
+    if (l.text) { paintLayer(c, l, v, m, x => drawText(x, l, doc.frame), true); continue; }
+    if (!offscreen && !playing && S.onion.on && l.id === doc.active) { c.save(); if (m) c.transform(m.a, m.b, m.c, m.d, m.e, m.f); onion(c, l, doc.frame); c.restore(); }
     const k = heldKey(l, doc.frame);
     if (!k || !k.strokes.length) continue;
-    if (l.op < 1) composite(c, l.op, x => drawKey(x, k)); else drawKey(c, k);
+    paintLayer(c, l, v, m, x => drawSelKey(x, k));
   }
 }
 function frame() {
@@ -854,7 +904,7 @@ function frame() {
   ctx.fillRect(-x / z, -y / z, W / z, H / z);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(cache, 0, 0);
-  if (drawing) { ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y); drawStroke(ctx, drawing.st); }
+  if (drawing) { ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y); if (drawing.m) { const m = drawing.m; ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f); } drawStroke(ctx, drawing.st); }
   // dim everything outside the camera, then draw the viewfinder
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const fw = doc.w * z, fh = doc.h * z;
@@ -872,7 +922,7 @@ function frame() {
   const label = `Cámara · ${doc.w}×${doc.h} · ${Math.round(z * 100)} %`, lw = ctx.measureText(label).width + 20;
   ctx.fillStyle = "#ff9500"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y + fh + 6, lw, 24, 6) : ctx.rect(x, y + fh + 6, lw, 24); ctx.fill();
   ctx.fillStyle = "#1c1c1c"; ctx.fillText(label, x + 10, y + fh + 23);
-  const al = curLayer(), tb = al && al.text && !playing && textBoxes.get(al.id);
+  const al = curLayer(), tb = al && al.text && !playing && S.tool !== "move" && !xfAt(al, doc.frame) && textBoxes.get(al.id);
   rotHandle = null;
   if (tb) {
     const p = 8, T = al.text, cx = x + T.x * z, cy = y + T.y * z, ang = T.r * Math.PI / 180;
@@ -894,6 +944,7 @@ function frame() {
     ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2 + 1.5, 0, Math.PI * 2); ctx.stroke();
   }
+  if (!playing) { drawSelOverlay(); drawMoveOverlay(); }
 }
 // Draws a document (any scene or styleframe, not only the open one) at frame f into a new canvas.
 function renderDoc(d, f, maxW, paper = true) {
@@ -924,13 +975,14 @@ function fitView() {
 // ---------- history ----------
 function pushUndo(prev) { undoS.push(prev); if (undoS.length > 150) undoS.shift(); redoS = []; }
 // a snapshot copies layers and keyframes; strokes are never changed in place, so they can be shared
-const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })), ...(l.text ? { text: { ...l.text } } : {}) })), T: JSON.parse(JSON.stringify(doc.tracks)) });
+const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })), ...(l.text ? { text: { ...l.text } } : {}), ...(l.xf ? { xf: { ...l.xf, keys: l.xf.keys.map(k => ({ ...k })) } } : {}) })), T: JSON.parse(JSON.stringify(doc.tracks)) });
 function restore(s) {
   doc.layers = s.L; doc.tracks = s.T; selClip = null;
   if (!doc.tracks.some(t => t.id === actTrack)) actTrack = null;
   $("#pClip").classList.remove("open"); $("#pTrack").classList.remove("open");
   if (!doc.layers.some(l => l.id === doc.active)) doc.active = doc.layers[doc.layers.length - 1].id;
   if (curLayer().text) syncText(); else $("#pText").classList.remove("open");
+  if ($("#pXf").classList.contains("open")) { if (curLayer().ref) $("#pXf").classList.remove("open"); else syncXf(); }
   dirty = true; req(); buildLayers(); tlDirty(); save();
 }
 function undo() { if (!undoS.length) return toast("Nada que deshacer"); redoS.push(snap()); restore(undoS.pop()); toast("Deshacer"); }
@@ -980,6 +1032,7 @@ function tiltOf(ev) {
 function addPt(d, cx, cy, p, tl) {
   const P = d.st.pts;
   let [x, y] = toWorld(cx, cy), [alt, az] = tl || [HALF_PI, 0];
+  if (d.inv) { const q = d.inv.transformPoint({ x, y }); x = q.x; y = q.y; }
   if (d.lx !== undefined) {
     const k = 1 - S.smooth;
     x = d.lx + (x - d.lx) * k; y = d.ly + (y - d.ly) * k; p = d.lp + (p - d.lp) * .5;
@@ -1007,6 +1060,8 @@ function startStroke(e) {
   addRecent(S.color);
   drawing = { id: e.pointerId, touch: e.pointerType === "touch", prev, key, created, st: { b: k, c: S.color, s: S.set[k].size, o: S.set[k].op, g: S.sens, seed: Math.floor(Math.random() * 1000), pts: [] } };
   if (b.kind === "tilt") drawing.st.tilt = [];
+  const lm = layerMat(l);
+  if (lm) { drawing.m = lm; drawing.inv = lm.inverse(); drawing.st.s = Math.max(.3, drawing.st.s / matScale(lm)); }
   addPoints(e);
 }
 function abortStroke(d) {
@@ -1023,7 +1078,7 @@ function endStroke() {
   dirty = true; req(); save(); tlDirty();
 }
 function eraseAt(e) {
-  const [x, y] = toWorld(e.clientX, e.clientY), r = S.set.eraser.size / 2 / view.z;
+  const lm = layerMat(curLayer()), [x, y] = toLayer(curLayer(), e.clientX, e.clientY), r = S.set.eraser.size / 2 / view.z / (lm ? matScale(lm) : 1);
   cursor = { x: e.clientX, y: e.clientY };
   let changed = false;
   const out = [];
@@ -1070,6 +1125,8 @@ cv.addEventListener("pointerdown", e => {
     if (touches.size > 1) {
       if (drawing && drawing.touch) { const d = drawing; drawing = null; abortStroke(d); }
       if (erasing && erasing.touch) { doc.layers = erasing.snap.L; erasing = null; dirty = true; tlDirty(); }
+      if (selDrag && selDrag.touch) { if (sel) sel.M = null; selDrag = null; dirty = true; }
+      if (xfDrag && xfDrag.touch) { if (xfDrag.moved) restore(xfDrag.prev); xfDrag = null; }
       gest.prev = centroid(); req();
       return;
     }
@@ -1081,9 +1138,11 @@ cv.addEventListener("pointerdown", e => {
   }
   if (drawing || erasing) return;
   const tl = curLayer();
+  if (S.tool === "move") return moveDown(e, tl);
+  if (S.tool === "select") return selDown(e, tl);
   if (tl.text) {
     if (tl.lock) return toast("La capa está bloqueada");
-    const [wx, wy] = toWorld(e.clientX, e.clientY);
+    const [wx, wy] = toLayer(tl, e.clientX, e.clientY);
     if (rotHandle && Math.hypot(e.clientX - rotHandle.x, e.clientY - rotHandle.y) < 26) {
       textDrag = { id: e.pointerId, rot: true, a0: Math.atan2(e.clientY - rotHandle.cy, e.clientX - rotHandle.cx), r0: tl.text.r, l: tl, moved: true, prev: snap(), sx: e.clientX, sy: e.clientY };
       return;
@@ -1105,10 +1164,12 @@ cv.addEventListener("pointermove", e => {
   if (e.pointerType !== "touch") { if (e.buttons || e.pointerType === "pen") meter(e); if (S.tool === "eraser") { cursor = { x: e.clientX, y: e.clientY }; req(); } }
   if (e.pointerType === "touch" && touches.has(e.pointerId)) {
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag)) { navTouch(); return; }
+    if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag && !selDrag && !xfDrag)) { navTouch(); return; }
   }
+  if (selDrag && selDrag.id === e.pointerId) return selMove(e);
+  if (xfDrag && xfDrag.id === e.pointerId) return moveMove(e);
   if (textDrag && textDrag.id === e.pointerId) {
-    const t = textDrag, [wx, wy] = toWorld(e.clientX, e.clientY);
+    const t = textDrag, [wx, wy] = toLayer(t.l, e.clientX, e.clientY);
     if (t.rot) {
       const T = t.l.text, c = { x: view.x + T.x * view.z, y: view.y + T.y * view.z };
       let r = t.r0 + (Math.atan2(e.clientY - c.y, e.clientX - c.x) - t.a0) * 180 / Math.PI;
@@ -1132,6 +1193,8 @@ cv.addEventListener("pointermove", e => {
   }
 });
 function up(e) {
+  if (selDrag && selDrag.id === e.pointerId) selUp(e);
+  if (xfDrag && xfDrag.id === e.pointerId) moveUp(e);
   if (textDrag && textDrag.id === e.pointerId) {
     const t = textDrag; textDrag = null;
     if (t.rot) { if (t.l.text.r !== t.r0) { pushUndo(t.prev); save(); } }
@@ -1176,13 +1239,15 @@ function toggleUI() { document.body.classList.toggle("clean"); closePops(); updV
 function setTool(t) {
   S.tool = t; cursor = null;
   $$(".tool").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
-  cv.style.cursor = t === "hand" ? "grab" : t === "eraser" ? "none" : "crosshair";
+  cv.style.cursor = t === "hand" ? "grab" : t === "eraser" ? "none" : t === "move" ? "move" : "crosshair";
+  if (t !== "select" && sel) { sel = null; dirty = true; }
+  document.body.classList.toggle("seltool", t === "select"); syncSelBar();
   syncSliders(); req();
 }
 const cur = () => S.tool === "eraser" ? S.set.eraser : S.set[S.brush];
 const sizeToV = s => Math.sqrt((s - 1) / 199), vToSize = v => Math.round(1 + 199 * v * v);
 function syncSliders() {
-  const c = cur(), hand = S.tool === "hand";
+  const c = cur(), hand = ["hand", "select", "move"].includes(S.tool);
   const set = (el, v, txt) => { el.querySelector("i").style.height = `${v * 100}%`; el.querySelector("b").style.bottom = `${v * 100}%`; el.querySelector("em").textContent = txt; el.style.opacity = hand ? .35 : 1; };
   set($("#vsSize"), sizeToV(c.size), `${c.size} px`);
   set($("#vsOp"), c.op, `${Math.round(c.op * 100)} %`);
@@ -1382,7 +1447,11 @@ addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (k === " ") { space = true; cv.style.cursor = "grab"; e.preventDefault(); return; }
+  if ((e.metaKey || e.ctrlKey) && ["c", "v", "d", "g"].includes(k)) { e.preventDefault(); ({ c: copySel, v: pasteClip, d: dupSel, g: groupSel })[k](); return; }
+  if ((k === "backspace" || k === "delete") && sel) { e.preventDefault(); delSel(); return; }
+  if (k === "escape" && sel) { dropSel(); return; }
   if (k === "b") setTool("brush"); else if (k === "e") setTool("eraser"); else if (k === "h") setTool("hand");
+  else if (k === "s") setTool("select"); else if (k === "v") setTool("move");
   else if (k === "0") fitView();
   else if (k === "arrowleft") { e.preventDefault(); stop(); setFrame(doc.frame - 1); }
   else if (k === "arrowright") { e.preventDefault(); stop(); setFrame(doc.frame + 1); }
@@ -1431,6 +1500,7 @@ function setFrame(f, fromPlay) {
   const x = X(f), w = tlc.clientWidth;
   if (w && (x < PAD || x > w - PAD)) scrollX = clamp(f * pxf - w / 2, 0, maxScroll());
   tlDirty();
+  if ($("#pXf").classList.contains("open")) syncXf();
 }
 function jumpKey(dir) {
   const fs = curLayer().keys.map(k => k.f);
@@ -1538,6 +1608,7 @@ function drawTL() {
     c.fillStyle = "#1c1c1c"; c.fillRect(0, y + ROW - 1, w, 1);
     const cy = y + ROW / 2, col = !l.vis ? "#5c5a57" : act ? "#ece9e4" : "#a9a6a1";
     if (l.text) drawTextBar(c, l, y, act);
+    if (l.xf && l.xf.keys.length) drawXfKeys(c, l, y, act);
     l.keys.forEach((k, j) => {
       const x0 = X(k.f), x1 = X(j + 1 < l.keys.length ? l.keys[j + 1].f : doc.len);
       if (k.strokes.length) { c.fillStyle = col; c.globalAlpha = .15; c.fillRect(x0, cy - 6, Math.max(0, x1 - x0), 12); c.globalAlpha = 1; }
@@ -1589,6 +1660,10 @@ tlc.addEventListener("pointerdown", e => {
     const l = [...doc.layers].reverse()[r];
     if (l) {
       if (doc.active !== l.id) { doc.active = l.id; buildLayers(); dirty = true; req(); }
+      if (l.xf && l.xf.keys.length && !l.lock && y - RUL + $("#llist").scrollTop - r * ROW > ROW - 15) {
+        const xk = l.xf.keys.find(k => Math.abs(X(k.f) - x) < 10);
+        if (xk) { tlp = { mode: "xkey", id: e.pointerId, l, k: xk, x, moved: false, snap: null }; setFrame(xk.f); return; }
+      }
       if (l.text && !l.lock) {
         const T = l.text, a = X(T.f0), b = X(T.f1 + 1);
         const sub = Math.abs(x - a) < 10 ? "in" : Math.abs(x - b) < 10 ? "out" : x > a && x < b ? "move" : null;
@@ -1617,6 +1692,13 @@ tlc.addEventListener("pointermove", e => {
     else { T.f1 = clamp(p.o.f1 + df, T.f0, doc.len - 1); setFrame(T.f1); }
     dirty = true; req(); tlDirty(); return;
   }
+  if (tlp.mode === "xkey") {
+    if (!tlp.moved && Math.abs(x - tlp.x) < 6) return;
+    if (!tlp.moved) { tlp.moved = true; tlp.snap = snap(); }
+    const f = clamp(xToF(x), 0, doc.len - 1), ks = tlp.l.xf.keys;
+    if (f !== tlp.k.f && !ks.some(k => k.f === f)) { tlp.k.f = f; ks.sort((a, b) => a.f - b.f); setFrame(f); dirty = true; req(); tlDirty(); }
+    return;
+  }
   if (tlp.mode === "scrub") { const f0 = doc.frame; setFrame(xToF(x)); if (doc.frame !== f0) scrubSound(doc.frame); return; }
   if (tlp.mode === "ra") { doc.range.a = clamp(xToF(x), 0, doc.range.b); setFrame(doc.range.a); return; }
   if (tlp.mode === "rb") { doc.range.b = clamp(xToF(x), doc.range.a, doc.len - 1); setFrame(doc.range.b); return; }
@@ -1638,6 +1720,7 @@ const tlUp = e => {
   }
   if (tlp.mode === "scrub" && hasAudio()) wake();
   if (tlp.mode === "tbar") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else setFrame(xToF(tlp.x)); }
+  if (tlp.mode === "xkey") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else openXf(); }
   if (tlp.mode === "key" && tlp.moved) { pushUndo(tlp.snap); dirty = true; req(); save(); }
   if (tlp.mode === "ra" || tlp.mode === "rb") save();
   tlp = null;
@@ -1692,6 +1775,7 @@ $("#addL").addEventListener("click", () => {
 function openLayerMenu(plain) {
   const l = curLayer();
   if (l.text && !plain) return openText();
+  $("#lUngroup").style.display = l.grp ? "" : "none"; $("#lXf").disabled = !!l.ref;
   $("#lName").value = l.name; $("#lOp").value = l.op; $("#oLOp").textContent = `${Math.round(l.op * 100)} %`;
   disarmL(); closePops(); $("#pLayer").classList.add("open");
 }
@@ -1780,6 +1864,418 @@ $("#oOp").addEventListener("input", e => { S.onion.op = +e.target.value; syncAni
 new ResizeObserver(() => { updVar(); tlDirty(); }).observe($("#tl"));
 
 
+// ---------- motion: layers and groups with animated position, rotation, size, opacity and tint ----------
+const EASES = [["io", "Suave"], ["lin", "Lineal"], ["out", "Frenar al llegar"], ["in", "Acelerar al salir"], ["back", "Rebote"], ["hold", "Salto (sin transición)"]];
+function easeT(e, t) {
+  if (e === "lin") return t;
+  if (e === "in") return t * t * t;
+  if (e === "out") return 1 - (1 - t) ** 3;
+  if (e === "back") return 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
+  if (e === "hold") return 0;
+  return t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+}
+function mixHex(a, b, t) {
+  const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), ch = s => Math.round(((A >> s) & 255) * (1 - t) + ((B >> s) & 255) * t);
+  return "#" + ((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0");
+}
+// the layer's values at frame f, tweened between its keyframes (null = not animated)
+function xfAt(l, f) {
+  const X = l.xf;
+  if (!X || !X.keys.length) return null;
+  const ks = X.keys; let i = -1;
+  for (let j = 0; j < ks.length; j++) { if (ks[j].f <= f) i = j; else break; }
+  if (i < 0) return { ...ks[0] };
+  const a = ks[i], b = ks[i + 1];
+  if (!b || a.f === f) return { ...a };
+  const t = easeT(a.e, (f - a.f) / (b.f - a.f)), L = (p, q) => p + (q - p) * t;
+  return { x: L(a.x, b.x), y: L(a.y, b.y), r: L(a.r, b.r), sx: L(a.sx, b.sx), sy: L(a.sy, b.sy), o: clamp(L(a.o, b.o), 0, 1), ta: clamp(L(a.ta, b.ta), 0, 1), tc: mixHex(a.tc, b.tc, clamp(t, 0, 1)), e: a.e };
+}
+const xfMat = (l, v) => new DOMMatrix().translate(v.x, v.y).rotate(v.r).scale(v.sx, v.sy).translate(-l.xf.px, -l.xf.py);
+const layerMat = (l, f = doc.frame) => { const v = xfAt(l, f); return v ? xfMat(l, v) : null; };
+const matScale = m => Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1;
+function toLayer(l, cx, cy) {
+  const [x, y] = toWorld(cx, cy), m = layerMat(l);
+  if (!m) return [x, y];
+  const p = m.inverse().transformPoint({ x, y });
+  return [p.x, p.y];
+}
+// draws one layer's content with its motion, opacity and tint
+function paintLayer(c, l, v, m, fn, isText) {
+  const a = (isText ? 1 : l.op) * (v ? v.o : 1), ta = v ? v.ta : 0;
+  const body = x => {
+    if (m) { x.save(); x.transform(m.a, m.b, m.c, m.d, m.e, m.f); fn(x); x.restore(); } else fn(x);
+    if (ta > 0) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-atop"; x.globalAlpha = ta; x.fillStyle = v.tc; x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.restore(); }
+  };
+  if (a < 1 || ta > 0) composite(c, a, body); else body(c);
+}
+// a stroke moved, scaled or rotated for good
+function bakeStroke(st, m) {
+  const P = st.pts, out = new Array(P.length);
+  for (let i = 0; i < P.length; i += 3) {
+    const x = P[i], y = P[i + 1];
+    out[i] = Math.round((m.a * x + m.c * y + m.e) * 100) / 100; out[i + 1] = Math.round((m.b * x + m.d * y + m.f) * 100) / 100; out[i + 2] = P[i + 2];
+  }
+  const det = m.a * m.d - m.b * m.c, ns = { ...st, pts: out, s: Math.max(.3, Math.round(st.s * matScale(m) * 100) / 100) };
+  if (st.tilt) { const rot = Math.atan2(m.b, m.a); ns.tilt = st.tilt.map((v, i) => i % 2 ? (det < 0 ? -v : v) + rot : v); }
+  return ns;
+}
+function strokesBox(list) {
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const st of list) { const q = bbox(st), p = st.s / 2; b[0] = Math.min(b[0], q[0] - p); b[1] = Math.min(b[1], q[1] - p); b[2] = Math.max(b[2], q[2] + p); b[3] = Math.max(b[3], q[3] + p); }
+  return b;
+}
+// handles in screen pixels for a box in layer coordinates seen through matrix W
+function handlesOf(b, W) {
+  const sc = (x, y) => { const p = W ? W.transformPoint({ x, y }) : { x, y }; return [view.x + p.x * view.z, view.y + p.y * view.z]; };
+  const [x0, y0, x1, y1] = b, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const corners = [sc(x0, y0), sc(x1, y0), sc(x1, y1), sc(x0, y1)], edges = [sc(cx, y0), sc(x1, cy), sc(cx, y1), sc(x0, cy)], c = sc(cx, cy);
+  const t = edges[0], dx = t[0] - c[0], dy = t[1] - c[1], L = Math.hypot(dx, dy) || 1;
+  return { corners, edges, c, rot: [t[0] + dx / L * 32, t[1] + dy / L * 32] };
+}
+function inPoly(poly, x, y) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function hitHandle(H, x, y) {
+  const d = p => Math.hypot(p[0] - x, p[1] - y);
+  if (d(H.rot) < 22) return { k: "rot" };
+  for (let i = 0; i < 4; i++) if (d(H.corners[i]) < 20) return { k: "corner", i };
+  for (let i = 0; i < 4; i++) if (d(H.edges[i]) < 16) return { k: "edge", i };
+  return inPoly(H.corners, x, y) ? { k: "move" } : null;
+}
+function drawHandles(H, col, pivot) {
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); H.corners.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(H.edges[0][0], H.edges[0][1]); ctx.lineTo(H.rot[0], H.rot[1]); ctx.stroke();
+  ctx.fillStyle = "#fff";
+  for (const p of [...H.corners, ...H.edges]) { ctx.fillRect(p[0] - 5, p[1] - 5, 10, 10); ctx.strokeRect(p[0] - 5, p[1] - 5, 10, 10); }
+  ctx.beginPath(); ctx.arc(H.rot[0], H.rot[1], 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(H.rot[0], H.rot[1], 4.5, -Math.PI * .9, Math.PI * .55); ctx.stroke();
+  if (pivot) { ctx.beginPath(); ctx.arc(pivot[0], pivot[1], 5, 0, Math.PI * 2); ctx.moveTo(pivot[0] - 9, pivot[1]); ctx.lineTo(pivot[0] + 9, pivot[1]); ctx.moveTo(pivot[0], pivot[1] - 9); ctx.lineTo(pivot[0], pivot[1] + 9); ctx.stroke(); }
+  ctx.restore();
+}
+const snap15 = r => { const n = Math.round(r / 15) * 15; return Math.abs(r - n) < 3 ? n : r; };
+
+// ----- selection: lasso or rectangle over the drawing on screen; move, scale, rotate, flip, copy, group -----
+function selOk() {
+  if (!sel) return false;
+  const l = sel.l;
+  if (!doc.layers.includes(l) || l.id !== doc.active || heldKey(l, doc.frame) !== sel.key) { sel = null; syncSelBar(); dirty = true; return false; }
+  const items = [...sel.set].filter(st => sel.key.strokes.includes(st));
+  if (!items.length) { sel = null; syncSelBar(); dirty = true; return false; }
+  if (items.length !== sel.set.size) { sel.set = new Set(items); sel.box = strokesBox(items); }
+  return true;
+}
+function dropSel() { sel = null; selDrag = null; syncSelBar(); dirty = true; req(); }
+function setSel(l, key, items) { sel = { l, key, set: new Set(items), box: strokesBox(items), M: null }; syncSelBar(); dirty = true; req(); }
+function drawSelKey(c, k) {
+  if (offscreen || !sel || sel.key !== k || !sel.M) return drawKey(c, k);
+  for (const st of k.strokes) if (!sel.set.has(st)) drawStroke(c, st);
+  const M = sel.M; c.save(); c.transform(M.a, M.b, M.c, M.d, M.e, M.f);
+  for (const st of k.strokes) if (sel.set.has(st)) drawStroke(c, st);
+  c.restore();
+}
+function selHandles() {
+  const L = layerMat(sel.l), W = L ? (sel.M ? L.multiply(sel.M) : L) : sel.M;
+  return handlesOf(sel.box, W);
+}
+function drawSelOverlay() {
+  if (selDrag && selDrag.lasso && selDrag.scr.length > 1) {
+    const p = selDrag.scr;
+    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.strokeStyle = "#2f7cf6"; ctx.fillStyle = "rgba(47,124,246,.08)";
+    ctx.beginPath();
+    if (S.selMode === "rect") { const a = p[0], b = p[p.length - 1]; ctx.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); }
+    else { p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }
+    ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  if (S.tool === "select" && selOk()) drawHandles(selHandles(), "#2f7cf6");
+}
+function selDown(e, l) {
+  if (!canEdit()) return;
+  const [lx, ly] = toLayer(l, e.clientX, e.clientY), touch = e.pointerType === "touch";
+  if (selOk()) {
+    const h = hitHandle(selHandles(), e.clientX, e.clientY);
+    if (h) { selDrag = { id: e.pointerId, touch, h, s: [lx, ly], prev: snap(), moved: false, sx: e.clientX, sy: e.clientY }; return; }
+  }
+  selDrag = { id: e.pointerId, touch, lasso: true, pts: [[lx, ly]], scr: [[e.clientX, e.clientY]], sx: e.clientX, sy: e.clientY };
+}
+function selMove(e) {
+  const d = selDrag, l = curLayer(), [lx, ly] = toLayer(l, e.clientX, e.clientY);
+  if (d.lasso) {
+    const q = d.scr[d.scr.length - 1];
+    if (Math.hypot(e.clientX - q[0], e.clientY - q[1]) < 3) return;
+    d.scr.push([e.clientX, e.clientY]); d.pts.push([lx, ly]); req(); return;
+  }
+  if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+  d.moved = true;
+  const [x0, y0, x1, y1] = sel.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+  const keep = v => Math.sign(v || 1) * Math.max(.02, Math.abs(v)), M = new DOMMatrix();
+  if (d.h.k === "move") M.translateSelf(lx - d.s[0], ly - d.s[1]);
+  else if (d.h.k === "rot") M.translateSelf(cx, cy).rotateSelf(snap15((Math.atan2(ly - cy, lx - cx) - Math.atan2(d.s[1] - cy, d.s[0] - cx)) * 180 / Math.PI)).translateSelf(-cx, -cy);
+  else if (d.h.k === "corner") {
+    const C = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], A = C[(d.h.i + 2) % 4], B = C[d.h.i], vx = B[0] - A[0], vy = B[1] - A[1];
+    const k = keep(((lx - A[0]) * vx + (ly - A[1]) * vy) / (vx * vx + vy * vy));
+    M.translateSelf(A[0], A[1]).scaleSelf(k, k).translateSelf(-A[0], -A[1]);
+  } else {
+    const i = d.h.i;
+    if (i === 1) M.translateSelf(x0, cy).scaleSelf(keep((lx - x0) / w), 1).translateSelf(-x0, -cy);
+    else if (i === 3) M.translateSelf(x1, cy).scaleSelf(keep((x1 - lx) / w), 1).translateSelf(-x1, -cy);
+    else if (i === 2) M.translateSelf(cx, y0).scaleSelf(1, keep((ly - y0) / h)).translateSelf(-cx, -y0);
+    else M.translateSelf(cx, y1).scaleSelf(1, keep((y1 - ly) / h)).translateSelf(-cx, -y1);
+  }
+  sel.M = M; dirty = true; req();
+}
+function applySel(M, prev) {
+  const baked = new Map();
+  for (const st of sel.set) baked.set(st, bakeStroke(st, M));
+  sel.key.strokes = sel.key.strokes.map(st => baked.get(st) || st);
+  sel.set = new Set(baked.values()); sel.box = strokesBox([...sel.set]); sel.M = null;
+  pushUndo(prev); dirty = true; req(); save();
+}
+function selUp(e) {
+  const d = selDrag; selDrag = null;
+  if (e.type === "pointercancel") { if (sel) sel.M = null; dirty = true; req(); return; }
+  if (!d.lasso) { if (d.moved && sel && sel.M) applySel(sel.M, d.prev); return; }
+  const xs = d.scr.map(p => p[0]), ys = d.scr.map(p => p[1]);
+  if (Math.max(...xs) - Math.min(...xs) < 8 && Math.max(...ys) - Math.min(...ys) < 8) { if (sel) dropSel(); req(); return; }
+  const l = curLayer();
+  let poly = d.pts;
+  if (S.selMode === "rect") { const a = d.scr[0], b = d.scr[d.scr.length - 1]; poly = [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]].map(([x, y]) => toLayer(l, x, y)); }
+  const key = heldKey(l, doc.frame);
+  if (!key || !key.strokes.length) { toast("No hay dibujo en este fotograma"); req(); return; }
+  const picked = key.strokes.filter(st => {
+    const P = st.pts, n = P.length / 3, step = Math.max(1, Math.floor(n / 40));
+    let a = 0, t = 0;
+    for (let i = 0; i < n; i += step) { t++; if (inPoly(poly, P[i * 3], P[i * 3 + 1])) a++; }
+    return a / t >= .5;
+  });
+  if (!picked.length) { dropSel(); toast("No hay trazos dentro de la selección"); return; }
+  setSel(l, key, picked);
+}
+function selCenterM(sx, sy) { const [x0, y0, x1, y1] = sel.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; return new DOMMatrix().translate(cx, cy).scale(sx, sy).translate(-cx, -cy); }
+function flipSel(h) { if (selOk()) applySel(h ? selCenterM(-1, 1) : selCenterM(1, -1), snap()); }
+function delSel() {
+  if (!selOk()) return;
+  const prev = snap(); sel.key.strokes = sel.key.strokes.filter(st => !sel.set.has(st));
+  pushUndo(prev); dropSel(); save(); tlDirty(); toast("Selección borrada");
+}
+function dupSel() {
+  if (!selOk()) return toast("Selecciona algo con el lazo primero");
+  const prev = snap(), off = 24 / view.z / (layerMat(sel.l) ? matScale(layerMat(sel.l)) : 1), M = new DOMMatrix().translate(off, off);
+  const copies = sel.key.strokes.filter(st => sel.set.has(st)).map(st => bakeStroke(st, M));
+  sel.key.strokes = [...sel.key.strokes, ...copies];
+  pushUndo(prev); setSel(sel.l, sel.key, copies); save(); toast("Duplicado");
+}
+function copySel() {
+  if (!selOk()) return toast("Selecciona algo con el lazo primero");
+  const m = layerMat(sel.l), items = sel.key.strokes.filter(st => sel.set.has(st));
+  clip = m ? items.map(st => bakeStroke(st, m)) : items.map(st => ({ ...st }));
+  syncSelBar(); toast(`Copiado (${clip.length} ${clip.length === 1 ? "trazo" : "trazos"}) · pégalo en otro fotograma, capa o escena`);
+}
+function pasteClip() {
+  if (!clip || !clip.length) return toast("No hay nada copiado");
+  const l = curLayer();
+  if (!canEdit()) return;
+  const prev = snap(), m = layerMat(l), inv = m ? m.inverse() : null;
+  let key = heldKey(l, doc.frame);
+  if (!key || (S.auto && key.f !== doc.frame)) { key = { f: S.auto || l.keys.length ? doc.frame : 0, strokes: [] }; l.keys.push(key); sortKeys(l); }
+  const items = clip.map(st => inv ? bakeStroke(st, inv) : { ...st });
+  key.strokes = [...key.strokes, ...items];
+  pushUndo(prev); if (S.tool !== "select") setTool("select");
+  setSel(l, key, items); save(); tlDirty(); toast("Pegado");
+}
+function groupSel() {
+  if (!selOk()) return toast("Selecciona algo con el lazo primero");
+  const prev = snap(), { l, key } = sel, m = layerMat(l), items = key.strokes.filter(st => sel.set.has(st));
+  key.strokes = key.strokes.filter(st => !sel.set.has(st));
+  const strokes = m ? items.map(st => bakeStroke(st, m)) : items, b = strokesBox(strokes), id = doc.nextId++;
+  const g = { id, name: `Grupo ${doc.layers.filter(x => x.grp).length + 1}`, vis: true, lock: false, op: 1, grp: true, keys: [{ f: key.f, strokes }], xf: { px: (b[0] + b[2]) / 2, py: (b[1] + b[3]) / 2, keys: [] } };
+  doc.layers.splice(doc.layers.indexOf(l) + 1, 0, g); doc.active = id; sel = null;
+  pushUndo(prev); buildLayers(); setTool("move"); dirty = true; req(); save(); tlDirty();
+  toast("Grupo creado · arrástralo para moverlo, o anímalo con keyframes");
+}
+function ungroup() {
+  const g = curLayer(), i = doc.layers.indexOf(g), below = doc.layers[i - 1];
+  if (!g.grp) return;
+  if (!below || below.text || below.ref) return toast("Debajo del grupo tiene que haber una capa de dibujo");
+  if (g.keys.filter(k => k.strokes.length).length > 1 && !confirm("El grupo tiene varios dibujos en el tiempo. Solo se fusionará el de este fotograma con la capa de abajo. ¿Seguir?")) return;
+  const prev = snap(), k = heldKey(g, doc.frame), m = layerMat(g), bm = layerMat(below), inv = bm ? bm.inverse() : null;
+  let strokes = k ? k.strokes : [];
+  if (m) strokes = strokes.map(st => bakeStroke(st, m));
+  if (inv) strokes = strokes.map(st => bakeStroke(st, inv));
+  let bk = heldKey(below, doc.frame);
+  if (!bk) { bk = { f: doc.frame, strokes: [] }; below.keys.push(bk); sortKeys(below); }
+  bk.strokes = [...bk.strokes, ...strokes];
+  doc.layers.splice(i, 1); doc.active = below.id;
+  pushUndo(prev); closePops(); buildLayers(); dirty = true; req(); save(); tlDirty(); toast("Grupo fusionado con la capa de abajo");
+}
+function syncSelBar() {
+  const on = !!sel;
+  for (const id of ["#sDup", "#sCopy", "#sFlipH", "#sFlipV", "#sGroup", "#sDel"]) $(id).disabled = !on;
+  $("#sPaste").disabled = !(clip && clip.length);
+  $$("#selBar [data-sm]").forEach(b => b.classList.toggle("on", b.dataset.sm === (S.selMode || "lasso")));
+}
+$$("#selBar [data-sm]").forEach(b => b.addEventListener("click", () => { S.selMode = b.dataset.sm; syncSelBar(); save(); }));
+$("#sDup").addEventListener("click", () => dupSel());
+$("#sCopy").addEventListener("click", () => copySel());
+$("#sPaste").addEventListener("click", () => pasteClip());
+$("#sFlipH").addEventListener("click", () => flipSel(true));
+$("#sFlipV").addEventListener("click", () => flipSel(false));
+$("#sGroup").addEventListener("click", () => groupSel());
+$("#sDel").addEventListener("click", () => delSel());
+
+// ----- move tool: the whole layer (drawing, group or text); each change sets a keyframe at this frame -----
+function layerBounds(l) {
+  if (l.text) {
+    const tb = textBoxes.get(l.id);
+    if (!tb) return null;
+    const T = l.text, a = T.r * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+    const p = [[tb[0], tb[1]], [tb[0] + tb[2], tb[1]], [tb[0] + tb[2], tb[1] + tb[3]], [tb[0], tb[1] + tb[3]]].map(([x, y]) => [T.x + x * cs - y * sn, T.y + x * sn + y * cs]);
+    return [Math.min(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[0])), Math.max(...p.map(q => q[1]))];
+  }
+  const k = heldKey(l, doc.frame);
+  return k && k.strokes.length ? strokesBox(k.strokes) : null;
+}
+const XF_REST = X => ({ x: X.px, y: X.py, r: 0, sx: 1, sy: 1, o: 1, tc: "#ff9500", ta: 0, e: "io" });
+function ensureXf(l) {
+  if (!l.xf) { const b = layerBounds(l) || [0, 0, doc.w, doc.h]; l.xf = { px: Math.round((b[0] + b[2]) / 2), py: Math.round((b[1] + b[3]) / 2), keys: [] }; }
+  return l.xf;
+}
+const curXf = l => xfAt(l, doc.frame) || XF_REST(ensureXf(l));
+function setXfKey(l, vals) {
+  const X = ensureXf(l);
+  let k = X.keys.find(k => k.f === doc.frame);
+  if (!k) { k = { ...curXf(l), f: doc.frame }; X.keys.push(k); X.keys.sort((a, b) => a.f - b.f); }
+  Object.assign(k, vals); dirty = true; req(); tlDirty();
+}
+function moveHandles(l) {
+  const b = layerBounds(l);
+  if (!b) return null;
+  const H = handlesOf(b, layerMat(l)), v = xfAt(l, doc.frame);
+  H.pivot = v ? [view.x + v.x * view.z, view.y + v.y * view.z] : H.c;
+  return H;
+}
+function drawMoveOverlay() {
+  if (S.tool !== "move") return;
+  const l = curLayer();
+  if (!l || l.ref || !l.vis) return;
+  const H = moveHandles(l);
+  if (H) drawHandles(H, "#ff9500", H.pivot);
+}
+function moveDown(e, l) {
+  if (l.ref) return toast("Las referencias no se mueven con esta herramienta");
+  if (!l.vis) return toast("La capa está oculta");
+  if (l.lock) return toast("La capa está bloqueada");
+  const H = moveHandles(l);
+  if (!H) return toast("No hay nada en esta capa en este fotograma");
+  const h = hitHandle(H, e.clientX, e.clientY) || { k: "move" }, [wx, wy] = toWorld(e.clientX, e.clientY);
+  const X = ensureXf(l), v0 = curXf(l);
+  xfDrag = { id: e.pointerId, touch: e.pointerType === "touch", l, h, v0, s: [wx, wy], sx: e.clientX, sy: e.clientY, prev: snap(), moved: false, hadXf: X.keys.length > 0 };
+}
+function moveMove(e) {
+  const d = xfDrag, [wx, wy] = toWorld(e.clientX, e.clientY), v0 = d.v0, px = v0.x, py = v0.y;
+  if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+  d.moved = true;
+  const keep = v => Math.sign(v || 1) * Math.max(.02, Math.abs(v)), round = v => Math.round(v * 1000) / 1000;
+  if (d.h.k === "move") setXfKey(d.l, { x: Math.round(v0.x + wx - d.s[0]), y: Math.round(v0.y + wy - d.s[1]) });
+  else if (d.h.k === "rot") setXfKey(d.l, { r: Math.round(snap15(v0.r + (Math.atan2(wy - py, wx - px) - Math.atan2(d.s[1] - py, d.s[0] - px)) * 180 / Math.PI)) });
+  else if (d.h.k === "corner") {
+    const k = Math.hypot(wx - px, wy - py) / (Math.hypot(d.s[0] - px, d.s[1] - py) || 1);
+    setXfKey(d.l, { sx: round(keep(v0.sx * k)), sy: round(keep(v0.sy * k)) });
+  } else {
+    const a = v0.r * Math.PI / 180, horiz = d.h.i % 2 === 1, ux = horiz ? Math.cos(a) : -Math.sin(a), uy = horiz ? Math.sin(a) : Math.cos(a);
+    const s0 = (d.s[0] - px) * ux + (d.s[1] - py) * uy, s1 = (wx - px) * ux + (wy - py) * uy, k = Math.abs(s0) < 1e-3 ? 1 : s1 / s0;
+    setXfKey(d.l, horiz ? { sx: round(keep(v0.sx * k)) } : { sy: round(keep(v0.sy * k)) });
+  }
+  if ($("#pXf").classList.contains("open")) syncXf();
+}
+function moveUp(e) {
+  const d = xfDrag; xfDrag = null;
+  if (d.moved) {
+    if (e.type === "pointercancel") return restore(d.prev);
+    pushUndo(d.prev); save();
+    if (!d.hadXf) toast("Posición fijada. Para animar: ve a otro fotograma y muévela otra vez");
+  } else if (e.type !== "pointercancel" && (!gest || gest.max < 2)) openXf();
+  req();
+}
+function drawXfKeys(c, l, y, act) {
+  const ks = l.xf.keys, yy = y + ROW - 6;
+  c.save();
+  c.strokeStyle = act ? "rgba(90,176,255,.7)" : "rgba(90,176,255,.35)"; c.lineWidth = 2;
+  for (let i = 0; i < ks.length - 1; i++) { if (ks[i].e === "hold") c.setLineDash([3, 3]); else c.setLineDash([]); c.beginPath(); c.moveTo(X(ks[i].f), yy); c.lineTo(X(ks[i + 1].f), yy); c.stroke(); }
+  c.setLineDash([]);
+  for (const k of ks) {
+    const on = act && k.f === doc.frame;
+    c.beginPath(); c.arc(X(k.f), yy, 4.5, 0, Math.PI * 2);
+    c.fillStyle = on ? "#ff9500" : "#5ab0ff"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#1c1c1c"; c.stroke();
+  }
+  c.restore();
+}
+
+// ----- the motion panel -----
+$("#fE").innerHTML = EASES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+function openXf() {
+  const l = curLayer();
+  if (l.ref) return toast("Las referencias no se animan");
+  closePops(); syncXf(); $("#pXf").classList.add("open");
+}
+function syncXf() {
+  const l = curLayer();
+  if (!l || l.ref) return;
+  const X = l.xf, v = xfAt(l, doc.frame) || (X ? XF_REST(X) : null), keys = X ? X.keys : [], here = keys.find(k => k.f === doc.frame);
+  const b = v ? null : layerBounds(l), cx = v ? v.x : b ? (b[0] + b[2]) / 2 : doc.w / 2, cy = v ? v.y : b ? (b[1] + b[3]) / 2 : doc.h / 2;
+  const vv = v || { r: 0, sx: 1, sy: 1, o: 1, ta: 0, tc: "#ff9500" };
+  $("#xfTitle").textContent = `Movimiento · ${l.text ? "texto" : l.grp ? l.name : "capa " + l.name}`;
+  const set = (id, o, val, txt) => { $(id).value = val; $(o).textContent = txt; };
+  $("#fX").min = -doc.w; $("#fX").max = doc.w * 2; $("#fY").min = -doc.h; $("#fY").max = doc.h * 2;
+  set("#fX", "#oFX", cx, Math.round(cx)); set("#fY", "#oFY", cy, Math.round(cy));
+  set("#fR", "#oFR", vv.r, `${Math.round(vv.r)}°`);
+  set("#fSX", "#oFSX", Math.abs(vv.sx) * 100, `${Math.round(vv.sx * 100)} %`); set("#fSY", "#oFSY", Math.abs(vv.sy) * 100, `${Math.round(vv.sy * 100)} %`);
+  set("#fO", "#oFO", vv.o * 100, `${Math.round(vv.o * 100)} %`); set("#fTA", "#oFTA", vv.ta * 100, `${Math.round(vv.ta * 100)} %`);
+  $("#fDot").style.background = vv.tc; $("#fLock").classList.toggle("on", S.xfLock !== false);
+  const seg = [...keys].reverse().find(k => k.f <= doc.frame);
+  $("#fE").value = seg ? seg.e : "io"; $("#fE").disabled = !seg || seg === keys[keys.length - 1];
+  $("#fDelKey").disabled = !here; $("#fClear").disabled = !keys.length;
+  $("#fNote").textContent = !keys.length ? "Sin animación todavía. Pon un keyframe aquí, ve a otro fotograma y cambia la posición, el giro o el tamaño: el movimiento entre los dos se calcula solo."
+    : here ? `Keyframe en el fotograma ${doc.frame + 1}. Los puntos azules de la línea de tiempo son los keyframes de movimiento: arrástralos para cambiar el tiempo.`
+    : "Entre keyframes: lo que ves está calculado. Si cambias algo aquí se crea un keyframe nuevo en este fotograma.";
+}
+const xfEdit = fn => e => { const l = curLayer(); if (!l || l.ref) return; editStart(); fn(l, e); syncXf(); save(); };
+$("#fX").addEventListener("input", xfEdit((l, e) => setXfKey(l, { x: +e.target.value })));
+$("#fY").addEventListener("input", xfEdit((l, e) => setXfKey(l, { y: +e.target.value })));
+$("#fR").addEventListener("input", xfEdit((l, e) => setXfKey(l, { r: snap15(+e.target.value) })));
+const sgn = v => v < 0 ? -1 : 1;
+$("#fSX").addEventListener("input", xfEdit((l, e) => { const v = curXf(l), k = +e.target.value / 100; setXfKey(l, S.xfLock !== false ? { sx: sgn(v.sx) * k, sy: sgn(v.sy) * k * Math.abs(v.sy / (v.sx || 1)) } : { sx: sgn(v.sx) * k }); }));
+$("#fSY").addEventListener("input", xfEdit((l, e) => { const v = curXf(l), k = +e.target.value / 100; setXfKey(l, S.xfLock !== false ? { sy: sgn(v.sy) * k, sx: sgn(v.sx) * k * Math.abs(v.sx / (v.sy || 1)) } : { sy: sgn(v.sy) * k }); }));
+$("#fO").addEventListener("input", xfEdit((l, e) => setXfKey(l, { o: +e.target.value / 100 })));
+$("#fTA").addEventListener("input", xfEdit((l, e) => setXfKey(l, { ta: +e.target.value / 100 })));
+for (const id of ["#fX", "#fY", "#fR", "#fSX", "#fSY", "#fO", "#fTA"]) $(id).addEventListener("change", () => editEnd());
+$("#fTC").addEventListener("click", () => { const l = curLayer(), prev = snap(); setXfKey(l, { tc: S.color, ta: Math.max(curXf(l).ta, .5) }); pushUndo(prev); syncXf(); save(); });
+$("#fLock").addEventListener("click", () => { S.xfLock = S.xfLock === false; syncXf(); save(); });
+$("#fE").addEventListener("change", e => {
+  const l = curLayer(), seg = l.xf && [...l.xf.keys].reverse().find(k => k.f <= doc.frame);
+  if (!seg) return;
+  const prev = snap(); seg.e = e.target.value; pushUndo(prev); dirty = true; req(); tlDirty(); syncXf(); save();
+});
+$("#fKey").addEventListener("click", () => { const l = curLayer(), prev = snap(); setXfKey(l, {}); pushUndo(prev); syncXf(); save(); toast(`Keyframe de movimiento en el fotograma ${doc.frame + 1}`); });
+$("#fDelKey").addEventListener("click", () => {
+  const l = curLayer(); if (!l.xf) return;
+  const prev = snap(); l.xf.keys = l.xf.keys.filter(k => k.f !== doc.frame); pushUndo(prev); dirty = true; req(); tlDirty(); syncXf(); save();
+});
+$("#fClear").addEventListener("click", () => {
+  const l = curLayer(); if (!l.xf || !l.xf.keys.length) return;
+  if (!confirm("¿Quitar toda la animación de movimiento de esta capa? Vuelve a su posición original.")) return;
+  const prev = snap(); l.xf.keys = []; pushUndo(prev); dirty = true; req(); tlDirty(); syncXf(); save();
+});
+$("#lXf").addEventListener("click", () => openXf());
+$("#lUngroup").addEventListener("click", () => ungroup());
+
 // ---------- text layers ----------
 const T_IN = [["none", "Ninguna"], ["fade", "Aparecer"], ["up", "Subir"], ["left", "Desde la izquierda"], ["scale", "Rebote"], ["spin", "Girar"], ["type", "Máquina de escribir"], ["words", "Palabra a palabra"]];
 const T_OUT = [["none", "Ninguna"], ["fade", "Desvanecer"], ["down", "Bajar"], ["scale", "Encoger"], ["type", "Borrar letras"]];
@@ -1842,6 +2338,7 @@ $$("#pText [data-al]").forEach(b => b.addEventListener("click", textEdit(T => T.
 $("#xF0").addEventListener("click", textEdit(T => { T.f0 = doc.frame; if (T.f1 < T.f0) T.f1 = Math.min(doc.len - 1, T.f0 + doc.fps - 1); }, true));
 $("#xF1").addEventListener("click", textEdit(T => { T.f1 = doc.frame; if (T.f0 > T.f1) T.f0 = Math.max(0, T.f1 - doc.fps + 1); }, true));
 $("#xLayer").addEventListener("click", () => openLayerMenu(true));
+$("#xMove").addEventListener("click", () => openXf());
 $("#addT").addEventListener("click", addText);
 function drawTextBar(c, l, y, act) {
   const T = l.text, x0 = X(T.f0), x1 = X(T.f1 + 1), top = y + 5, hh = ROW - 11;
