@@ -2248,7 +2248,7 @@ function moveDown(e, l) {
   if (l.lock) return toast("La capa está bloqueada");
   const H = moveHandles(l);
   if (!H) return toast("No hay nada en esta capa en este fotograma");
-  const nearPivot = Math.hypot(e.clientX - H.pivot[0], e.clientY - H.pivot[1]) < 16;
+  const big = Math.hypot(H.corners[2][0] - H.corners[0][0], H.corners[2][1] - H.corners[0][1]) > 90, nearPivot = big && Math.hypot(e.clientX - H.pivot[0], e.clientY - H.pivot[1]) < 10;
   const h = nearPivot ? { k: "pivot" } : hitHandle(H, e.clientX, e.clientY) || { k: "move" }, [wx, wy] = toWorld(e.clientX, e.clientY);
   const X = ensureXf(l), v0 = curXf(l);
   if (nearPivot) { xfDrag = { id: e.pointerId, touch: e.pointerType === "touch", l, h, X0: { px: X.px, py: X.py, keys: X.keys.map(k => ({ ...k })) }, inv: xfMat(l, v0).inverse(), b: layerBounds(l), sx: e.clientX, sy: e.clientY, prev: snap(), moved: false, hadXf: true }; return; }
