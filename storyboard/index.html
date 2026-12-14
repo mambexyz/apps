@@ -352,6 +352,7 @@ body.sf .tlw{display:none}
   <textarea class="txt ta" id="xS" rows="2" maxlength="500" aria-label="Texto"></textarea>
   <div class="row"><span>Fuente</span><select id="xFont"></select><output></output></div>
   <div class="row"><span>Tamaño</span><input type="range" id="xSize" min="16" max="400" step="2"><output id="oXSize"></output></div>
+  <div class="row"><span>Giro</span><input type="range" id="xRot" min="-180" max="180" step="1"><output id="oXRot" title="Toca para volver a 0°" style="cursor:pointer"></output></div>
   <div class="btnrow"><button class="tb" id="xB"><b>B</b></button><button class="tb" data-al="left">Izq.</button><button class="tb" data-al="center">Centro</button><button class="tb" data-al="right">Der.</button></div>
   <div class="btnrow"><button class="tb" id="xCol"><span class="dot" id="xDot"></span>Usar color actual</button><button class="tb" id="xBox">Caja de fondo</button></div>
   <div class="xanim">
@@ -426,7 +427,7 @@ let doc = { name: "Escena 1", fps: 24, len: 96, step: 2, frame: 0, active: 1, ne
 let undoS = [], redoS = [];
 const okStroke = s => s && BR[s.b] && Array.isArray(s.pts);
 let view = { z: .5, x: 0, y: 0 }, W = 0, H = 0, dpr = 1, dirty = true, raf = 0;
-let textDrag = null;
+let textDrag = null, rotHandle = null;
 let drawing = null, erasing = null, panning = null, cursor = null, space = false, penSeen = false;
 const touches = new Map(); let gest = null;
 const paths = new WeakMap(), boxes = new WeakMap(), grains = new Map(), sprites = new Map();
@@ -455,9 +456,9 @@ function textFrom(T) {
   return {
     s: String(T.s ?? "Texto").slice(0, 500), font: pick(T.font, ["sans", "serif", "mono", "round", "hand", "heavy"], "sans"),
     size: clampv(n(T.size, 120), 8, 1000), b: T.b !== false, al: pick(T.al, ["left", "center", "right"], "center"),
-    c: /^#[0-9a-f]{6}$/i.test(T.c) ? T.c : "#1c1c1c", box: !!T.box, x: n(T.x, 960), y: n(T.y, 860),
+    c: /^#[0-9a-f]{6}$/i.test(T.c) ? T.c : "#1c1c1c", box: !!T.box, x: n(T.x, 960), y: n(T.y, 860), r: clampv(Math.round(n(T.r, 0)), -180, 180),
     f0, f1: Math.max(f0, Math.round(n(T.f1, f0 + 47))),
-    ain: pick(T.ain, ["none", "fade", "up", "left", "scale", "type", "words"], "fade"), din: clampv(Math.round(n(T.din, 6)), 1, 96),
+    ain: pick(T.ain, ["none", "fade", "up", "left", "scale", "spin", "type", "words"], "fade"), din: clampv(Math.round(n(T.din, 6)), 1, 96),
     aout: pick(T.aout, ["none", "fade", "down", "scale", "type"], "fade"), dout: clampv(Math.round(n(T.dout, 6)), 1, 96),
   };
 }
@@ -770,7 +771,7 @@ const textBoxes = new Map();
 // Draws a text layer at frame f with its entrance and exit animations.
 function drawText(c, l, f) {
   const T = l.text, lines = T.s.split("\n"), lh = T.size * 1.2;
-  let a = l.op, dx = 0, dy = 0, sc = 1, chars = Infinity;
+  let a = l.op, dx = 0, dy = 0, sc = 1, rot = T.r, chars = Infinity;
   if (f < T.f0 || f > T.f1) {
     // outside its time the text is hidden; the selected one shows faintly in the editor so you can place it
     if (offscreen || playing || l.id !== doc.active) return;
@@ -782,6 +783,7 @@ function drawText(c, l, f) {
     else if (T.ain === "up") { dy += (1 - ei) * T.size * .8; a *= ei; }
     else if (T.ain === "left") { dx -= (1 - ei) * T.size * 3; a *= ei; }
     else if (T.ain === "scale") { sc *= Math.max(0, backOut(ti)); a *= Math.min(1, ti * 4); }
+    else if (T.ain === "spin") { rot -= (1 - ei) * 180; sc *= ei; a *= Math.min(1, ti * 3); }
     else if (T.ain === "type") chars = Math.floor(total * ti);
     else if (T.ain === "words") {
       const ends = []; let k = 0;
@@ -799,10 +801,10 @@ function drawText(c, l, f) {
   c.textAlign = T.al; c.textBaseline = "middle";
   const wMax = Math.max(1, ...lines.map(t => c.measureText(t).width)), hAll = lines.length * lh;
   const left = T.al === "center" ? -wMax / 2 : T.al === "left" ? 0 : -wMax;
-  if (!offscreen) textBoxes.set(l.id, [T.x + left, T.y - hAll / 2, wMax, hAll]);
+  if (!offscreen) textBoxes.set(l.id, [left, -hAll / 2, wMax, hAll]);
   if (a <= .001 || sc <= .001) { c.restore(); return; }
   c.globalAlpha *= a;
-  c.translate(T.x + dx, T.y + dy); c.scale(sc, sc);
+  c.translate(T.x + dx, T.y + dy); c.rotate(rot * Math.PI / 180); c.scale(sc, sc);
   if (T.box) {
     const p = T.size * .25;
     // the box always contrasts with the letters: light behind dark text, dark behind light text
@@ -871,11 +873,22 @@ function frame() {
   ctx.fillStyle = "#ff9500"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y + fh + 6, lw, 24, 6) : ctx.rect(x, y + fh + 6, lw, 24); ctx.fill();
   ctx.fillStyle = "#1c1c1c"; ctx.fillText(label, x + 10, y + fh + 23);
   const al = curLayer(), tb = al && al.text && !playing && textBoxes.get(al.id);
+  rotHandle = null;
   if (tb) {
-    const p = 8;
+    const p = 8, T = al.text, cx = x + T.x * z, cy = y + T.y * z, ang = T.r * Math.PI / 180;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
     ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5; ctx.strokeStyle = "#ff9500";
-    ctx.strokeRect(x + tb[0] * z - p, y + tb[1] * z - p, tb[2] * z + p * 2, tb[3] * z + p * 2);
+    ctx.strokeRect(tb[0] * z - p, tb[1] * z - p, tb[2] * z + p * 2, tb[3] * z + p * 2);
     ctx.setLineDash([]);
+    if (!al.lock) {
+      const hx = (tb[0] + tb[2] / 2) * z, hy = tb[1] * z - p - 30;
+      ctx.beginPath(); ctx.moveTo(hx, tb[1] * z - p); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(hx, hy, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#ff9500"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hx, hy, 5, -Math.PI * .9, Math.PI * .55); ctx.stroke();
+      const cs = Math.cos(ang), sn = Math.sin(ang);
+      rotHandle = { x: cx + hx * cs - hy * sn, y: cy + hx * sn + hy * cs, cx, cy };
+    }
+    ctx.restore();
   }
   if (cursor && S.tool === "eraser") {
     ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2, 0, Math.PI * 2); ctx.stroke();
@@ -1071,6 +1084,10 @@ cv.addEventListener("pointerdown", e => {
   if (tl.text) {
     if (tl.lock) return toast("La capa está bloqueada");
     const [wx, wy] = toWorld(e.clientX, e.clientY);
+    if (rotHandle && Math.hypot(e.clientX - rotHandle.x, e.clientY - rotHandle.y) < 26) {
+      textDrag = { id: e.pointerId, rot: true, a0: Math.atan2(e.clientY - rotHandle.cy, e.clientX - rotHandle.cx), r0: tl.text.r, l: tl, moved: true, prev: snap(), sx: e.clientX, sy: e.clientY };
+      return;
+    }
     textDrag = { id: e.pointerId, wx, wy, sx: e.clientX, sy: e.clientY, x: tl.text.x, y: tl.text.y, l: tl, moved: false, prev: null };
     return;
   }
@@ -1092,6 +1109,16 @@ cv.addEventListener("pointermove", e => {
   }
   if (textDrag && textDrag.id === e.pointerId) {
     const t = textDrag, [wx, wy] = toWorld(e.clientX, e.clientY);
+    if (t.rot) {
+      const T = t.l.text, c = { x: view.x + T.x * view.z, y: view.y + T.y * view.z };
+      let r = t.r0 + (Math.atan2(e.clientY - c.y, e.clientX - c.x) - t.a0) * 180 / Math.PI;
+      r = ((r + 540) % 360) - 180;
+      const near = Math.round(r / 15) * 15;
+      if (Math.abs(r - near) < 3) r = near;
+      T.r = clampv(Math.round(r), -180, 180); dirty = true; req();
+      if ($("#pText").classList.contains("open")) syncText();
+      return;
+    }
     if (!t.moved && Math.hypot(e.clientX - t.sx, e.clientY - t.sy) < 5) return;
     if (!t.moved) { t.moved = true; t.prev = snap(); }
     t.l.text.x = Math.round(t.x + wx - t.wx); t.l.text.y = Math.round(t.y + wy - t.wy); dirty = true; req();
@@ -1107,7 +1134,8 @@ cv.addEventListener("pointermove", e => {
 function up(e) {
   if (textDrag && textDrag.id === e.pointerId) {
     const t = textDrag; textDrag = null;
-    if (t.moved) { pushUndo(t.prev); save(); } else if (e.type !== "pointercancel" && (!gest || gest.max < 2)) openText();
+    if (t.rot) { if (t.l.text.r !== t.r0) { pushUndo(t.prev); save(); } }
+    else if (t.moved) { pushUndo(t.prev); save(); } else if (e.type !== "pointercancel" && (!gest || gest.max < 2)) openText();
   }
   if (e.pointerType === "touch") {
     touches.delete(e.pointerId);
@@ -1753,7 +1781,7 @@ new ResizeObserver(() => { updVar(); tlDirty(); }).observe($("#tl"));
 
 
 // ---------- text layers ----------
-const T_IN = [["none", "Ninguna"], ["fade", "Aparecer"], ["up", "Subir"], ["left", "Desde la izquierda"], ["scale", "Rebote"], ["type", "Máquina de escribir"], ["words", "Palabra a palabra"]];
+const T_IN = [["none", "Ninguna"], ["fade", "Aparecer"], ["up", "Subir"], ["left", "Desde la izquierda"], ["scale", "Rebote"], ["spin", "Girar"], ["type", "Máquina de escribir"], ["words", "Palabra a palabra"]];
 const T_OUT = [["none", "Ninguna"], ["fade", "Desvanecer"], ["down", "Bajar"], ["scale", "Encoger"], ["type", "Borrar letras"]];
 const T_FONTS = [["sans", "Sans"], ["serif", "Serif"], ["round", "Redondeada"], ["mono", "Mono"], ["hand", "Manuscrita"], ["heavy", "Impacto"]];
 const opts = list => list.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
@@ -1780,6 +1808,7 @@ function syncText() {
   if (!T) return;
   if (document.activeElement !== $("#xS")) $("#xS").value = T.s;
   $("#xFont").value = T.font; $("#xSize").value = T.size; $("#oXSize").textContent = Math.round(T.size);
+  $("#xRot").value = T.r; $("#oXRot").textContent = `${T.r}°`;
   $("#xB").classList.toggle("on", T.b); $("#xBox").classList.toggle("on", T.box);
   $$("#pText [data-al]").forEach(b => b.classList.toggle("on", b.dataset.al === T.al));
   $("#xDot").style.background = T.c;
@@ -1798,9 +1827,11 @@ const textEdit = (fn, done) => e => {
 $("#xS").addEventListener("input", textEdit((T, e) => { T.s = e.target.value.slice(0, 500); buildLayers(); }));
 $("#xS").addEventListener("change", () => editEnd());
 $("#xSize").addEventListener("input", textEdit((T, e) => T.size = +e.target.value));
+$("#xRot").addEventListener("input", textEdit((T, e) => { let r = +e.target.value; if (Math.abs(r % 15) <= 2 || Math.abs(r % 15) >= 13) r = Math.round(r / 15) * 15; T.r = r; }));
+$("#oXRot").addEventListener("click", textEdit(T => T.r = 0, true));
 $("#xDin").addEventListener("input", textEdit((T, e) => T.din = +e.target.value));
 $("#xDout").addEventListener("input", textEdit((T, e) => T.dout = +e.target.value));
-for (const id of ["#xSize", "#xDin", "#xDout"]) $(id).addEventListener("change", () => editEnd());
+for (const id of ["#xSize", "#xRot", "#xDin", "#xDout"]) $(id).addEventListener("change", () => editEnd());
 $("#xFont").addEventListener("change", textEdit((T, e) => T.font = e.target.value, true));
 $("#xIn").addEventListener("change", textEdit((T, e) => T.ain = e.target.value, true));
 $("#xOut").addEventListener("change", textEdit((T, e) => T.aout = e.target.value, true));

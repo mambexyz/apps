@@ -1,6 +1,6 @@
 // Offline support for Storyboard.
 // Network first (so updates show up when online), cache as fallback (so it opens offline).
-const CACHE = "storyboard-v8";
+const CACHE = "storyboard-v9";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.png"];
 
 self.addEventListener("install", (e) => {
