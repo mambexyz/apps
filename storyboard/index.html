@@ -233,6 +233,18 @@ body.film .lhead{padding-left:2px}
 body.film .lhead .lbtns button{padding:0 4px}
 #pCam{width:330px}
 #pExport{width:340px}
+#ghDlg{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.55);display:none;place-items:center}
+#ghDlg.open{display:grid}
+#ghDlg .card{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 18px 22px}
+#ghDlg h2{margin:0;font-size:20px}
+#ghDlg h3{margin:18px 0 6px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);font-weight:600}
+.ghhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ghform{display:grid;gap:10px;margin:10px 0}
+.ghform label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+.ghhelp summary{cursor:pointer;color:var(--acc);font-size:14px;margin-top:6px}
+.ghrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.ghrow span{flex:1;min-width:0}
+.ghrow small{display:block;color:var(--dim)}
 #pExport .row{grid-template-columns:64px minmax(0,1fr) 0}
 .xprog{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin:12px 0 4px;overflow:hidden}
 .xprog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
@@ -524,10 +536,24 @@ body.film .lhead .lbtns button{padding:0 4px}
     <div id="hLib"></div>
     <div class="hsh">Archivo</div>
     <button class="hadd" id="hOpen">Abrir archivo de proyecto…</button>
+    <div class="hsh">GitHub</div>
+    <button class="hadd" id="hGh">Sincronizar con GitHub…</button>
   </div>
   <div class="hmain" id="hMain"></div>
 </div>
 <div id="hm"></div>
+<div id="ghDlg"><div class="card">
+  <div class="ghhead"><h2>GitHub</h2><span class="sp"></span><button class="tb" id="ghClose">Cerrar</button></div>
+  <p class="note" style="margin-top:0">Guarda tus proyectos en un repositorio <b>privado</b> tuyo (por ejemplo <i>storyboard-proyectos</i>) para tenerlos en varios iPads. El token se guarda solo en este dispositivo.</p>
+  <div class="ghform">
+    <label>Repositorio<input class="txt" id="ghRepo" placeholder="tu-usuario/storyboard-proyectos" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Token<input class="txt" id="ghTok" type="password" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+  </div>
+  <div class="btnrow"><button class="tb on" id="ghSave">Guardar y comprobar</button><button class="tb" id="ghCreate" hidden>Crear el repo privado</button><button class="tb danger" id="ghForget">Olvidar token</button></div>
+  <p class="note" id="ghStatus"></p>
+  <details class="ghhelp"><summary>¿Cómo consigo el token?</summary><p class="note">En GitHub: Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token. En «Repository access» elige solo tu repo de proyectos y en «Permissions → Contents» pon <b>Read and write</b>. Copia el token y pégalo aquí una vez en cada iPad. Si el repo aún no existe, créalo privado en github.com/new (o con el botón de arriba, si el token tiene permiso para crear repos).</p></details>
+  <div id="ghBody"></div>
+</div></div>
 <input type="file" id="hFile" accept=".json,application/json" hidden>
 <input type="file" id="hImg" accept="image/*" multiple hidden>
 
@@ -4063,7 +4089,7 @@ const itemOf = d => ({ id: d.id, type: d.kind, name: d.name, thumb: "", fps: d.f
 const blankDoc = (kind, name) => docFrom({ id: uid(), kind, name, layers: [{ id: 1, name: "Capa 1", keys: [{ f: 0, strokes: [] }] }] });
 function projFrom(P) {
   return {
-    id: cleanId(P.id) || uid(), name: String(P.name || "Proyecto").slice(0, 60), kind: P.kind === "lib" ? "lib" : "proj", t: +P.t || Date.now(),
+    id: cleanId(P.id) || uid(), name: String(P.name || "Proyecto").slice(0, 60), kind: P.kind === "lib" ? "lib" : "proj", t: +P.t || Date.now(), gh: +P.gh || 0,
     items: (Array.isArray(P.items) ? P.items : []).filter(i => i && cleanId(i.id)).map(i => ({
       id: cleanId(i.id), type: ["frame", "film", "elem"].includes(i.type) ? i.type : "scene", name: String(i.name || "Escena").slice(0, 60), thumb: okThumb(i.thumb),
       fps: +i.fps || 24, len: +i.len || 1, w: +i.w || 1920, h: +i.h || 1080,
@@ -4289,6 +4315,179 @@ $("#hMain").addEventListener("click", async e => {
   }
 });
 
+// ----- GitHub sync: projects/<id>.json + media/<src> + index.json in a private repo of the user -----
+const GH_KEY = "storyboard-gh";
+let gh = (() => { try { return JSON.parse(localStorage.getItem(GH_KEY)) || {}; } catch (e) { return {}; } })(), ghIdx = null, ghBusy = false;
+const ghOk = () => !!(gh.tok && /^[\w.-]+\/[\w.-]+$/.test(gh.repo || ""));
+const utf8b64 = t => b64(new TextEncoder().encode(t).buffer);
+const b64utf8 = t => new TextDecoder().decode(new Uint8Array(unb64(t.replace(/\s+/g, ""))));
+function ghFetch(url, { raw, method = "GET", body } = {}) {
+  return fetch(url.startsWith("https://") ? url : `https://api.github.com/repos/${gh.repo}/${url}`, {
+    method, cache: "no-store", body: body && JSON.stringify(body),
+    headers: { Authorization: `Bearer ${gh.tok}`, Accept: raw ? "application/vnd.github.raw" : url.startsWith("contents/") ? "application/vnd.github.object" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(body ? { "Content-Type": "application/json" } : {}) },
+  });
+}
+async function ghErr(r, what) {
+  let m = ""; try { m = (await r.json()).message || ""; } catch (e) {}
+  return new Error(`${what}: ${r.status}${m ? ` · ${m}` : ""}`);
+}
+// a small file with its sha (null when missing)
+async function ghFile(path) {
+  const r = await ghFetch(`contents/${path}`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw await ghErr(r, `leer ${path}`);
+  const j = await r.json();
+  let text = j.content ? b64utf8(j.content) : null;
+  if (text === null && j.size) { const rr = await ghFetch(`contents/${path}`, { raw: true }); if (!rr.ok) throw await ghErr(rr, `leer ${path}`); text = await rr.text(); }
+  return { sha: j.sha, text };
+}
+async function ghPut(path, content, message, sha) {
+  const r = await ghFetch(`contents/${path}`, { method: "PUT", body: { message, content, ...(sha ? { sha } : {}) } });
+  if (!r.ok) throw await ghErr(r, `guardar ${path}`);
+  return r.json();
+}
+async function ghIndex() {
+  const f = await ghFile("index.json");
+  let j = {}; try { j = f ? JSON.parse(f.text) : {}; } catch (e) {}
+  return { sha: f && f.sha, projects: j.projects && typeof j.projects === "object" ? j.projects : {} };
+}
+async function ghIndexSet(id, entry) {
+  for (let i = 0; i < 3; i++) {
+    const ix = await ghIndex();
+    if (entry) ix.projects[id] = entry; else delete ix.projects[id];
+    try { await ghPut("index.json", utf8b64(JSON.stringify({ app: "storyboard", projects: ix.projects }, null, 1)), `índice: ${entry ? entry.name : id}`, ix.sha); ghIdx = ix.projects; return; }
+    catch (err) { if (i === 2 || !/409|422/.test(err.message)) throw err; }
+  }
+}
+function ghSay(t) { $("#ghStatus").textContent = t; }
+async function ghCheck() {
+  if (!ghOk()) { ghSay(gh.tok || gh.repo ? "Falta el repositorio (usuario/nombre) o el token." : "Pega el nombre del repo y tu token para empezar."); $("#ghCreate").hidden = true; return false; }
+  ghSay("Comprobando…");
+  try {
+    const r = await ghFetch(`https://api.github.com/repos/${gh.repo}`);
+    if (r.status === 404 || r.status === 403) { $("#ghCreate").hidden = false; ghSay("No encuentro ese repo con este token. Créalo privado en github.com/new, o pulsa «Crear el repo privado»."); return false; }
+    if (r.status === 401) { ghSay("GitHub no acepta el token (¿caducó o está mal copiado?)."); return false; }
+    if (!r.ok) throw await ghErr(r, "repo");
+    const j = await r.json();
+    $("#ghCreate").hidden = true;
+    if (j.permissions && !j.permissions.push) { ghSay("El token puede leer el repo pero no escribir: dale Contents → Read and write."); return false; }
+    ghIdx = (await ghIndex()).projects;
+    ghSay(`Conectado a ${j.full_name}${j.private ? " (privado)" : " · ojo: el repo es PÚBLICO"}.`);
+    return true;
+  } catch (err) { ghSay(`No pude hablar con GitHub: ${err.message}`); return false; }
+}
+function ghRender() {
+  const p = curProj, loc = id => projs.find(x => x.id === id);
+  const fmt = t => t ? new Date(t).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" }) : "nunca";
+  let h = "";
+  if (ghOk() && p) {
+    const dirty = p.t > (p.gh || 0) + 1500;
+    h += `<h3>Este proyecto</h3><div class="ghrow"><span>${esc(p.name)}<small>Última sincronización: ${fmt(p.gh)}${p.gh && !dirty ? " · al día" : p.gh ? " · con cambios sin subir" : ""}</small></span><button class="tb on" data-ghpush>Subir</button></div>`;
+  }
+  if (ghOk() && ghIdx) {
+    const ids = Object.keys(ghIdx).sort((a, b) => (ghIdx[b].t || 0) - (ghIdx[a].t || 0));
+    h += `<h3>En GitHub</h3>` + (ids.map(id => { const e = ghIdx[id], l = loc(id), newer = l ? (e.t || 0) > (l.gh || 0) : true;
+      return `<div class="ghrow"><span>${esc(e.name || id)}<small>${fmt(e.t)} · ${e.n || 0} ${e.n === 1 ? "pieza" : "piezas"}${l ? newer ? " · hay una versión más nueva que la de este iPad" : " · ya la tienes" : " · no está en este iPad"}</small></span><button class="tb${newer ? " on" : ""}" data-ghpull="${esc(id)}">Bajar</button></div>`; }).join("")
+      || `<p class="note">Todavía no hay proyectos en el repo. Sube uno.</p>`);
+  }
+  $("#ghBody").innerHTML = h;
+  $$("#ghBody button").forEach(b => b.disabled = ghBusy);
+}
+async function ghPush(p) {
+  if (ghBusy) return;
+  ghBusy = true; ghRender();
+  try {
+    if (inEditor) { await saveNow(); await syncItem(); }
+    const ix = await ghIndex(), rt = ix.projects[p.id] ? ix.projects[p.id].t || 0 : 0;
+    ghIdx = ix.projects;
+    if (rt > (p.gh || 0) && !confirm(`En GitHub hay una versión de «${p.name}» guardada desde otro sitio después de tu última sincronización. ¿Sobrescribirla con la de este iPad?`)) return ghSay("Subida cancelada.");
+    ghSay("Empaquetando…");
+    const { docs, mf } = await packProject(p);
+    const have = new Set();
+    const lr = await ghFetch("contents/media");
+    if (lr.ok) { const j = await lr.json(); for (const f of Array.isArray(j) ? j : j.entries || []) have.add(f.name); }
+    const todo = Object.keys(mf).filter(src => !have.has(src));
+    for (let i = 0; i < todo.length; i++) { ghSay(`Subiendo audio e imágenes ${i + 1} / ${todo.length}…`); await ghPut(`media/${todo[i]}`, mf[todo[i]].data, `media: ${mf[todo[i]].name || todo[i]}`); }
+    ghSay("Subiendo el proyecto…");
+    const t = Date.now(), meta = Object.fromEntries(Object.entries(mf).map(([k, m]) => [k, { type: m.type, name: m.name }]));
+    const file = `projects/${p.id}.json`, old = await ghFetch(`contents/${file}`);
+    const sha = old.ok ? (await old.json()).sha : null;
+    await ghPut(file, utf8b64(JSON.stringify({ app: "storyboard", v: 4, savedAt: t, project: { ...p, gh: t, t }, docs, mediaMeta: meta })), `${p.name}: ${new Date(t).toISOString()}`, sha);
+    await ghIndexSet(p.id, { name: p.name, t, n: p.items.length });
+    p.gh = t; p.t = t; await idb.put("projs", p.id, p);
+    ghSay(`«${p.name}» subido a GitHub.`); toast("Subido a GitHub");
+  } catch (err) { ghSay(`No se pudo subir: ${err.message}`); }
+  finally { ghBusy = false; ghRender(); }
+}
+async function ghPull(id) {
+  if (ghBusy) return;
+  ghBusy = true; ghRender();
+  try {
+    ghSay("Bajando el proyecto…");
+    const f = await ghFile(`projects/${id}.json`);
+    if (!f) throw new Error("no está en el repo");
+    const d = JSON.parse(f.text), P = projFrom(d.project), docs = d.docs || {}, old = projs.find(x => x.id === P.id);
+    if (old && old.t > (old.gh || 0) + 1500 && !confirm(`«${old.name}» tiene cambios en este iPad que no has subido. ¿Reemplazarlos con la versión de GitHub?`)) return ghSay("Bajada cancelada.");
+    const meta = Object.entries(d.mediaMeta || {}).filter(([src]) => cleanId(src));
+    for (let i = 0; i < meta.length; i++) {
+      const [src, m] = meta[i];
+      if (await idb.get("media", src).catch(() => null)) continue;
+      ghSay(`Bajando audio e imágenes ${i + 1} / ${meta.length}…`);
+      const r = await ghFetch(`contents/media/${src}`, { raw: true });
+      if (!r.ok) continue;
+      await idb.put("media", src, { data: await r.arrayBuffer(), type: m.type || "", name: m.name || "" });
+      media.delete(src); refImgs.delete(src);
+    }
+    P.items = P.items.filter(it => { const D = docs[it.id]; return D && Array.isArray(D.layers) && D.layers.length; });
+    for (const it of P.items) await idb.put("docs", it.id, docFrom({ ...docs[it.id], id: it.id, kind: it.type }));
+    const t = d.savedAt || Date.now(); P.gh = t; P.t = t;
+    if (old) projs.splice(projs.indexOf(old), 1, P); else projs.push(P);
+    await idb.put("projs", P.id, P);
+    curProj = P; exportReady = null; renderHome();
+    ghIdx = (await ghIndex().catch(() => ({ projects: ghIdx }))).projects;
+    ghSay(`«${P.name}» bajado de GitHub.`); toast(`Bajado: ${P.name}`);
+  } catch (err) { ghSay(`No se pudo bajar: ${err.message}`); }
+  finally { ghBusy = false; ghRender(); }
+}
+async function openGh() {
+  $("#ghRepo").value = gh.repo || ""; $("#ghTok").value = gh.tok ? "••••••••" : "";
+  $("#ghDlg").classList.add("open"); ghRender();
+  if (ghOk() && await ghCheck()) ghRender();
+  else if (!ghOk()) ghCheck();
+}
+$("#hGh").addEventListener("click", openGh);
+$("#ghClose").addEventListener("click", () => $("#ghDlg").classList.remove("open"));
+$("#ghDlg").addEventListener("click", e => {
+  if (e.target === $("#ghDlg")) return $("#ghDlg").classList.remove("open");
+  const b = e.target.closest("[data-ghpush],[data-ghpull]");
+  if (!b || ghBusy) return;
+  if (b.dataset.ghpull) ghPull(b.dataset.ghpull); else if (curProj) ghPush(curProj);
+});
+$("#ghSave").addEventListener("click", async () => {
+  const repo = $("#ghRepo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/+$/, ""), tok = $("#ghTok").value.trim();
+  gh = { repo, tok: tok && !/^•+$/.test(tok) ? tok : gh.tok };
+  try { localStorage.setItem(GH_KEY, JSON.stringify(gh)); } catch (e) {}
+  $("#ghTok").value = gh.tok ? "••••••••" : ""; $("#ghRepo").value = gh.repo;
+  ghIdx = null; ghRender(); if (await ghCheck()) ghRender();
+});
+$("#ghForget").addEventListener("click", () => {
+  gh = { repo: gh.repo }; ghIdx = null;
+  try { localStorage.setItem(GH_KEY, JSON.stringify(gh)); } catch (e) {}
+  $("#ghTok").value = ""; ghSay("Token olvidado en este iPad."); ghRender();
+});
+$("#ghCreate").addEventListener("click", async () => {
+  const name = (gh.repo || "").split("/")[1];
+  if (!gh.tok || !name) return;
+  ghSay("Creando el repo…");
+  try {
+    const r = await ghFetch("https://api.github.com/user/repos", { method: "POST", body: { name, private: true, auto_init: true, description: "Proyectos de Storyboard" } });
+    if (!r.ok) throw await ghErr(r, "crear");
+    const j = await r.json(); gh.repo = j.full_name; $("#ghRepo").value = gh.repo;
+    try { localStorage.setItem(GH_KEY, JSON.stringify(gh)); } catch (e) {}
+    if (await ghCheck()) ghRender();
+  } catch (err) { ghSay(`No pude crearlo (${err.message}). Créalo privado en github.com/new y vuelve a comprobar.`); }
+});
+
 // ----- images -----
 $("#hImg").addEventListener("change", async e => {
   const fs = [...e.target.files], p = curProj;
@@ -4319,18 +4518,23 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 // Building the file takes a moment, and Safari only downloads straight from a tap: so prepare, then a second tap downloads.
+// everything a project needs: its documents and the media they use (base64)
+async function packProject(p) {
+  const docs = {}, mf = {}, srcs = new Set(p.images.map(i => i.src));
+  for (const it of p.items) {
+    const d = await idb.get("docs", it.id);
+    if (!d) continue;
+    docs[it.id] = d;
+    for (const t of d.tracks || []) for (const c of t.clips || []) srcs.add(c.src);
+    for (const l of d.layers || []) if (l.ref) srcs.add(l.ref);
+  }
+  for (const src of srcs) { const r = await idb.get("media", src); if (r && r.data) mf[src] = { type: r.type || "", name: r.name || "", data: b64(r.data) }; }
+  return { docs, mf };
+}
 async function prepExport(p) {
   toast("Preparando el archivo…");
   try {
-    const docs = {}, mf = {}, srcs = new Set(p.images.map(i => i.src));
-    for (const it of p.items) {
-      const d = await idb.get("docs", it.id);
-      if (!d) continue;
-      docs[it.id] = d;
-      for (const t of d.tracks || []) for (const c of t.clips || []) srcs.add(c.src);
-      for (const l of d.layers || []) if (l.ref) srcs.add(l.ref);
-    }
-    for (const src of srcs) { const r = await idb.get("media", src); if (r && r.data) mf[src] = { type: r.type || "", name: r.name || "", data: b64(r.data) }; }
+    const { docs, mf } = await packProject(p);
     exportReady = { p, blob: new Blob([JSON.stringify({ app: "storyboard", v: 4, project: p, docs, media: mf })], { type: "application/json" }) };
     renderHome(); toast("Listo · pulsa «Descargar archivo»");
   } catch (e) { toast("No se pudo preparar el archivo"); }
