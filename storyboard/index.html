@@ -232,6 +232,10 @@ body.film #addR,body.film .lhead .lt{display:none}
 body.film .lhead{padding-left:2px}
 body.film .lhead .lbtns button{padding:0 4px}
 #pCam{width:330px}
+#pExport{width:340px}
+#pExport .row{grid-template-columns:64px minmax(0,1fr) 0}
+.xprog{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin:12px 0 4px;overflow:hidden}
+.xprog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 #lPcBox .row{grid-template-columns:76px minmax(0,1fr) 56px}
 #pCam .row{grid-template-columns:64px minmax(0,1fr) 56px}
 #pVClip,#pScenes{width:350px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
@@ -293,8 +297,20 @@ body.film .lhead .lbtns button{padding:0 4px}
   <h3 id="pKind">Escena</h3>
   <input class="txt" id="pName" maxlength="60" aria-label="Nombre">
   <div class="row"><span>Formato</span><select id="pFmt" aria-label="Formato"></select><output></output></div>
+  <button class="tb" id="pExpBtn">Exportar video, GIF o imagen…</button>
   <button class="tb" id="pHome">‹ Volver al proyecto</button>
   <p class="note">Se guarda solo en este iPad. Para una copia de seguridad, usa «Guardar archivo…» en la pantalla del proyecto.</p>
+</div>
+
+<div class="pop" id="pExport">
+  <h3>Exportar</h3>
+  <div class="btnrow" id="exFmt"><button class="tb" data-xf="mp4">Video</button><button class="tb" data-xf="gif">GIF</button><button class="tb" data-xf="png">Imagen</button></div>
+  <div class="row"><span>Tamaño</span><select id="exSize"></select><output></output></div>
+  <div class="row" id="exRangeRow"><span>Tramo</span><select id="exRange"><option value="all">Todo</option><option value="range">Solo el rango marcado</option></select><output></output></div>
+  <div class="btnrow"><button class="tb on" id="exGo">Exportar</button><button class="tb" id="exCancel" disabled>Cancelar</button></div>
+  <div class="xprog"><i id="exBar"></i></div>
+  <p class="note" id="exNote"></p>
+  <div class="btnrow" id="exOut" hidden><button class="tb on" id="exDl">Descargar</button><button class="tb" id="exShare">Compartir…</button></div>
 </div>
 
 <div class="pop low" id="pRef">
@@ -3023,6 +3039,193 @@ $("#vcOpen").addEventListener("click", async () => {
   if (!it) return toast("No encontré esa escena en el proyecto");
   closePops(); await saveNow(); await syncItem(); openItem(curProj, it);
 });
+
+// ---------- export: video (real time, with sound), GIF, still image ----------
+let xFmt = "mp4", xJob = null, xResult = null;
+const even = v => Math.max(2, Math.round(v / 2) * 2);
+function exportFrame(x, k, f, flat) {
+  const keep = doc.frame, ko = offscreen;
+  offscreen = true; doc.frame = f;
+  try {
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, x.canvas.width, x.canvas.height);
+    x.setTransform(x.canvas.width / doc.w, 0, 0, x.canvas.height / doc.h, 0, 0);
+    x.fillStyle = flat ? `rgb(${(PAPERS[doc.paper] || PAPERS.smooth).base.join(",")})` : genPaper(doc.paper).pat; x.fillRect(0, 0, doc.w, doc.h);
+    renderScene(x);
+  } finally { doc.frame = keep; offscreen = ko; }
+}
+const xSpan = () => $("#exRange").value === "range" && doc.range.on ? [doc.range.a, doc.range.b] : [0, doc.len - 1];
+function syncExport() {
+  const frame = doc.kind === "frame";
+  if (frame && xFmt !== "png") xFmt = "png";
+  $$("#exFmt [data-xf]").forEach(b => { b.classList.toggle("on", b.dataset.xf === xFmt); b.disabled = frame && b.dataset.xf !== "png"; });
+  const opts = xFmt === "gif" ? [[640, "640 px de ancho"], [480, "480 px de ancho"], [320, "320 px de ancho"]]
+    : [[1, `${doc.w}×${doc.h} (completo)`], [.5, `${even(doc.w / 2)}×${even(doc.h / 2)} (mitad)`]].concat(xFmt === "png" ? [[2, `${doc.w * 2}×${doc.h * 2} (doble)`]] : []);
+  const was = $("#exSize").value;
+  $("#exSize").innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+  if (opts.some(o => String(o[0]) === was)) $("#exSize").value = was;
+  $("#exRangeRow").style.display = xFmt === "png" ? "none" : "";
+  $("#exRange").options[1].disabled = !doc.range.on;
+  if (!doc.range.on) $("#exRange").value = "all";
+  $("#exGo").disabled = !!xJob; $("#exCancel").disabled = !xJob;
+  if (!xJob && !xResult) {
+    const [a, b] = xSpan(), secs = ((b - a + 1) / doc.fps).toFixed(1);
+    $("#exNote").textContent = xFmt === "mp4" ? `Se graba en tiempo real: tarda ${secs} s. Lleva el sonido de la escena. Safari lo guarda como MP4.`
+      : xFmt === "gif" ? `${b - a + 1} fotogramas, sin sonido. Los cuadros repetidos se juntan para que pese menos.` : `El fotograma ${doc.frame + 1}, como PNG.`;
+    $("#exBar").style.width = "0";
+  }
+  $("#exOut").hidden = !xResult;
+  $("#exShare").hidden = !(navigator.canShare && xResult && navigator.canShare({ files: [xResult.file] }));
+}
+function openExport() { if (playing) stop(); closePops(); xResult = null; syncExport(); $("#pExport").classList.add("open"); }
+$("#pExpBtn").addEventListener("click", openExport);
+$$("#exFmt [data-xf]").forEach(b => b.addEventListener("click", () => { if (xJob) return; xFmt = b.dataset.xf; xResult = null; syncExport(); }));
+$("#exSize").addEventListener("change", () => { xResult = null; syncExport(); });
+$("#exRange").addEventListener("change", () => { xResult = null; syncExport(); });
+const xProg = (p, t) => { $("#exBar").style.width = `${Math.round(clamp(p, 0, 1) * 100)}%`; if (t) $("#exNote").textContent = t; };
+function xDone(blob, ext) {
+  const name = `${safeName(doc.name)}.${ext}`;
+  xResult = { blob, name, file: new File([blob], name, { type: blob.type }) };
+  const sz = blob.size < 1048576 ? `${Math.max(1, Math.round(blob.size / 1024))} KB` : `${(blob.size / 1048576).toFixed(1)} MB`;
+  xJob = null; syncExport(); xProg(1, `Listo: ${name} · ${sz}. Con «Compartir…» puedes guardarlo en Fotos o Archivos.`);
+}
+$("#exDl").addEventListener("click", () => { if (xResult) download(xResult.blob, xResult.name); });
+$("#exShare").addEventListener("click", () => { if (xResult) navigator.share({ files: [xResult.file], title: xResult.name }).catch(() => {}); });
+$("#exCancel").addEventListener("click", () => { if (xJob) xJob.cancel = true; });
+$("#exGo").addEventListener("click", async () => {
+  if (xJob) return;
+  xResult = null; xJob = { cancel: false }; syncExport();
+  try {
+    if (xFmt === "png") await exportPng(+$("#exSize").value);
+    else if (xFmt === "gif") await exportGif(+$("#exSize").value);
+    else await exportMp4(+$("#exSize").value);
+  } catch (err) { xJob = null; syncExport(); xProg(0, `No se pudo exportar: ${err && err.message || err}`); }
+});
+async function exportPng(k) {
+  const c = document.createElement("canvas"); c.width = Math.round(doc.w * k); c.height = Math.round(doc.h * k);
+  exportFrame(c.getContext("2d"), k, doc.frame);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  xDone(blob, "png");
+}
+// waits (a little) for the sounds the export needs
+async function mediaReady() {
+  ensureMedia();
+  for (let i = 0; i < 40; i++) {
+    if ([...usedSrcs()].every(s => { const m = media.get(s); return !m || m.buf || m.state === "error" || m.state === "missing"; })) return;
+    await new Promise(r => setTimeout(r, 100));
+  }
+}
+async function exportMp4(k) {
+  const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  const mime = window.MediaRecorder && types.find(t => MediaRecorder.isTypeSupported(t));
+  const c = document.createElement("canvas");
+  if (!mime || !c.captureStream) throw new Error("este navegador no puede grabar video");
+  c.width = even(doc.w * k); c.height = even(doc.h * k);
+  const x = c.getContext("2d"), [f0, f1] = xSpan(), n = f1 - f0 + 1, job = xJob;
+  xProg(0, "Preparando el sonido…"); await mediaReady();
+  exportFrame(x, k, f0);
+  const vs = c.captureStream(doc.fps), A = hasAudio() ? wake() : null, dest = A && A.createMediaStreamDestination(), srcs = [];
+  const stream = new MediaStream([...vs.getVideoTracks(), ...(dest ? dest.stream.getAudioTracks() : [])]);
+  const mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: clamp(Math.round(c.width * c.height * doc.fps * .12), 2e6, 16e6), audioBitsPerSecond: 160000 });
+  const chunks = [];
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise(r => mr.onstop = r);
+  mr.start(500);
+  const lead = .2, t0 = performance.now() + lead * 1000;
+  if (dest) { if (A.state !== "running") await A.resume().catch(() => {}); schedule(A, dest, f0 / doc.fps, (f1 + 1) / doc.fps, A.currentTime + lead, srcs); }
+  let last = f0;
+  await new Promise(res => {
+    const step = () => {
+      const f = f0 + Math.floor(Math.max(0, performance.now() - t0) / 1000 * doc.fps);
+      if (job.cancel || f > f1) return res();
+      if (f !== last) { last = f; exportFrame(x, k, f); }
+      xProg((f - f0 + 1) / n, `Grabando ${f - f0 + 1} / ${n}…`);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  await new Promise(r => setTimeout(r, 1000 / doc.fps + 60));
+  for (const s of srcs) try { s.stop(); } catch (e) {}
+  mr.stop(); await done; vs.getTracks().forEach(t => t.stop());
+  if (dest) dest.stream.getTracks().forEach(t => t.stop());
+  if (job.cancel) { xJob = null; syncExport(); return xProg(0, "Cancelado"); }
+  const type = mime.split(";")[0], blob = new Blob(chunks, { type });
+  if (!blob.size) throw new Error("el video salió vacío");
+  xDone(blob, type.includes("mp4") ? "mp4" : "webm");
+}
+// ----- GIF: one palette per frame (most used colours), LZW, repeated frames merged -----
+function gifQuant(d) {
+  const n = d.length / 4, cnt = new Uint32Array(32768), sr = new Uint32Array(32768), sg = new Uint32Array(32768), sb = new Uint32Array(32768), key = new Uint16Array(n);
+  for (let i = 0, p = 0; p < n; i += 4, p++) { const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3); key[p] = k; cnt[k]++; sr[k] += d[i]; sg[k] += d[i + 1]; sb[k] += d[i + 2]; }
+  const used = []; for (let k = 0; k < 32768; k++) if (cnt[k]) used.push(k);
+  used.sort((a, b) => cnt[b] - cnt[a]);
+  const pal = used.slice(0, 256).map(k => [Math.round(sr[k] / cnt[k]), Math.round(sg[k] / cnt[k]), Math.round(sb[k] / cnt[k])]);
+  const map = new Int16Array(32768).fill(-1), idx = new Uint8Array(n);
+  for (let p = 0; p < n; p++) {
+    const k = key[p];
+    let m = map[k];
+    if (m < 0) {
+      const r = sr[k] / cnt[k], g = sg[k] / cnt[k], b = sb[k] / cnt[k];
+      let best = 1e9;
+      for (let j = 0; j < pal.length; j++) { const q = pal[j], e = (q[0] - r) ** 2 * 2 + (q[1] - g) ** 2 * 4 + (q[2] - b) ** 2 * 3; if (e < best) { best = e; m = j; } }
+      map[k] = m;
+    }
+    idx[p] = m;
+  }
+  let bits = 1; while ((1 << bits) < pal.length) bits++;
+  while (pal.length < (1 << bits)) pal.push([0, 0, 0]);
+  return { pal, idx, bits };
+}
+function gifLzw(idx, bits, out) {
+  const min = Math.max(2, bits), clear = 1 << min, eoi = clear + 1;
+  let size = min + 1, next = eoi + 1, dict = new Map(), cur = 0, nb = 0, block = [];
+  const emit = code => { cur |= code << nb; nb += size; while (nb >= 8) { block.push(cur & 255); cur >>>= 8; nb -= 8; if (block.length === 255) { out.push(255, ...block); block = []; } } };
+  out.push(min); emit(clear);
+  let pre = idx[0];
+  for (let i = 1; i < idx.length; i++) {
+    const k = idx[i], h = pre * 4096 + k, got = dict.get(h);
+    if (got !== undefined) { pre = got; continue; }
+    emit(pre);
+    if (next < 4096) { dict.set(h, next++); if (next > (1 << size) && size < 12) size++; }
+    else { emit(clear); dict = new Map(); size = min + 1; next = eoi + 1; }
+    pre = k;
+  }
+  emit(pre); emit(eoi);
+  if (nb > 0) block.push(cur & 255);
+  if (block.length) out.push(block.length, ...block);
+  out.push(0);
+}
+async function exportGif(w) {
+  const k = Math.min(1, w / doc.w), W = Math.round(doc.w * k), H = Math.round(doc.h * k), [f0, f1] = xSpan(), n = f1 - f0 + 1, job = xJob;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently: true }), frames = [];
+  let prev = null;
+  for (let f = f0; f <= f1; f++) {
+    if (job.cancel) { xJob = null; syncExport(); return xProg(0, "Cancelado"); }
+    exportFrame(x, k, f, true);
+    const d = x.getImageData(0, 0, W, H).data, t = Math.round((f - f0 + 1) * 100 / doc.fps) - Math.round((f - f0) * 100 / doc.fps);
+    const same = prev && (() => { const a = new Uint32Array(d.buffer), b = new Uint32Array(prev.buffer); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; })();
+    if (same) frames[frames.length - 1].delay += t;
+    else { frames.push({ q: gifQuant(d), delay: t }); prev = d; }
+    xProg((f - f0 + 1) / n * .85, `Fotograma ${f - f0 + 1} / ${n}…`);
+    if ((f - f0) % 3 === 2) await new Promise(r => setTimeout(r));
+  }
+  xProg(.9, "Comprimiendo…"); await new Promise(r => setTimeout(r));
+  const out = [], u16 = v => out.push(v & 255, (v >> 8) & 255);
+  out.push(..."GIF89a".split("").map(ch => ch.charCodeAt(0))); u16(W); u16(H); out.push(0x70, 0, 0);
+  out.push(0x21, 0xff, 11, ..."NETSCAPE2.0".split("").map(ch => ch.charCodeAt(0)), 3, 1, 0, 0, 0);
+  const parts = [new Uint8Array(out)];
+  for (const fr of frames) {
+    const o = [], dl = Math.max(2, fr.delay);
+    o.push(0x21, 0xf9, 4, 0x04, dl & 255, (dl >> 8) & 255, 0, 0);
+    o.push(0x2c, 0, 0, 0, 0, W & 255, W >> 8, H & 255, H >> 8, 0x80 | (fr.q.bits - 1));
+    for (const [r, g, b] of fr.q.pal) o.push(r, g, b);
+    const lz = []; gifLzw(fr.q.idx, fr.q.bits, lz);
+    parts.push(new Uint8Array(o), new Uint8Array(lz));
+    await new Promise(r => setTimeout(r));
+  }
+  parts.push(new Uint8Array([0x3b]));
+  xDone(new Blob(parts, { type: "image/gif" }), "gif");
+}
 
 // ----- animated elements (precomps) -----
 const pcDur = (l, ed) => ed.len / ed.fps * doc.fps / l.pc.sp;
