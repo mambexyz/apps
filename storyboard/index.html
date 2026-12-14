@@ -74,8 +74,19 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .colors{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
 .c{aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.18)}
 .c.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--acc)}
-.pick{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
-.pick input{width:52px;height:36px;border:0;padding:0;background:none;border-radius:8px}
+#pColor{width:332px}
+.chead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cnow{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line);flex:none}
+.cnow i{width:46px;height:40px;display:block}
+.hex{font-family:ui-monospace,"SF Mono",Menlo,monospace;text-transform:uppercase}
+#cWheel{width:296px;height:296px;display:block;margin:0 auto 10px;touch-action:none}
+.crow{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:12px}
+.crow .c,#cPal .c{border-radius:7px}
+#pColor h3.ph{white-space:nowrap;display:flex;justify-content:space-between;align-items:center}
+#pColor h3 button{color:var(--acc);font-size:12px;text-transform:none;letter-spacing:0;font-weight:500;margin-left:10px}
+#cPal{grid-template-columns:repeat(8,1fr);gap:7px}
+#cPal.edit .c{outline:2px dashed #ff9b9b;outline-offset:1px}
+.cnote{font-size:12px;color:var(--dim);margin:0 0 12px;grid-column:1/-1}
 .papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pp{background:var(--p2);border:2px solid transparent;border-radius:12px;padding:5px;text-align:left}
 .pp.on{border-color:var(--acc)}
@@ -258,9 +269,14 @@ body.sf .tlw{display:none}
 </div>
 
 <div class="pop" id="pColor">
-  <h3>Color</h3>
+  <div class="chead"><span class="cnow"><i id="cPrev" title="Volver al color anterior"></i><i id="cCur"></i></span><input class="txt hex" id="cHex" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-label="Color en hexadecimal"></div>
+  <canvas id="cWheel" aria-label="Rueda de color: el anillo elige el tono, el cuadrado la saturación y el brillo"></canvas>
+  <h3>Recientes</h3>
+  <div class="crow" id="cRecent"></div>
+  <h3 class="ph"><span>Paleta del proyecto</span><span><button id="cEdit">Quitar</button><button id="cAdd">＋ Añadir</button></span></h3>
+  <div class="colors" id="cPal"></div>
+  <h3>Básicos</h3>
   <div class="colors" id="colors"></div>
-  <label class="pick">Otro color <input type="color" id="picker"></label>
 </div>
 
 <div class="tl" id="tl">
@@ -372,7 +388,7 @@ const BR = {
 };
 const COLORS = ["#1c1c1c", "#f4f1ea", "#7a756c", "#e0533d", "#ff9500", "#f2cf4a", "#46c46a", "#2f8f6b", "#4c9bff", "#2a4f9e", "#8a5cf6", "#d9779d"];
 
-const S = { tool: "brush", brush: "ink", color: "#1c1c1c", smooth: .35, sens: 1, penOnly: false, penOnlySet: false, paper: "drawing", onion: { on: true, b: 1, a: 1, op: .35 }, auto: true, set: {} };
+const S = { tool: "brush", brush: "ink", color: "#1c1c1c", smooth: .35, sens: 1, penOnly: false, penOnlySet: false, recent: [], paper: "drawing", onion: { on: true, b: 1, a: 1, op: .35 }, auto: true, set: {} };
 Object.keys(BR).forEach(k => S.set[k] = { size: BR[k].size, op: BR[k].op });
 S.set.eraser = { size: 30, op: 1 };
 
@@ -393,10 +409,11 @@ try {
   if (d && d.doc && Array.isArray(d.doc.layers) && d.doc.layers.length) doc = docFrom(d.doc);
   else if (d && Array.isArray(d.strokes)) doc.layers[0].keys[0].strokes = d.strokes.filter(okStroke);
   if (d && d.S) {
-    for (const k of ["brush", "color", "smooth", "sens", "penOnly", "penOnlySet", "paper", "auto"]) if (k in d.S) S[k] = d.S[k];
+    for (const k of ["brush", "color", "smooth", "sens", "penOnly", "penOnlySet", "paper", "auto", "recent"]) if (k in d.S) S[k] = d.S[k];
     if (d.S.set) for (const k in d.S.set) if (S.set[k]) Object.assign(S.set[k], d.S.set[k]);
     if (d.S.onion) Object.assign(S.onion, d.S.onion);
     if (!BR[S.brush]) S.brush = "ink";
+    S.recent = (Array.isArray(S.recent) ? S.recent : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 10);
     if (!["smooth", "drawing", "water", "kraft", "recyc", "grey", "black", "blue", "grid"].includes(S.paper)) S.paper = "drawing";
   }
 } catch (e) {}
@@ -443,7 +460,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
 // settings go to localStorage; the open scene or styleframe goes to IndexedDB under its id
 function saveNow() {
   clearTimeout(saveT); saveT = 0;
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 4, S: { brush: S.brush, color: S.color, smooth: S.smooth, sens: S.sens, penOnly: S.penOnly, penOnlySet: S.penOnlySet, paper: S.paper, onion: S.onion, auto: S.auto, set: S.set } })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 4, S: { brush: S.brush, color: S.color, smooth: S.smooth, sens: S.sens, penOnly: S.penOnly, penOnlySet: S.penOnlySet, recent: S.recent, paper: S.paper, onion: S.onion, auto: S.auto, set: S.set } })); } catch (e) {}
   if (!inEditor) return Promise.resolve();
   return idb.put("docs", doc.id, doc).catch(() => { if (!saveWarned) { saveWarned = true; toast("No se pudo guardar el dibujo en este navegador"); } });
 }
@@ -861,6 +878,7 @@ function startStroke(e) {
     key = { f: S.auto || l.keys.length ? doc.frame : 0, strokes: [] };
     l.keys.push(key); sortKeys(l); created = true; dirty = true; tlDirty();
   }
+  addRecent(S.color);
   drawing = { id: e.pointerId, touch: e.pointerType === "touch", prev, key, created, st: { b: k, c: S.color, s: S.set[k].size, o: S.set[k].op, g: S.sens, seed: Math.floor(Math.random() * 1000), pts: [] } };
   if (b.kind === "tilt") drawing.st.tilt = [];
   addPoints(e);
@@ -1041,17 +1059,110 @@ grid.addEventListener("click", e => {
   const b = e.target.closest(".bc"); if (!b) return;
   S.brush = b.dataset.b; setTool("brush"); syncUI(); save();
 });
-$("#colors").innerHTML = COLORS.map(c => `<button class="c" data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join("");
-$("#colors").addEventListener("click", e => { const b = e.target.closest(".c"); if (!b) return; S.color = b.dataset.c; syncUI(); save(); });
-$("#picker").addEventListener("input", e => { S.color = e.target.value; syncUI(); save(); });
+// ---------- color: wheel (hue ring + saturation/brightness square), hex, recent colors, project palette ----------
+const swatches = list => list.map(c => `<button class="c" data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join("");
+$("#colors").innerHTML = swatches(COLORS);
+const hex2 = n => Math.round(clamp(n, 0, 255)).toString(16).padStart(2, "0");
+function hsv2hex(h, sa, v) {
+  const f = n => { const k = (n + h / 60) % 6; return v - v * sa * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return `#${hex2(f(5) * 255)}${hex2(f(3) * 255)}${hex2(f(1) * 255)}`;
+}
+function hex2hsv(hex) {
+  const [r, g, b] = rgb(hex).map(x => x / 255), mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+  let h = 0;
+  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s: mx ? d / mx : 0, v: mx };
+}
+const normHex = t => { let m = String(t).trim().replace(/^#/, ""); if (/^[0-9a-f]{3}$/i.test(m)) m = m.replace(/./g, "$&$&"); return /^[0-9a-f]{6}$/i.test(m) ? `#${m.toLowerCase()}` : null; };
+let hsv = hex2hsv(S.color), prevColor = S.color, wheelGrab = null;
+const WS = 296, RO = 147, RI = 119, SQ = 156;  // wheel size, ring radii, square side
+const ring = document.createElement("canvas");
+let ringDone = false;
+function drawWheel() {
+  const c = $("#cWheel"), r = Math.min(window.devicePixelRatio || 1, 2);
+  if (c.width !== WS * r) { c.width = c.height = WS * r; }
+  if (!ringDone) {
+    ringDone = true; ring.width = ring.height = WS * 2;
+    const x = ring.getContext("2d"); x.scale(2, 2);
+    for (let a = 0; a < 360; a += .5) {
+      x.beginPath(); x.strokeStyle = `hsl(${a},100%,50%)`; x.lineWidth = RO - RI;
+      x.arc(WS / 2, WS / 2, (RO + RI) / 2, (a - 90.6) * Math.PI / 180, (a - 89.4) * Math.PI / 180); x.stroke();
+    }
+  }
+  const x = c.getContext("2d"), m = WS / 2, q = m - SQ / 2;
+  x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, WS, WS);
+  x.drawImage(ring, 0, 0, WS, WS);
+  x.fillStyle = hsv2hex(hsv.h, 1, 1); x.fillRect(q, q, SQ, SQ);
+  let g = x.createLinearGradient(q, 0, q + SQ, 0); g.addColorStop(0, "#fff"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(q, q, SQ, SQ);
+  g = x.createLinearGradient(0, q, 0, q + SQ); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "#000"); x.fillStyle = g; x.fillRect(q, q, SQ, SQ);
+  const knob = (cx, cy, fill) => { x.beginPath(); x.arc(cx, cy, 10, 0, Math.PI * 2); x.fillStyle = fill; x.fill(); x.lineWidth = 3; x.strokeStyle = "#fff"; x.stroke(); x.lineWidth = 1; x.strokeStyle = "#0008"; x.stroke(); };
+  const a = (hsv.h - 90) * Math.PI / 180;
+  knob(m + Math.cos(a) * (RO + RI) / 2, m + Math.sin(a) * (RO + RI) / 2, hsv2hex(hsv.h, 1, 1));
+  knob(q + hsv.s * SQ, q + (1 - hsv.v) * SQ, S.color);
+}
+function syncColor() {
+  $("#cCur").style.background = S.color; $("#cPrev").style.background = prevColor;
+  if (document.activeElement !== $("#cHex")) $("#cHex").value = S.color.toUpperCase();
+  $("#cRecent").innerHTML = S.recent.length ? swatches(S.recent) : `<p class="cnote">Los colores con los que dibujes aparecerán aquí.</p>`;
+  const pal = curProj && curProj.palette;
+  $("#cPal").innerHTML = pal && pal.length ? swatches(pal) : `<p class="cnote">${curProj ? "Toca «＋ Añadir» para guardar el color actual y otros en este proyecto." : ""}</p>`;
+  $("#cEdit").style.display = pal && pal.length ? "" : "none";
+  $$("#pColor .c").forEach(b => b.classList.toggle("on", b.dataset.c === S.color));
+  drawWheel();
+}
+// pick a color from outside the wheel: the wheel follows it (keeping the hue for greys)
+function setColor(c, fromWheel) {
+  S.color = c;
+  if (!fromWheel) { const n = hex2hsv(c); hsv = { h: n.s ? n.h : hsv.h, s: n.s, v: n.v }; }
+  syncUI(); save();
+}
+function addRecent(c) { S.recent = [c, ...S.recent.filter(x => x !== c)].slice(0, 10); }
+function wheelAt(e) {
+  const r = $("#cWheel").getBoundingClientRect(), x = e.clientX - r.left - WS / 2, y = e.clientY - r.top - WS / 2;
+  if (!wheelGrab) wheelGrab = Math.hypot(x, y) > RI - 8 ? "ring" : "sq";
+  if (wheelGrab === "ring") hsv.h = (Math.atan2(y, x) * 180 / Math.PI + 90 + 360) % 360;
+  else { hsv.s = clamp((x + SQ / 2) / SQ, 0, 1); hsv.v = clamp(1 - (y + SQ / 2) / SQ, 0, 1); }
+  setColor(hsv2hex(hsv.h, hsv.s, hsv.v), true);
+}
+$("#cWheel").addEventListener("pointerdown", e => { e.preventDefault(); wheelGrab = null; $("#cWheel").setPointerCapture(e.pointerId); wheelAt(e); });
+$("#cWheel").addEventListener("pointermove", e => { if (wheelGrab) wheelAt(e); });
+$("#cWheel").addEventListener("pointerup", () => { wheelGrab = null; });
+$("#cWheel").addEventListener("pointercancel", () => { wheelGrab = null; });
+$("#cHex").addEventListener("input", e => { const c = normHex(e.target.value); if (c) setColor(c); });
+$("#cHex").addEventListener("change", e => { const c = normHex(e.target.value); if (!c) toast("Escribe un color como #E0533D"); e.target.value = S.color.toUpperCase(); });
+$("#cHex").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+$("#cPrev").addEventListener("click", () => setColor(prevColor));
+$("#pColor").addEventListener("click", e => {
+  const b = e.target.closest(".c");
+  if (!b) return;
+  if (b.parentElement.id === "cPal" && $("#cPal").classList.contains("edit")) {
+    curProj.palette = curProj.palette.filter(x => x !== b.dataset.c); putProj(curProj);
+    if (!curProj.palette.length) $("#cPal").classList.remove("edit");
+    return syncColor();
+  }
+  setColor(b.dataset.c);
+});
+$("#cAdd").addEventListener("click", () => {
+  if (!curProj) return;
+  $("#cPal").classList.remove("edit");
+  const pal = curProj.palette || (curProj.palette = []);
+  if (pal.includes(S.color)) return toast("Ese color ya está en la paleta");
+  if (pal.length >= 40) return toast("La paleta tiene 40 colores como máximo");
+  pal.push(S.color); putProj(curProj); syncColor();
+});
+$("#cEdit").addEventListener("click", () => {
+  const on = $("#cPal").classList.toggle("edit");
+  $("#cEdit").textContent = on ? "Listo" : "Quitar";
+  if (on) toast("Toca un color de la paleta para quitarlo");
+});
 $("#smooth").addEventListener("input", e => { S.smooth = +e.target.value; syncUI(); save(); });
 $("#sens").addEventListener("input", e => { S.sens = +e.target.value; syncUI(); save(); });
 $("#penOnly").addEventListener("click", () => { S.penOnly = !S.penOnly; S.penOnlySet = true; syncUI(); save(); });
 function syncUI() {
   $$(".pp").forEach(b => b.classList.toggle("on", b.dataset.p === doc.paper));
   $$(".bc").forEach(b => b.classList.toggle("on", b.dataset.b === S.brush));
-  $$(".c").forEach(b => b.classList.toggle("on", b.dataset.c === S.color));
-  $("#swatch").style.background = S.color; $("#picker").value = S.color;
+  $("#swatch").style.background = S.color;
+  if ($("#pColor").classList.contains("open")) syncColor();
   $("#smooth").value = S.smooth; $("#oSmooth").textContent = S.smooth.toFixed(2);
   $("#sens").value = S.sens; $("#oSens").textContent = S.sens.toFixed(2);
   $("#penSw").classList.toggle("on", S.penOnly);
@@ -1084,7 +1195,10 @@ function buildPapers() {
   syncUI();
 }
 $("#tPaper").addEventListener("click", () => { buildPapers(); togglePop("#pPaper"); });
-$("#tColor").addEventListener("click", () => togglePop("#pColor"));
+$("#tColor").addEventListener("click", () => {
+  prevColor = S.color; $("#cPal").classList.remove("edit"); $("#cEdit").textContent = "Quitar";
+  togglePop("#pColor"); if ($("#pColor").classList.contains("open")) syncColor();
+});
 $("#tSide").addEventListener("click", () => { const h = $("#side").classList.toggle("hide"); $("#tSide").classList.toggle("on", !h); });
 $("#fit").addEventListener("click", fitView);
 $("#hideUI").addEventListener("click", toggleUI);
@@ -1825,7 +1939,7 @@ const okThumb = t => typeof t === "string" && /^data:image\/(jpeg|png);base64,[A
 const bgThumb = t => t ? `background-image:url(${t})` : "";
 const safeName = n => (n || "Proyecto").replace(/[\\/:*?"<>|]+/g, "-").trim() || "Proyecto";
 const FORMATS = [[1920, 1080, "16:9 · 1920×1080"], [1080, 1920, "9:16 · 1080×1920"], [1080, 1080, "1:1 · 1080×1080"], [1080, 1350, "4:5 · 1080×1350"], [1440, 1080, "4:3 · 1440×1080"], [2048, 858, "2.39:1 · cine"]];
-const newProj = (name, kind = "proj") => ({ id: uid(), name, kind, t: Date.now(), items: [], images: [] });
+const newProj = (name, kind = "proj") => ({ id: uid(), name, kind, t: Date.now(), items: [], images: [], palette: [] });
 const putProj = p => { p.t = Date.now(); return idb.put("projs", p.id, p); };
 const itemOf = d => ({ id: d.id, type: d.kind, name: d.name, thumb: "", fps: d.fps, len: d.len, w: d.w, h: d.h });
 const blankDoc = (kind, name) => docFrom({ id: uid(), kind, name, layers: [{ id: 1, name: "Capa 1", keys: [{ f: 0, strokes: [] }] }] });
@@ -1836,6 +1950,7 @@ function projFrom(P) {
       id: cleanId(i.id), type: i.type === "frame" ? "frame" : "scene", name: String(i.name || "Escena").slice(0, 60), thumb: okThumb(i.thumb),
       fps: +i.fps || 24, len: +i.len || 1, w: +i.w || 1920, h: +i.h || 1080,
     })),
+    palette: (Array.isArray(P.palette) ? P.palette : []).map(normHex).filter(Boolean).slice(0, 40),
     images: (Array.isArray(P.images) ? P.images : []).filter(i => i && cleanId(i.src)).map(i => ({
       src: cleanId(i.src), name: String(i.name || "Imagen").slice(0, 60), w: +i.w || 0, h: +i.h || 0, thumb: okThumb(i.thumb),
     })),
