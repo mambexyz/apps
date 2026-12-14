@@ -1476,10 +1476,11 @@ function buildLayers() {
   const rows = [...doc.layers].reverse();
   $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span><button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
     + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
-    + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("");
+    + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
+    + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:#ff6b5b">● Grabando…</span></div>` : "");
   $$("#llist .lr[data-id] .ln").forEach((el, i) => el.textContent = (rows[i].ref ? "▣ " : "") + rows[i].name);
   $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
-  $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? doc.layers.length : doc.layers.length + 1 + doc.tracks.length, 2, 5) * ROW}px`;
+  $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? doc.layers.length : doc.layers.length + 1 + doc.tracks.length + (rec ? 1 : 0), 2, 5) * ROW}px`;
   updVar(); tlDirty();
 }
 function updVar() {
@@ -1732,6 +1733,15 @@ async function importAudio(files, at0, msg) {
 // the take lands on a free track exactly where playback started. Headphones avoid recording the speakers.
 let rec = null;
 const recTime = () => { const t = rec ? Math.floor((performance.now() - rec.wall) / 1000) : 0; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+function recSample() {
+  const r = rec;
+  if (!r) return;
+  const i = Math.floor((performance.now() - r.wall) / 10);
+  let m = 0;
+  if (r.an) { r.an.getFloatTimeDomainData(r.tb); for (let j = 0; j < r.tb.length; j++) { const v = Math.abs(r.tb[j]); if (v > m) m = v; } }
+  while (r.live.length <= i) r.live.push(m);
+  tlDirty(); requestAnimationFrame(recSample);
+}
 function setSession(t) { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} }
 function recToggle() { if (rec) stop(); else recStart(); }
 async function recStart() {
@@ -1753,7 +1763,14 @@ async function recStart() {
   catch (e) { stream.getTracks().forEach(t => t.stop()); setSession("playback"); return toast("No se pudo empezar a grabar"); }
   const chunks = [];
   mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-  rec = { mr, stream, chunks, doc, wall: performance.now(), t0: 0, timer: 0 };
+  rec = { mr, stream, chunks, doc, wall: performance.now(), t0: 0, timer: 0, live: [], an: null, nodes: [] };
+  try {
+    const A = actx(), src = A.createMediaStreamSource(stream), an = A.createAnalyser(), sink = A.createGain();
+    an.fftSize = 1024; sink.gain.value = 0;
+    src.connect(an); an.connect(sink); sink.connect(A.destination);
+    rec.an = an; rec.nodes = [src, an, sink]; rec.tb = new Float32Array(an.fftSize);
+  } catch (e) {}
+  requestAnimationFrame(recSample);
   mr.start(250);
   start();  // play from the playhead
   rec.t0 = playF0 / doc.fps;
@@ -1765,6 +1782,7 @@ function recStop() {
   const r = rec;
   rec = null;
   clearInterval(r.timer);
+  for (const n of r.nodes) try { n.disconnect(); } catch (e) {}
   r.mr.onstop = async () => {
     r.stream.getTracks().forEach(t => t.stop());
     setSession("playback");
@@ -1831,6 +1849,22 @@ function drawAudio(c, w, h, sy) {
     for (const k of t.clips) drawClip(c, k, t, y + 3, ROW - 7, w);
     c.globalAlpha = 1;
   });
+  if (rec && rec.doc === doc) {
+    const y = hy + (doc.tracks.length + 1) * ROW, hh = ROW - 7, x0 = XS(rec.t0), x1 = XS(rec.t0 + rec.live.length / 100);
+    c.fillStyle = "#2a1f1f"; c.fillRect(0, y, w, ROW);
+    if (x1 > 0 && x0 < w) {
+      c.fillStyle = "#7a2a24"; c.fillRect(x0, y + 3, x1 - x0, hh);
+      c.fillStyle = "#ffb3a8";
+      const spp = 1 / (pxf * doc.fps), mid = y + 3 + hh / 2;
+      for (let px = Math.max(Math.floor(x0), 0), e = Math.min(Math.ceil(x1), w); px < e; px++) {
+        const i0 = Math.floor((px - x0) * spp * 100), i1 = Math.max(i0 + 1, Math.floor((px + 1 - x0) * spp * 100));
+        let v = 0;
+        for (let i = i0; i < i1 && i < rec.live.length; i++) if (rec.live[i] > v) v = rec.live[i];
+        const a = Math.max(.5, Math.min(1, Math.sqrt(v)) * hh / 2);
+        c.fillRect(px, mid - a, 1, a * 2);
+      }
+    }
+  }
 }
 function drawClip(c, k, t, y, hh, w) {
   const x0 = XS(k.t), x1 = XS(k.t + k.d);
