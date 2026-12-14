@@ -125,6 +125,17 @@ select{font:inherit;font-size:13px;color:var(--ink);background:var(--p2);border:
 .pop.low{top:auto;bottom:calc(var(--tlh,0px) + 12px)}
 #pLayer{left:max(10px,env(safe-area-inset-left));right:auto;width:300px}
 #pOnion{width:300px}
+.lr.ah{background:#1f1f1f;cursor:default;color:var(--dim);font-size:11px;letter-spacing:.6px;text-transform:uppercase}
+.lr.ah .ln{padding-left:10px}
+.lr.ah button{height:26px;padding:0 8px;border-radius:6px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--acc)}
+.lr.tr.on{background:#22282f}
+.lr.tr.on .ln{color:#8fdde2;font-weight:600}
+.lb.muted{color:#ff9b9b}
+#pTrack{left:max(10px,env(safe-area-inset-left));right:auto;width:300px}
+#pClip{width:340px}
+#pClip .btnrow .tb{flex:1;padding:0 8px}
+#pClip .row{grid-template-columns:110px minmax(0,1fr) 52px}
+.tb:disabled{opacity:.4}
 .steprow{display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-size:13px;color:var(--dim)}
 .txt{width:100%;font:16px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--p2);border:1px solid var(--line);border-radius:10px;height:40px;padding:0 12px;-webkit-user-select:text;user-select:text}
 .btnrow{display:flex;gap:8px;margin-top:12px}
@@ -237,6 +248,24 @@ body.clean #show{display:grid}
   <div class="btnrow"><button class="tb" id="lUp">Subir</button><button class="tb" id="lDown">Bajar</button><button class="tb danger" id="lDel">Borrar capa</button></div>
 </div>
 
+<div class="pop low" id="pClip">
+  <h3>Clip de audio</h3>
+  <p class="note" id="cName" style="margin:0 0 4px"></p>
+  <div class="row"><span>Volumen</span><input type="range" id="cVol" min="0" max="2" step="0.05"><output id="oCVol"></output></div>
+  <div class="row"><span>Fundido entrada</span><input type="range" id="cFi" min="0" max="1" step="0.05"><output id="oCFi"></output></div>
+  <div class="row"><span>Fundido salida</span><input type="range" id="cFo" min="0" max="1" step="0.05"><output id="oCFo"></output></div>
+  <div class="btnrow"><button class="tb" id="cCut" title="Cortar el clip donde está el cabezal (C)">✂︎ Cortar</button><button class="tb" id="cDup">Duplicar</button><button class="tb danger" id="cDel">Borrar</button></div>
+  <p class="note">Arrastra el clip para moverlo (también a otra pista), sus bordes para recortarlo y los cuadritos de arriba para los fundidos.</p>
+</div>
+
+<div class="pop low" id="pTrack">
+  <h3>Pista de audio</h3>
+  <input class="txt" id="tName" maxlength="40" aria-label="Nombre de la pista">
+  <div class="row"><span>Volumen</span><input type="range" id="tVol" min="0" max="2" step="0.05"><output id="oTVol"></output></div>
+  <div class="btnrow"><button class="tb" id="tImp">Importar audio…</button><button class="tb danger" id="tDel">Borrar pista</button></div>
+</div>
+<input type="file" id="aFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.aif,.aiff,.caf,.ogg,.flac" multiple hidden>
+
 <div class="pop low" id="pOnion">
   <h3>Papel cebolla</h3>
   <button class="tog" id="onOn" style="margin-top:0;padding-top:0;border:0"><span>Mostrar<small>Dibujos anteriores en rojo, siguientes en verde</small></span><span class="sw" id="onSw"></span></button>
@@ -276,7 +305,7 @@ S.set.eraser = { size: 30, op: 1 };
 
 // Document: layers (bottom first), each with keyframes {f, strokes}; a keyframe's drawing holds until the next one.
 const newLayer = (id, name, keys) => ({ id, name, vis: true, lock: false, op: 1, keys });
-let doc = { name: "Escena 1", fps: 24, len: 96, step: 2, frame: 0, active: 1, nextId: 2, loop: true, range: { on: false, a: 0, b: 95 }, layers: [newLayer(1, "Capa 1", [{ f: 0, strokes: [] }])] };
+let doc = { name: "Escena 1", fps: 24, len: 96, step: 2, frame: 0, active: 1, nextId: 2, loop: true, range: { on: false, a: 0, b: 95 }, layers: [newLayer(1, "Capa 1", [{ f: 0, strokes: [] }])], tracks: [] };
 let undoS = [], redoS = [];
 const okStroke = s => s && BR[s.b] && Array.isArray(s.pts);
 let view = { z: .5, x: 0, y: 0 }, W = 0, H = 0, dpr = 1, dirty = true, raf = 0;
@@ -299,6 +328,7 @@ try {
   }
 } catch (e) {}
 // Builds a clean document from saved or opened data; anything missing or broken gets a default.
+function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
 function docFrom(D) {
     const num = (v, def) => Number.isFinite(+v) ? +v : def;
     const doc = {
@@ -317,6 +347,16 @@ function docFrom(D) {
     const R = D.range || {}, ra = clampv(Math.round(num(R.a, 0)), 0, doc.len - 1);
     doc.range = { on: !!R.on, a: ra, b: clampv(Math.round(num(R.b, doc.len - 1)), ra, doc.len - 1) };
     if (!doc.layers.some(l => l.id === doc.active)) doc.active = doc.layers[doc.layers.length - 1].id;
+    // audio tracks; clip times are in seconds
+    const sid = v => String(v || "").replace(/[^a-z0-9]/gi, "").slice(0, 24) || uid();
+    doc.tracks = (Array.isArray(D.tracks) ? D.tracks : []).filter(t => t && Array.isArray(t.clips)).map((t, i) => ({
+      id: sid(t.id), name: String(t.name || `Audio ${i + 1}`).slice(0, 40), mute: !!t.mute, v: clampv(num(t.v, 1), 0, 2),
+      clips: t.clips.filter(c => c && typeof c.src === "string").map(c => {
+        const sl = Math.max(.05, num(c.sl, 1)), a = clampv(num(c.a, 0), 0, sl - .05), d = clampv(num(c.d, sl - a), .05, sl - a);
+        const fi = clampv(num(c.fi, 0), 0, d), fo = clampv(num(c.fo, 0), 0, d - fi);
+        return { id: sid(c.id), src: sid(c.src), name: String(c.name || "Audio").slice(0, 60), t: Math.max(0, num(c.t, 0)), a, d, sl, v: clampv(num(c.v, 1), 0, 2), fi, fo };
+      }).sort((p, q) => p.t - q.t),
+    }));
     return doc;
 }
 let saveT = 0, saveWarned = false;
@@ -624,9 +664,11 @@ function fitView() {
 // ---------- history ----------
 function pushUndo(prev) { undoS.push(prev); if (undoS.length > 150) undoS.shift(); redoS = []; }
 // a snapshot copies layers and keyframes; strokes are never changed in place, so they can be shared
-const snap = () => doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })) }));
-function restore(layers) {
-  doc.layers = layers;
+const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })) })), T: JSON.parse(JSON.stringify(doc.tracks)) });
+function restore(s) {
+  doc.layers = s.L; doc.tracks = s.T; selClip = null;
+  if (!doc.tracks.some(t => t.id === actTrack)) actTrack = null;
+  $("#pClip").classList.remove("open"); $("#pTrack").classList.remove("open");
   if (!doc.layers.some(l => l.id === doc.active)) doc.active = doc.layers[doc.layers.length - 1].id;
   dirty = true; req(); buildLayers(); tlDirty(); save();
 }
@@ -960,6 +1002,8 @@ addEventListener("keydown", e => {
   else if (k === "i") setRange("a");
   else if (k === "o") setRange("b");
   else if (k === "d") addKey(true);
+  else if (k === "c") cutClip();
+  else if ((k === "backspace" || k === "delete") && selClip) { e.preventDefault(); delClip(); }
   else if (k === "tab") { e.preventDefault(); toggleUI(); }
   else if (k === "[" || k === "]") { const c = cur(); c.size = clamp(Math.round(c.size * (k === "]" ? 1.15 : .87)), 1, 200); syncSliders(); save(); }
 });
@@ -1035,21 +1079,35 @@ function setRange(which) {
 function start() {
   closePops(); playing = true;
   const [a, b] = bounds();
-  playF0 = doc.frame < a || doc.frame >= b ? a : doc.frame; playT0 = performance.now();
+  playF0 = doc.frame < a || doc.frame >= b ? a : doc.frame;
+  // with audio, the audio clock drives the frames so picture and sound stay together
+  const A = hasAudio() ? wake() : null;
+  useAC = !!A; playWall = performance.now();
+  playT0 = useAC ? (A.currentTime + .06) * 1000 : performance.now();
+  audioFrom(playF0, b);
   $("#fPlay").innerHTML = PAUSE; $("#fPlay").setAttribute("aria-label", "Pausa");
   dirty = true; req(); requestAnimationFrame(tick);
 }
 function stop() {
   if (!playing) return;
-  playing = false; $("#fPlay").innerHTML = PLAY; $("#fPlay").setAttribute("aria-label", "Reproducir");
+  playing = false; audioStop(); $("#fPlay").innerHTML = PLAY; $("#fPlay").setAttribute("aria-label", "Reproducir");
   dirty = true; req(); save();
 }
 function tick() {
   if (!playing) return;
-  const [a, b] = bounds(), n = playF0 + Math.floor((performance.now() - playT0) * doc.fps / 1000);
-  if (!doc.loop && n > b) { setFrame(b, true); stop(); return; }
-  const f = doc.loop ? a + (n - a) % (b - a + 1) : n;
-  if (f !== doc.frame) setFrame(f, true);
+  if (useAC && ac.state !== "running" && performance.now() - playWall > 1500) {
+    useAC = false; audioStop(); playF0 = doc.frame; playT0 = performance.now(); toast("El audio no arrancó · pulsa ▶ otra vez");
+  }
+  const [a, b] = bounds(), now = clock(), at = () => playF0 + Math.floor(Math.max(0, now - playT0) * doc.fps / 1000);
+  let n = at();
+  if (n > b) {
+    if (!doc.loop) { setFrame(b, true); stop(); return; }
+    // next lap starts exactly where this one ended
+    playT0 += (b + 1 - playF0) * 1000 / doc.fps; playF0 = a;
+    if (now - playT0 > (b - a + 1) * 1000 / doc.fps) playT0 = now;
+    audioFrom(a, b); n = Math.min(at(), b);
+  }
+  if (n !== doc.frame) setFrame(n, true);
   requestAnimationFrame(tick);
 }
 function drawTL() {
@@ -1093,6 +1151,7 @@ function drawTL() {
       c.lineWidth = 1.5; c.strokeStyle = on ? "#ff9500" : col; c.stroke();
     });
   });
+  drawAudio(c, w, h, sy);
   c.restore();
   const xe = X(doc.len);
   if (xe < w) { c.fillStyle = "rgba(0,0,0,.4)"; c.fillRect(xe, 0, w - xe, h); }
@@ -1115,14 +1174,23 @@ tlc.addEventListener("pointerdown", e => {
   const r = tlc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (e.pointerType === "touch") {
     tlTouches.set(e.pointerId, e.clientX);
-    if (tlTouches.size > 1) { tlp = { mode: "scroll", x: avgX() }; return; }
+    if (tlTouches.size > 1) {
+      if (tlp && tlp.moved) { pushUndo(tlp.prev || tlp.snap); save(); }
+      tlp = { mode: "scroll", x: avgX() }; return;
+    }
   }
   if (y <= RUL && doc.range.on) {
     if (Math.abs(x - X(doc.range.a)) < 12) { tlp = { mode: "ra", id: e.pointerId }; return; }
     if (Math.abs(x - X(doc.range.b)) < 12) { tlp = { mode: "rb", id: e.pointerId }; return; }
   }
   if (y > RUL) {
-    const l = [...doc.layers].reverse()[Math.floor((y - RUL + $("#llist").scrollTop) / ROW)];
+    const r = Math.floor((y - RUL + $("#llist").scrollTop) / ROW);
+    if (r >= doc.layers.length) {
+      if (audioDown(e, x, y, r - doc.layers.length - 1)) return;
+      if (selClip) { selClip = null; tlDirty(); }
+      tlp = { mode: "scrub", id: e.pointerId }; setFrame(xToF(x)); scrubSound(doc.frame); return;
+    }
+    const l = [...doc.layers].reverse()[r];
     if (l) {
       if (doc.active !== l.id) { doc.active = l.id; buildLayers(); dirty = true; req(); }
       const k = l.keys.find(k => Math.abs(X(k.f) - x) < 11);
@@ -1138,7 +1206,8 @@ tlc.addEventListener("pointermove", e => {
   if (tlp.mode === "scroll") { const ax = avgX(); scrollX = clamp(scrollX - (ax - tlp.x), 0, maxScroll()); tlp.x = ax; tlDirty(); return; }
   if (e.pointerId !== tlp.id) return;
   const x = e.clientX - tlc.getBoundingClientRect().left;
-  if (tlp.mode === "scrub") return setFrame(xToF(x));
+  if (tlp.mode === "aclip") return audioMove(x, e.clientY - tlc.getBoundingClientRect().top);
+  if (tlp.mode === "scrub") { const f0 = doc.frame; setFrame(xToF(x)); if (doc.frame !== f0) scrubSound(doc.frame); return; }
   if (tlp.mode === "ra") { doc.range.a = clamp(xToF(x), 0, doc.range.b); setFrame(doc.range.a); return; }
   if (tlp.mode === "rb") { doc.range.b = clamp(xToF(x), doc.range.a, doc.len - 1); setFrame(doc.range.b); return; }
   if (!tlp.moved && Math.abs(x - tlp.x) < 6) return;
@@ -1151,6 +1220,13 @@ const tlUp = e => {
   if (!tlp) return;
   if (tlp.mode === "scroll") { if (!tlTouches.size) tlp = null; return; }
   if (e.pointerId !== tlp.id) return;
+  if (tlp.mode === "aclip") {
+    const p = tlp; tlp = null;
+    if (p.moved) { pushUndo(p.prev); save(); } else { setFrame(xToF(p.x)); openClip(); }
+    if (hasAudio()) wake();
+    tlDirty(); return;
+  }
+  if (tlp.mode === "scrub" && hasAudio()) wake();
   if (tlp.mode === "key" && tlp.moved) { pushUndo(tlp.snap); dirty = true; req(); save(); }
   if (tlp.mode === "ra" || tlp.mode === "rb") save();
   tlp = null;
@@ -1162,9 +1238,12 @@ for (const t of ["touchstart", "touchmove"]) tlc.addEventListener(t, e => e.prev
 
 function buildLayers() {
   const rows = [...doc.layers].reverse();
-  $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span><button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("");
-  $$("#llist .ln").forEach((el, i) => el.textContent = rows[i].name);
-  $("#tlb").style.height = `${RUL + clamp(doc.layers.length, 1, 4) * ROW}px`;
+  $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span><button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
+    + `<div class="lr ah"><span class="ln">Audio</span><button data-a="aimp">＋ Audio</button></div>`
+    + doc.tracks.map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("");
+  $$("#llist .lr[data-id] .ln").forEach((el, i) => el.textContent = rows[i].name);
+  $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
+  $("#tlb").style.height = `${RUL + clamp(doc.layers.length + 1 + doc.tracks.length, 2, 5) * ROW}px`;
   updVar(); tlDirty();
 }
 function updVar() {
@@ -1173,14 +1252,24 @@ function updVar() {
 }
 $("#llist").addEventListener("click", e => {
   const row = e.target.closest(".lr"); if (!row) return;
-  const l = doc.layers.find(x => x.id === +row.dataset.id), a = e.target.closest("[data-a]");
+  const a = e.target.closest("[data-a]");
+  if (row.classList.contains("ah")) { if (a) { closePops(); $("#aFile").click(); } return; }
+  if (row.dataset.t) {
+    const t = doc.tracks.find(x => x.id === row.dataset.t); if (!t) return;
+    actTrack = t.id;
+    if (a && a.dataset.a === "mute") { t.mute = !t.mute; if (playing) { stop(); start(); } save(); }
+    buildLayers();
+    if (a && a.dataset.a === "tmenu") openTrack();
+    return;
+  }
+  const l = doc.layers.find(x => x.id === +row.dataset.id);
   doc.active = l.id;
   if (a && a.dataset.a === "vis") l.vis = !l.vis;
   else if (a && a.dataset.a === "lock") l.lock = !l.lock;
   buildLayers(); dirty = true; req(); save();
   if (a && a.dataset.a === "menu") openLayerMenu();
 });
-$("#llist").addEventListener("dblclick", e => { if (e.target.closest(".lr")) openLayerMenu(); });
+$("#llist").addEventListener("dblclick", e => { if (e.target.closest(".lr[data-id]")) openLayerMenu(); else if (e.target.closest(".lr[data-t]")) openTrack(); });
 $("#llist").addEventListener("scroll", tlDirty);
 $("#addL").addEventListener("click", () => {
   const prev = snap(), id = doc.nextId++, i = doc.layers.indexOf(curLayer());
@@ -1277,6 +1366,334 @@ $("#pOnion").addEventListener("click", e => {
 $("#oOp").addEventListener("input", e => { S.onion.op = +e.target.value; syncAnim(); dirty = true; req(); save(); });
 new ResizeObserver(() => { updVar(); tlDirty(); }).observe($("#tl"));
 
+
+// ---------- audio: tracks of clips under the drawing layers ----------
+// A clip: t = start on the timeline, a = where it starts inside the file, d = length, sl = file length (all seconds),
+// v = volume, fi/fo = fade in/out. The files live in IndexedDB (too big for localStorage), keyed by clip.src.
+const SPK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const SPK_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+let ac = null, master = null, voices = [], selClip = null, actTrack = null, useAC = false, playWall = 0, scrubT = 0, clipPrev = null, dbP = null, dbWarned = false;
+const media = new Map();
+const pct = v => `${Math.round(v * 100)} %`;
+const XS = sec => X(sec * doc.fps);
+const toFr = sec => Math.round(sec * doc.fps) / doc.fps;
+const sortClips = t => t.clips.sort((p, q) => p.t - q.t);
+const trackOf = k => doc.tracks.find(t => t.clips.includes(k));
+const curTrack = () => doc.tracks.find(t => t.id === actTrack);
+const clampFades = k => { k.fi = clamp(k.fi, 0, k.d); k.fo = clamp(k.fo, 0, k.d - k.fi); };
+const usedSrcs = () => new Set(doc.tracks.flatMap(t => t.clips.map(c => c.src)));
+const hasAudio = () => doc.tracks.some(t => !t.mute && t.clips.some(c => { const m = media.get(c.src); return m && m.buf; }));
+const clock = () => useAC ? ac.currentTime * 1000 : performance.now();
+
+function db() {
+  return dbP || (dbP = new Promise((res, rej) => {
+    const r = indexedDB.open("storyboard", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("media");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+}
+function dbDo(mode, fn) {
+  return db().then(d => new Promise((res, rej) => {
+    const t = d.transaction("media", mode), q = fn(t.objectStore("media"));
+    t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error);
+  }));
+}
+const dbPut = (k, v) => dbDo("readwrite", s => s.put(v, k));
+const dbGet = k => dbDo("readonly", s => s.get(k));
+// forget audio files no clip uses any more (undo history is gone at this point)
+function gcMedia() {
+  const used = usedSrcs();
+  for (const k of [...media.keys()]) if (!used.has(k)) media.delete(k);
+  dbDo("readonly", s => s.getAllKeys()).then(ks => { for (const k of ks || []) if (!used.has(k)) dbDo("readwrite", s => s.delete(k)); }).catch(() => {});
+}
+function b64(buf) {
+  const u = new Uint8Array(buf); let s = "";
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function unb64(str) { const b = atob(str), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+
+function actx() {
+  if (!ac) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    ac = new C(); master = ac.createGain(); master.connect(ac.destination);
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}  // play even with the silent switch on
+  }
+  return ac;
+}
+function wake() { const A = actx(); if (A && A.state !== "running") A.resume().catch(() => {}); return A; }
+const decode = (A, buf) => new Promise((res, rej) => A.decodeAudioData(buf, res, rej));
+// loudest sample per 1/100 s, for the waveform
+function peaksOf(b) {
+  const pps = 100, n = Math.ceil(b.duration * pps), p = new Float32Array(n), step = b.sampleRate / pps;
+  for (let ch = 0; ch < b.numberOfChannels; ch++) {
+    const d = b.getChannelData(ch);
+    for (let i = 0; i < n; i++) {
+      let m = 0;
+      for (let j = Math.floor(i * step), e = Math.min(d.length, Math.floor((i + 1) * step)); j < e; j += 2) { const v = d[j] < 0 ? -d[j] : d[j]; if (v > m) m = v; }
+      if (m > p[i]) p[i] = m;
+    }
+  }
+  return { pps, p };
+}
+async function loadMedia(src) {
+  const old = media.get(src);
+  if (old && old.state !== "raw") return;
+  const m = { state: "loading" }; media.set(src, m);
+  try {
+    const rec = old ? { data: old.raw, type: old.type, name: old.fname } : await dbGet(src);
+    if (!rec || !rec.data) throw new Error("missing");
+    m.raw = rec.data; m.type = rec.type; m.fname = rec.name;
+    m.buf = await decode(actx(), rec.data.slice(0)); Object.assign(m, peaksOf(m.buf)); m.state = "ok";
+  } catch (e) { m.state = "missing"; }
+  tlDirty();
+}
+function ensureMedia() { for (const s of usedSrcs()) { const m = media.get(s); if (!m || m.state === "raw") loadMedia(s); } }
+function fitLen(endSec) {
+  const need = Math.ceil(endSec * doc.fps - 1e-6);
+  if (need <= doc.len) return false;
+  doc.len = Math.min(Math.ceil(need / doc.fps) * doc.fps, 30 * 600); syncAnim(); return true;
+}
+// the active track if the span is free there, else the first free track, else a new track
+function trackFor(t0, t1) {
+  const free = t => !t.clips.some(c => c.t < t1 - 1e-3 && c.t + c.d > t0 + 1e-3);
+  const a = curTrack();
+  if (a && free(a)) return a;
+  const f = doc.tracks.find(free);
+  if (f) return f;
+  const t = { id: uid(), name: `Audio ${doc.tracks.length + 1}`, mute: false, v: 1, clips: [] };
+  doc.tracks.push(t); return t;
+}
+async function importAudio(files) {
+  const A = actx();
+  if (!A) return toast("Este navegador no reproduce audio");
+  wake(); stop();
+  let at = doc.frame / doc.fps, n = 0, grew = false;
+  toast("Importando audio…");
+  for (const f of files) {
+    try {
+      const data = await f.arrayBuffer(), buf = await decode(A, data.slice(0)), src = uid();
+      try { await dbPut(src, { data, type: f.type, name: f.name }); }
+      catch (e) { if (!dbWarned) { dbWarned = true; toast("Aquí el audio no se guarda al recargar · guarda un archivo del proyecto"); } }
+      media.set(src, { state: "ok", buf, raw: data, type: f.type, fname: f.name, ...peaksOf(buf) });
+      const prev = snap(), d = buf.duration;
+      const c = { id: uid(), src, name: f.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Audio", t: at, a: 0, d, sl: d, v: 1, fi: 0, fo: 0 };
+      const tr = trackFor(c.t, c.t + d);
+      tr.clips.push(c); sortClips(tr); actTrack = tr.id; selClip = c; pushUndo(prev);
+      grew = fitLen(c.t + d) || grew; at += d; n++;
+    } catch (e) { toast(`No se pudo leer «${f.name}»`); }
+  }
+  if (!n) return;
+  buildLayers(); save();
+  toast(`${n > 1 ? `${n} audios importados` : `Audio importado: ${selClip.name}`}${grew ? " · alargué la escena para que quepa" : ""}`);
+}
+$("#aFile").addEventListener("change", e => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) importAudio(fs); });
+
+// Schedules every clip heard between timeline seconds t0 and t1, starting at context time `when`.
+// Also used later for export, with an OfflineAudioContext.
+function schedule(A, dest, t0, t1, when, list) {
+  for (const tr of doc.tracks) {
+    if (tr.mute) continue;
+    for (const c of tr.clips) {
+      const m = media.get(c.src);
+      if (!m || !m.buf) continue;
+      const cs = c.t, ce = c.t + c.d, from = Math.max(t0, cs), to = Math.min(t1, ce);
+      if (to - from < 1e-3) continue;
+      const base = c.v * tr.v, env = x => base * (c.fi > 0 ? clamp((x - cs) / c.fi, 0, 1) : 1) * (c.fo > 0 ? clamp((ce - x) / c.fo, 0, 1) : 1);
+      let st = when + (from - t0), off = c.a + (from - cs), dur = to - from;
+      const late = A.currentTime - st;
+      if (late > 0 && A.state === "running") { st += late; off += late; dur -= late; if (dur <= 1e-3) continue; }
+      const s = A.createBufferSource(), g = A.createGain();
+      s.buffer = m.buf; s.connect(g); g.connect(dest);
+      const f0 = to - dur, pts = [cs + c.fi, ce - c.fo, to].filter(x => x > f0 + 1e-4 && x <= to).sort((p, q) => p - q);
+      g.gain.setValueAtTime(env(f0), st);
+      let last = f0;
+      for (const x of pts) { if (x - last < 1e-4) continue; g.gain.linearRampToValueAtTime(env(x), st + (x - f0)); last = x; }
+      s.start(st, off, dur); list.push(s);
+    }
+  }
+}
+function audioStop() { for (const v of voices) { try { v.stop(); } catch (e) {} } voices = []; }
+function audioFrom(f0, f1) { audioStop(); if (useAC) schedule(ac, master, f0 / doc.fps, (f1 + 1) / doc.fps, playT0 / 1000, voices); }
+// a short blip of sound while scrubbing, for lip sync
+function scrubSound(f) {
+  if (playing || !ac || ac.state !== "running" || !hasAudio()) return;
+  const now = performance.now();
+  if (now - scrubT < 40) return;
+  scrubT = now; audioStop();
+  schedule(ac, master, f / doc.fps, f / doc.fps + Math.max(.07, 1 / doc.fps), ac.currentTime + .01, voices);
+}
+
+function drawAudio(c, w, h, sy) {
+  const hy = RUL + doc.layers.length * ROW - sy;
+  if (hy < h && hy + ROW > RUL) {
+    c.fillStyle = "#1f1f1f"; c.fillRect(0, hy, w, ROW);
+    if (!doc.tracks.length) { c.fillStyle = "#77746f"; c.fillText("Pulsa ＋ Audio para importar música o voz · entra donde está el cabezal", 12, hy + ROW / 2); }
+  }
+  doc.tracks.forEach((t, i) => {
+    const y = hy + (i + 1) * ROW;
+    if (y > h || y + ROW < RUL) return;
+    c.fillStyle = t.id === actTrack ? "#22282f" : "#242424"; c.fillRect(0, y, w, ROW);
+    c.fillStyle = "#1c1c1c"; c.fillRect(0, y + ROW - 1, w, 1);
+    c.globalAlpha = t.mute ? .35 : 1;
+    for (const k of t.clips) drawClip(c, k, t, y + 3, ROW - 7, w);
+    c.globalAlpha = 1;
+  });
+}
+function drawClip(c, k, t, y, hh, w) {
+  const x0 = XS(k.t), x1 = XS(k.t + k.d);
+  if (x1 < 0 || x0 > w) return;
+  const m = media.get(k.src), sel = k === selClip;
+  c.save();
+  c.beginPath(); c.rect(x0, y, x1 - x0, hh); c.clip();
+  c.fillStyle = sel ? "#357c82" : "#2a5c60"; c.fillRect(x0, y, x1 - x0, hh);
+  if (m && m.p) {
+    // waveform, scaled by the clip's volume and fades so you see what you'll hear
+    c.fillStyle = sel ? "#c4f3f5" : "#8fd5d9";
+    const spp = 1 / (pxf * doc.fps), mid = y + hh / 2, ce = k.t + k.d;
+    for (let px = Math.max(Math.floor(x0), 0), e = Math.min(Math.ceil(x1), w); px < e; px++) {
+      const tl = k.t + (px - x0) * spp, s0 = k.a + (px - x0) * spp, i0 = Math.floor(s0 * m.pps), i1 = Math.max(i0 + 1, Math.floor((s0 + spp) * m.pps));
+      let v = 0;
+      for (let i = i0; i < i1 && i < m.p.length; i++) if (m.p[i] > v) v = m.p[i];
+      v *= k.v * t.v * (k.fi > 0 ? clamp((tl - k.t) / k.fi, 0, 1) : 1) * (k.fo > 0 ? clamp((ce - tl) / k.fo, 0, 1) : 1);
+      const a = Math.max(.5, Math.min(1, v) * hh / 2);
+      c.fillRect(px, mid - a, 1, a * 2);
+    }
+  } else if (m && m.state === "missing") {
+    c.fillStyle = "#6e2a2a"; c.fillRect(x0, y, x1 - x0, hh);
+  }
+  c.fillStyle = "rgba(0,0,0,.4)";
+  if (k.fi > 0) { c.beginPath(); c.moveTo(x0, y); c.lineTo(XS(k.t + k.fi), y); c.lineTo(x0, y + hh); c.closePath(); c.fill(); }
+  if (k.fo > 0) { c.beginPath(); c.moveTo(x1, y); c.lineTo(XS(k.t + k.d - k.fo), y); c.lineTo(x1, y + hh); c.closePath(); c.fill(); }
+  if (x1 - x0 > 30) { c.fillStyle = "#fff"; c.fillRect(XS(k.t + k.fi) - 3, y, 7, 7); c.fillRect(XS(k.t + k.d - k.fo) - 4, y, 7, 7); }
+  c.font = "11px -apple-system, system-ui, sans-serif"; c.textBaseline = "bottom"; c.fillStyle = "#f1fdfd";
+  const label = m && m.state === "missing" ? `${k.name} · falta el archivo` : m && m.state === "loading" ? `${k.name} · cargando…` : k.name;
+  c.fillText(label, Math.max(x0, 0) + 6, y + hh - 1);
+  c.restore();
+  if (sel) { c.strokeStyle = "#ff9500"; c.lineWidth = 2; c.strokeRect(x0 + 1, y + 1, x1 - x0 - 2, hh - 2); }
+}
+
+// What a touch on an audio row grabs: a fade handle (top corners), an edge (trim) or the clip (move).
+function audioDown(e, x, y, ti) {
+  const t = doc.tracks[ti];
+  if (!t) return false;
+  if (actTrack !== t.id) { actTrack = t.id; buildLayers(); }
+  const top = y - (RUL + (doc.layers.length + 1 + ti) * ROW - $("#llist").scrollTop) < 16;
+  let k = null, sub = null;
+  for (const c of t.clips) {
+    const x0 = XS(c.t), x1 = XS(c.t + c.d), wide = x1 - x0 > 30;
+    if (x < x0 - 10 || x > x1 + 10) continue;
+    let md = x >= x0 && x <= x1 ? "move" : null;
+    if (wide && top && Math.abs(x - XS(c.t + c.fi)) < 12) md = "fi";
+    else if (wide && top && Math.abs(x - XS(c.t + c.d - c.fo)) < 12) md = "fo";
+    else if (wide && Math.abs(x - x0) < 10) md = "tl";
+    else if (wide && Math.abs(x - x1) < 10) md = "tr";
+    if (md) { k = c; sub = md; if (md !== "move") break; }
+  }
+  if (!k) return false;
+  selClip = k;
+  tlp = { mode: "aclip", sub, id: e.pointerId, k, t, x, moved: false, prev: null, o: { ...k } };
+  tlDirty(); return true;
+}
+function audioMove(x, y) {
+  const p = tlp, k = p.k, o = p.o;
+  if (!p.moved && Math.abs(x - p.x) < 6) return;
+  if (!p.moved) { p.moved = true; p.prev = snap(); }
+  const ds = (x - p.x) / (pxf * doc.fps), end = o.t + o.d;
+  if (p.sub === "move") {
+    k.t = Math.max(0, toFr(o.t + ds));
+    const nt = doc.tracks[Math.floor((y - RUL + $("#llist").scrollTop) / ROW) - doc.layers.length - 1];
+    if (nt && nt !== p.t) { p.t.clips = p.t.clips.filter(c => c !== k); nt.clips.push(k); p.t = nt; actTrack = nt.id; buildLayers(); }
+  } else if (p.sub === "tl") {
+    const nt = clamp(toFr(o.t + ds), Math.max(0, o.t - o.a), end - .05);
+    k.t = nt; k.a = o.a + (nt - o.t); k.d = end - nt;
+  } else if (p.sub === "tr") k.d = clamp(toFr(end + ds) - o.t, .05, o.sl - o.a);
+  else if (p.sub === "fi") k.fi = clamp(o.fi + ds, 0, k.d - k.fo);
+  else if (p.sub === "fo") k.fo = clamp(o.fo - ds, 0, k.d - k.fi);
+  clampFades(k); sortClips(p.t); tlDirty();
+}
+
+function openClip() { if (!selClip) return; closePops(); syncClip(); $("#pClip").classList.add("open"); }
+function syncClip() {
+  const k = selClip;
+  if (!k) return;
+  const T = doc.frame / doc.fps, mx = Math.min(10, k.d);
+  $("#cName").textContent = `${k.name} · ${k.d.toFixed(2)} s`;
+  $("#cVol").value = k.v; $("#oCVol").textContent = pct(k.v);
+  $("#cFi").max = mx; $("#cFo").max = mx; $("#cFi").value = k.fi; $("#cFo").value = k.fo;
+  $("#oCFi").textContent = `${k.fi.toFixed(2)} s`; $("#oCFo").textContent = `${k.fo.toFixed(2)} s`;
+  $("#cCut").disabled = !(T > k.t + .02 && T < k.t + k.d - .02);
+}
+// slider drags: one undo step per drag
+const editStart = () => { if (!clipPrev) clipPrev = snap(); };
+const editEnd = () => { if (clipPrev) { pushUndo(clipPrev); clipPrev = null; save(); } };
+const clipEdit = fn => e => { const k = selClip; if (!k) return; editStart(); fn(k, +e.target.value); clampFades(k); syncClip(); tlDirty(); };
+$("#cVol").addEventListener("input", clipEdit((k, v) => k.v = v));
+$("#cFi").addEventListener("input", clipEdit((k, v) => k.fi = Math.min(v, k.d - k.fo)));
+$("#cFo").addEventListener("input", clipEdit((k, v) => k.fo = Math.min(v, k.d - k.fi)));
+for (const id of ["#cVol", "#cFi", "#cFo", "#tVol"]) $(id).addEventListener("change", editEnd);
+// cut the selected clip at the playhead (or, with none selected, the clip under the playhead in the active track)
+function cutClip() {
+  const T = doc.frame / doc.fps, inside = c => T > c.t + .02 && T < c.t + c.d - .02;
+  let k = selClip && inside(selClip) ? selClip : null, t = k && trackOf(k);
+  if (!k) { t = curTrack(); k = t && t.clips.find(inside); }
+  if (!k) return toast("Pon el cabezal sobre un clip de audio para cortarlo");
+  stop();
+  const prev = snap(), cut = T - k.t, k2 = { ...k, id: uid(), t: T, a: k.a + cut, d: k.d - cut, fi: 0 };
+  k.d = cut; k.fo = 0; clampFades(k); clampFades(k2);
+  t.clips.push(k2); sortClips(t); selClip = k2; pushUndo(prev); save(); tlDirty(); syncClip();
+  toast("Clip cortado");
+}
+function dupClip() {
+  const k = selClip, t = k && trackOf(k);
+  if (!k) return;
+  stop();
+  const prev = snap(), k2 = { ...k, id: uid(), t: k.t + k.d };
+  actTrack = t.id;
+  const tr = trackFor(k2.t, k2.t + k2.d);
+  tr.clips.push(k2); sortClips(tr); actTrack = tr.id; selClip = k2;
+  const grew = fitLen(k2.t + k2.d);
+  pushUndo(prev); buildLayers(); save(); syncClip();
+  toast(grew ? "Clip duplicado · alargué la escena" : "Clip duplicado");
+}
+function delClip() {
+  const k = selClip, t = k && trackOf(k);
+  if (!t) return;
+  stop();
+  const prev = snap();
+  t.clips = t.clips.filter(c => c !== k); selClip = null;
+  pushUndo(prev); closePops(); save(); tlDirty();
+  toast("Clip borrado · puedes deshacer");
+}
+$("#cCut").addEventListener("click", cutClip);
+$("#cDup").addEventListener("click", dupClip);
+$("#cDel").addEventListener("click", delClip);
+
+function openTrack() {
+  const t = curTrack();
+  if (!t) return;
+  $("#tName").value = t.name; $("#tVol").value = t.v; $("#oTVol").textContent = pct(t.v);
+  disarmTr(); closePops(); $("#pTrack").classList.add("open");
+}
+$("#tName").addEventListener("input", e => { const t = curTrack(); if (!t) return; t.name = e.target.value.slice(0, 40) || "Audio"; buildLayers(); save(); });
+$("#tName").addEventListener("keydown", e => { if (e.key === "Enter") closePops(); });
+$("#tVol").addEventListener("input", e => { const t = curTrack(); if (!t) return; editStart(); t.v = +e.target.value; $("#oTVol").textContent = pct(t.v); tlDirty(); });
+$("#tImp").addEventListener("click", () => { closePops(); $("#aFile").click(); });
+let armTr = 0;
+function disarmTr() { const b = $("#tDel"); b.classList.remove("arm"); b.textContent = "Borrar pista"; }
+$("#tDel").addEventListener("click", () => {
+  const b = $("#tDel"), t = curTrack();
+  if (!t) return;
+  if (t.clips.length && !b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "¿Seguro?"; clearTimeout(armTr); armTr = setTimeout(disarmTr, 2500); return; }
+  disarmTr(); stop();
+  const prev = snap();
+  doc.tracks = doc.tracks.filter(x => x !== t);
+  if (selClip && t.clips.includes(selClip)) selClip = null;
+  actTrack = null; pushUndo(prev); closePops(); buildLayers(); save();
+  toast("Pista borrada · puedes deshacer");
+});
+
 // ---------- project file ----------
 const safeName = n => (n || "Escena").replace(/[\\/:*?"<>|]+/g, "-").trim() || "Escena";
 function syncProj() { $("#projName").textContent = doc.name; $("#pName").value = doc.name; }
@@ -1285,7 +1702,13 @@ $("#pName").addEventListener("input", e => { doc.name = e.target.value.slice(0, 
 $("#pName").addEventListener("keydown", e => { if (e.key === "Enter") closePops(); });
 $("#pSave").addEventListener("click", () => {
   try {
-    const blob = new Blob([JSON.stringify({ app: "storyboard", v: 2, doc })], { type: "application/json" });
+    const mf = {}, lost = [];
+    for (const src of usedSrcs()) {
+      const m = media.get(src);
+      if (m && m.raw) mf[src] = { type: m.type || "", name: m.fname || "", data: b64(m.raw) }; else lost.push(src);
+    }
+    if (lost.length) toast("Algún audio aún no ha cargado y no irá en el archivo");
+    const blob = new Blob([JSON.stringify({ app: "storyboard", v: 3, doc, media: mf })], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `${safeName(doc.name)}.storyboard.json`;
     document.body.appendChild(a); a.click(); a.remove();
@@ -1300,7 +1723,14 @@ $("#pFile").addEventListener("change", async e => {
   try {
     const d = JSON.parse(await f.text()), D = d && (d.doc || d);
     if (!D || !Array.isArray(D.layers) || !D.layers.length) throw new Error("no layers");
-    stop(); doc = docFrom(D); undoS = []; redoS = [];
+    stop();
+    for (const [src, m] of Object.entries(d.media || {})) {
+      if (!m || typeof m.data !== "string") continue;
+      const raw = unb64(m.data);
+      media.delete(src);
+      try { await dbPut(src, { data: raw, type: m.type, name: m.name }); } catch (err) { media.set(src, { state: "raw", raw, type: m.type, fname: m.name }); }
+    }
+    doc = docFrom(D); undoS = []; redoS = []; selClip = null; actTrack = null; gcMedia();
     afterLoad(); closePops(); toast(`Abierto: ${doc.name}`);
   } catch (err) { toast("Ese archivo no es un proyecto de Storyboard"); }
 });
@@ -1311,15 +1741,16 @@ $("#pNew").addEventListener("click", () => {
   if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "¿Seguro? Se pierde lo que no hayas guardado"; clearTimeout(armP); armP = setTimeout(disarmP, 3000); return; }
   disarmP(); stop();
   doc = docFrom({ layers: [{ id: 1, name: "Capa 1", keys: [{ f: 0, strokes: [] }] }] });
-  undoS = []; redoS = []; afterLoad(); closePops(); toast("Proyecto nuevo");
+  undoS = []; redoS = []; selClip = null; actTrack = null; gcMedia(); afterLoad(); closePops(); toast("Proyecto nuevo");
 });
-function afterLoad() { buildLayers(); syncAnim(); syncProj(); dirty = true; req(); setFrame(doc.frame); save(); }
+function afterLoad() { ensureMedia(); buildLayers(); syncAnim(); syncProj(); dirty = true; req(); setFrame(doc.frame); save(); }
 
 // ---------- offline (only where service workers are allowed, i.e. the GitHub Pages copy) ----------
 if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
+ensureMedia(); gcMedia();
 buildLayers(); syncAnim(); syncProj(); resize(); fitView(); syncUI(); setTool("brush"); setFrame(doc.frame);
 if (doc.layers.every(l => l.keys.every(k => !k.strokes.length))) setTimeout(() => toast("Dibuja con el Pencil · muévete a otro fotograma y dibuja para crear el siguiente dibujo"), 400);
 }
