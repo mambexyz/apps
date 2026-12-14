@@ -609,6 +609,9 @@ $("#bDelete").onclick = async () => {
   } catch { toast("Este navegador no deja guardar: las imágenes no se conservarán"); }
   render();
 })();
+
+// Offline: cache the app so it opens without a connection.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
