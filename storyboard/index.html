@@ -226,6 +226,15 @@ body.sf .tlw{display:none}
 .rgrid button span{display:block;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lhead .lbtns{display:flex;gap:0}
 .lhead .lbtns button{white-space:nowrap;padding:0 5px}
+.fonly{display:none}
+body.film .fonly{display:inline-flex;align-items:center}
+body.film #addR,body.film .lhead .lt{display:none}
+body.film .lhead{padding-left:2px}
+body.film .lhead .lbtns button{padding:0 4px}
+#pVClip,#pScenes{width:350px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
+#pVClip .row{grid-template-columns:84px minmax(0,1fr) 56px}
+#pVClip .btnrow .tb{height:34px;font-size:12px}
+.hcard.film .th{outline:2px solid #2f8f8a;outline-offset:-2px}
 #bHome{width:44px}
 @media (max-width:820px){.title small,#meter i{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -335,7 +344,7 @@ body.sf .tlw{display:none}
     <button class="ib sm" id="zIn" title="Acercar la línea de tiempo" aria-label="Acercar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
   </div>
   <div class="tlb" id="tlb">
-    <div class="lcol"><div class="lhead">Capas<span class="lbtns"><button id="addT" title="Añadir una capa de texto (T)">＋T</button><button id="addR" title="Añadir una imagen o styleframe de referencia">＋Ref</button><button id="addL">＋Capa</button></span></div><div class="llist" id="llist"></div></div>
+    <div class="lcol"><div class="lhead"><span class="lt">Capas</span><span class="lbtns"><button id="addT" title="Añadir una capa de texto (T)">＋T</button><button id="addS" class="fonly" title="Añadir una escena del proyecto a la pista de video">＋Esc</button><button id="addV" class="fonly" title="Nueva pista de video">＋Pista</button><button id="addR" title="Añadir una imagen o styleframe de referencia">＋Ref</button><button id="addL">＋Capa</button></span></div><div class="llist" id="llist"></div></div>
     <div class="tlw"><canvas id="tlc"></canvas></div>
   </div>
 </div>
@@ -382,6 +391,33 @@ body.sf .tlw{display:none}
   <h3>Licuar</h3>
   <div class="btnrow"><button class="tb" data-lm="push">Empujar</button><button class="tb" data-lm="grow">Inflar</button><button class="tb" data-lm="shrink">Encoger</button><button class="tb" data-lm="twirl">Girar</button></div>
   <p class="note">Arrastra sobre el dibujo de la capa activa. Con el control de <b>tamaño</b> (a la izquierda) cambias el radio y con el de <b>opacidad</b> la fuerza.</p>
+</div>
+
+<div class="pop low" id="pScenes">
+  <h3>Escenas del proyecto</h3>
+  <div class="rgrid" id="sceneList"></div>
+  <p class="note">Se pone en la pista de video activa, donde está el cabezal. Cada escena conserva su propio fps: en la película dura lo mismo en segundos.</p>
+</div>
+<div class="pop low" id="pVClip">
+  <h3 id="vcTitle">Clip</h3>
+  <div class="btnrow"><button class="tb" id="vcOpen">Abrir escena</button><button class="tb" id="vcSplit">Cortar aquí</button><button class="tb" id="vcDup">Duplicar</button><button class="tb danger" id="vcDel">Borrar</button></div>
+  <div class="row"><span>Velocidad</span><select id="vcSp"><option value="0.25">×0.25</option><option value="0.5">×0.5</option><option value="0.75">×0.75</option><option value="1">×1 (normal)</option><option value="1.25">×1.25</option><option value="1.5">×1.5</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option></select><output></output></div>
+  <div class="btnrow"><button class="tb" id="vcAu">Sonido de la escena</button></div>
+  <h3 style="margin-top:14px">Transiciones</h3>
+  <div class="row"><span>Entrada</span><select id="vcTi"><option value="cross">Fundido (con lo de abajo)</option><option value="black">Desde negro</option><option value="white">Desde blanco</option></select><output></output></div>
+  <div class="row"><span>Duración</span><input type="range" id="vcFi" min="0" max="72" step="1"><output id="oVcFi"></output></div>
+  <div class="row"><span>Salida</span><select id="vcTo"><option value="cross">Fundido (a lo de abajo)</option><option value="black">A negro</option><option value="white">A blanco</option></select><output></output></div>
+  <div class="row"><span>Duración</span><input type="range" id="vcFo" min="0" max="72" step="1"><output id="oVcFo"></output></div>
+  <h3 style="margin-top:14px">Encuadre</h3>
+  <div class="btnrow"><button class="tb" data-fit="cover">Llenar el cuadro</button><button class="tb" data-fit="contain">Ver completa</button></div>
+  <div class="row"><span>X</span><input type="range" id="vcX" step="1"><output id="oVcX"></output></div>
+  <div class="row"><span>Y</span><input type="range" id="vcY" step="1"><output id="oVcY"></output></div>
+  <div class="row"><span>Escala</span><input type="range" id="vcS" min="10" max="400" step="1"><output id="oVcS"></output></div>
+  <div class="row"><span>Giro</span><input type="range" id="vcR" min="-180" max="180" step="1"><output id="oVcR"></output></div>
+  <div class="row"><span>Opacidad</span><input type="range" id="vcO" min="0" max="100" step="1"><output id="oVcO"></output></div>
+  <div class="row"><span>Curva</span><select id="vcE"></select><output></output></div>
+  <div class="btnrow"><button class="tb" id="vcKey">◆ Keyframe aquí</button><button class="tb" id="vcDelKey">Quitar keyframe</button><button class="tb" id="vcReset">Reiniciar</button></div>
+  <p class="note" id="vcNote"></p>
 </div>
 
 <div class="pop low" id="pXf">
@@ -533,6 +569,19 @@ function textFrom(T) {
     cin: curveFrom(T.cin, "out"), cout: curveFrom(T.cout, "in"),
   };
 }
+// The clips of a film's video track: which scene (src), where it sits in the film (t, d in film frames),
+// where it starts inside the scene (a, seconds), speed, transitions, fit and an animatable framing (xf, keys relative to the clip start).
+function vclipsFrom(C) {
+  const n = (v, d) => Number.isFinite(+v) ? +v : d, sid = v => String(v || "").replace(/[^a-z0-9]/gi, "").slice(0, 24), T = ["cross", "black", "white"];
+  return (Array.isArray(C) ? C : []).filter(c => c && sid(c.src)).map(c => {
+    const d = Math.max(1, Math.round(n(c.d, 48))), fi = clampv(Math.round(n(c.fi, 0)), 0, d), fo = clampv(Math.round(n(c.fo, 0)), 0, d);
+    return {
+      id: sid(c.id) || uid(), src: sid(c.src), name: String(c.name || "Escena").slice(0, 60), t: Math.max(0, Math.round(n(c.t, 0))), d,
+      a: Math.max(0, n(c.a, 0)), sp: clampv(n(c.sp, 1), .1, 8), fi, fo, ti: T.includes(c.ti) ? c.ti : "cross", to: T.includes(c.to) ? c.to : "cross",
+      fit: c.fit === "contain" ? "contain" : "cover", au: c.au !== false, xf: xfFrom(c.xf && typeof c.xf === "object" ? c.xf : {}),
+    };
+  }).sort((p, q) => p.t - q.t);
+}
 // A layer's motion: a pivot (layer coordinates) and keyframes of position (where the pivot sits), rotation, size, opacity and tint.
 function xfFrom(X) {
   const n = (v, d) => Number.isFinite(+v) ? +v : d, eases = ["io", "soft", "lin", "out", "in", "back", "anti", "hold", "custom"];
@@ -558,6 +607,7 @@ function docFrom(D) {
         ...(l.text && typeof l.text === "object" ? { text: textFrom(l.text) } : {}),
         ...(l.xf && typeof l.xf === "object" ? { xf: xfFrom(l.xf) } : {}),
         ...(l.grp ? { grp: true } : {}),
+        ...(l.vt ? { vt: true, clips: vclipsFrom(l.clips) } : {}),
         keys: (Array.isArray(l.keys) ? l.keys : []).filter(k => k && Number.isFinite(k.f)).map(k => ({ f: Math.max(0, Math.round(k.f)), strokes: (Array.isArray(k.strokes) ? k.strokes : []).filter(okStroke) })).sort((a, b) => a.f - b.f),
       })),
     };
@@ -568,7 +618,7 @@ function docFrom(D) {
     doc.range = { on: !!R.on, a: ra, b: clampv(Math.round(num(R.b, doc.len - 1)), ra, doc.len - 1) };
     if (!doc.layers.some(l => l.id === doc.active)) doc.active = doc.layers[doc.layers.length - 1].id;
     doc.id = typeof D.id === "string" && D.id ? D.id : uid();
-    doc.kind = D.kind === "frame" ? "frame" : "scene";
+    doc.kind = ["frame", "film", "elem"].includes(D.kind) ? D.kind : "scene";
     doc.w = clampv(Math.round(num(D.w, 1920)), 64, 4096); doc.h = clampv(Math.round(num(D.h, 1080)), 64, 4096);
     doc.paper = ["smooth", "drawing", "water", "kraft", "recyc", "grey", "black", "blue", "grid"].includes(D.paper) ? D.paper : S.paper;
     if (doc.kind === "frame") { doc.len = 1; doc.frame = 0; doc.range = { on: false, a: 0, b: 0 }; }
@@ -813,13 +863,17 @@ const tmp = document.createElement("canvas"), tmpx = tmp.getContext("2d");
 function heldKey(l, f) { let k = null; for (const x of l.keys) { if (x.f <= f) k = x; else break; } return k; }
 function drawKey(c, k, col) { for (const s of k.strokes) drawStroke(c, s, col); }
 // draw into a scratch canvas, then lay it down at one opacity (layer opacity, onion skin)
+const tmps = [tmp];
+let compDepth = 0;
 function composite(c, alpha, fn) {
-  const cw = c.canvas.width, ch = c.canvas.height;
-  if (tmp.width !== cw || tmp.height !== ch) { tmp.width = cw; tmp.height = ch; }
-  tmpx.setTransform(1, 0, 0, 1, 0, 0); tmpx.clearRect(0, 0, cw, ch);
-  const m = c.getTransform(); tmpx.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
-  fn(tmpx);
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = alpha; c.drawImage(tmp, 0, 0); c.restore();
+  const cw = c.canvas.width, ch = c.canvas.height, t = tmps[compDepth] || (tmps[compDepth] = document.createElement("canvas"));
+  if (t.width !== cw || t.height !== ch) { t.width = cw; t.height = ch; }
+  const x = t.getContext("2d");
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch); x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
+  const m = c.getTransform(); x.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
+  compDepth++;
+  try { fn(x); } finally { compDepth--; }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = alpha; c.drawImage(t, 0, 0); c.restore();
 }
 function onion(c, l, f) {
   const ks = l.keys;
@@ -916,6 +970,7 @@ function renderScene(c) {
   for (const l of doc.layers) {
     if (!l.vis) continue;
     if (l.ref) { if (!offscreen) drawRef(c, l); continue; }
+    if (l.vt) { drawVTrack(c, l); continue; }
     const v = xfAt(l, doc.frame), m = v && xfMat(l, v);
     if (l.text) { paintLayer(c, l, v, m, x => drawText(x, l, doc.frame), true); continue; }
     if (!offscreen && !playing && S.onion.on && l.id === doc.active) { c.save(); if (m) c.transform(m.a, m.b, m.c, m.d, m.e, m.f); onion(c, l, doc.frame); c.restore(); }
@@ -1017,7 +1072,7 @@ function fitView() {
 // ---------- history ----------
 function pushUndo(prev) { undoS.push(prev); if (undoS.length > 150) undoS.shift(); redoS = []; }
 // a snapshot copies layers and keyframes; strokes are never changed in place, so they can be shared
-const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })), ...(l.text ? { text: { ...l.text } } : {}), ...(l.xf ? { xf: { ...l.xf, keys: l.xf.keys.map(k => ({ ...k })) } } : {}) })), T: JSON.parse(JSON.stringify(doc.tracks)) });
+const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })), ...(l.text ? { text: { ...l.text } } : {}), ...(l.xf ? { xf: { ...l.xf, keys: l.xf.keys.map(k => ({ ...k })) } } : {}), ...(l.vt ? { clips: l.clips.map(c => ({ ...c, xf: { ...c.xf, keys: c.xf.keys.map(k => ({ ...k })) } })) } : {}) })), T: JSON.parse(JSON.stringify(doc.tracks)) });
 function restore(s) {
   doc.layers = s.L; doc.tracks = s.T; selClip = null;
   if (!doc.tracks.some(t => t.id === actTrack)) actTrack = null;
@@ -1498,6 +1553,7 @@ addEventListener("keydown", e => {
   if (k === " ") { space = true; cv.style.cursor = "grab"; e.preventDefault(); return; }
   if ((e.metaKey || e.ctrlKey) && ["c", "v", "d", "g"].includes(k)) { e.preventDefault(); ({ c: copySel, v: pasteClip, d: dupSel, g: groupSel })[k](); return; }
   if ((k === "backspace" || k === "delete") && sel) { e.preventDefault(); delSel(); return; }
+  if ((k === "backspace" || k === "delete") && vOk()) { e.preventDefault(); delVClip(); return; }
   if (k === "escape" && sel) { dropSel(); return; }
   if (k === "b") setTool("brush"); else if (k === "e") setTool("eraser"); else if (k === "h") setTool("hand");
   else if (k === "s") setTool("select"); else if (k === "v") setTool("move"); else if (k === "k") setTool("bucket"); else if (k === "l") setTool("liquify");
@@ -1538,6 +1594,7 @@ const tlDirty = () => { if (!tlRaf) tlRaf = requestAnimationFrame(() => { tlRaf 
 function canEdit() {
   const l = curLayer();
   if (l.text) { toast("Es una capa de texto: arrástrala para moverla o tócala para editarla"); return false; }
+  if (l.vt) { toast("Es una pista de video: pon escenas con ＋Escena, o crea una capa para dibujar encima"); return false; }
   if (l.ref) { toast("Es una capa de referencia: crea o elige otra capa para dibujar"); return false; }
   if (!l.vis) { toast("La capa está oculta"); return false; }
   if (l.lock) { toast("La capa está bloqueada"); return false; }
@@ -1550,6 +1607,7 @@ function setFrame(f, fromPlay) {
   if (w && (x < PAD || x > w - PAD)) scrollX = clamp(f * pxf - w / 2, 0, maxScroll());
   tlDirty();
   if ($("#pXf").classList.contains("open")) syncXf();
+  if ($("#pVClip").classList.contains("open")) syncVClip();
 }
 function jumpKey(dir) {
   const fs = curLayer().keys.map(k => k.f);
@@ -1657,6 +1715,7 @@ function drawTL() {
     c.fillStyle = "#1c1c1c"; c.fillRect(0, y + ROW - 1, w, 1);
     const cy = y + ROW / 2, col = !l.vis ? "#5c5a57" : act ? "#ece9e4" : "#a9a6a1";
     if (l.text) drawTextBar(c, l, y, act);
+    if (l.vt) drawVClips(c, l, y, act);
     if (l.xf && l.xf.keys.length) drawXfKeys(c, l, y, act);
     l.keys.forEach((k, j) => {
       const x0 = X(k.f), x1 = X(j + 1 < l.keys.length ? l.keys[j + 1].f : doc.len);
@@ -1709,6 +1768,14 @@ tlc.addEventListener("pointerdown", e => {
     const l = [...doc.layers].reverse()[r];
     if (l) {
       if (doc.active !== l.id) { doc.active = l.id; buildLayers(); dirty = true; req(); }
+      if (l.vt) {
+        const cl = [...l.clips].reverse().find(c => x >= X(c.t) - 6 && x <= X(c.t + c.d) + 6);
+        if (cl && !l.lock) {
+          const a = X(cl.t), b = X(cl.t + cl.d), sub = Math.abs(x - b) < 10 ? "out" : Math.abs(x - a) < 10 && b - a > 24 ? "in" : "move";
+          selV = { l, c: cl }; tlp = { mode: "vclip", sub, id: e.pointerId, l, c: cl, x, o: { t: cl.t, d: cl.d, a: cl.a }, moved: false, snap: null }; tlDirty(); return;
+        }
+        if (selV) { selV = null; tlDirty(); }
+      }
       if (l.xf && l.xf.keys.length && !l.lock && y - RUL + $("#llist").scrollTop - r * ROW > ROW - 15) {
         const xk = l.xf.keys.find(k => Math.abs(X(k.f) - x) < 10);
         if (xk) { tlp = { mode: "xkey", id: e.pointerId, l, k: xk, x, moved: false, snap: null }; setFrame(xk.f); return; }
@@ -1741,6 +1808,7 @@ tlc.addEventListener("pointermove", e => {
     else { T.f1 = clamp(p.o.f1 + df, T.f0, doc.len - 1); setFrame(T.f1); }
     dirty = true; req(); tlDirty(); return;
   }
+  if (tlp.mode === "vclip") return vclipMove(e, x);
   if (tlp.mode === "xkey") {
     if (!tlp.moved && Math.abs(x - tlp.x) < 6) return;
     if (!tlp.moved) { tlp.moved = true; tlp.snap = snap(); }
@@ -1770,6 +1838,7 @@ const tlUp = e => {
   if (tlp.mode === "scrub" && hasAudio()) wake();
   if (tlp.mode === "tbar") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else setFrame(xToF(tlp.x)); }
   if (tlp.mode === "xkey") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else openXf(); }
+  if (tlp.mode === "vclip") { const p = tlp; if (p.moved) { autoCross(p.c, p.l); fitFilmLen(); pushUndo(p.snap); save(); } else { setFrame(xToF(p.x)); openVClip(); } tlDirty(); }
   if (tlp.mode === "key" && tlp.moved) { pushUndo(tlp.snap); dirty = true; req(); save(); }
   if (tlp.mode === "ra" || tlp.mode === "rb") save();
   tlp = null;
@@ -1785,7 +1854,7 @@ function buildLayers() {
     + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
     + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:#ff6b5b">● Grabando…</span></div>` : "");
-  $$("#llist .lr[data-id] .ln").forEach((el, i) => el.textContent = rows[i].text ? `T · ${rows[i].text.s.split("\n")[0] || "Texto"}` : (rows[i].ref ? "▣ " : "") + rows[i].name);
+  $$("#llist .lr[data-id] .ln").forEach((el, i) => el.textContent = rows[i].text ? `T · ${rows[i].text.s.split("\n")[0] || "Texto"}` : (rows[i].ref ? "▣ " : rows[i].vt ? "▶ " : "") + rows[i].name);
   $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
   $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? doc.layers.length : doc.layers.length + 1 + doc.tracks.length + (rec ? 1 : 0), 2, 5) * ROW}px`;
   updVar(); tlDirty();
@@ -1824,7 +1893,7 @@ $("#addL").addEventListener("click", () => {
 function openLayerMenu(plain) {
   const l = curLayer();
   if (l.text && !plain) return openText();
-  $("#lUngroup").style.display = l.grp ? "" : "none"; $("#lXf").disabled = !!l.ref;
+  $("#lUngroup").style.display = l.grp ? "" : "none"; $("#lXf").disabled = !!l.ref || !!l.vt;
   $("#lName").value = l.name; $("#lOp").value = l.op; $("#oLOp").textContent = `${Math.round(l.op * 100)} %`;
   disarmL(); closePops(); $("#pLayer").classList.add("open");
 }
@@ -1889,7 +1958,7 @@ $("#autoB").addEventListener("click", () => {
 });
 $("#kDup").addEventListener("click", () => addKey(true));
 $("#kDel").addEventListener("click", () => { stop(); delKey(); });
-$("#fps").addEventListener("change", e => { doc.fps = +e.target.value; if (playing) { stop(); start(); } syncAnim(); save(); });
+$("#fps").addEventListener("change", e => { if (doc.kind === "film") refpsFilm(+e.target.value); doc.fps = +e.target.value; if (playing) { stop(); start(); } syncAnim(); save(); });
 $("#step").addEventListener("change", e => { doc.step = +e.target.value; syncAnim(); save(); });
 $("#lenM").addEventListener("click", () => {
   const last = Math.max(0, ...doc.layers.flatMap(l => l.keys.map(k => k.f)));
@@ -2590,6 +2659,281 @@ function liqApply(cx, cy, dx, dy) {
   if (changed) { d.changed = true; dirty = true; req(); }
 }
 
+// ---------- film: video tracks of scene clips ----------
+const subDocs = new Map();
+let selV = null, renderDepth = 0;
+// every scene and element of the project, ready to draw inside a film (or, later, as a precomp)
+async function loadSubDocs(p, selfId) {
+  subDocs.clear();
+  if (!p) return;
+  for (const it of p.items) {
+    if (it.id === selfId || (it.type !== "scene" && it.type !== "elem")) continue;
+    const D = await idb.get("docs", it.id).catch(() => null);
+    if (D && Array.isArray(D.layers) && D.layers.length) subDocs.set(it.id, docFrom({ ...D, id: it.id, kind: it.type }));
+  }
+}
+function filmSrcs() {
+  if (doc.kind !== "film") return [];
+  const out = [];
+  for (const l of doc.layers) if (l.vt) for (const c of l.clips) { const sd = subDocs.get(c.src); if (sd && c.au) for (const t of sd.tracks) for (const k of t.clips) out.push(k.src); }
+  return out;
+}
+function scheduleFilm(A, dest, t0, t1, when, list) {
+  const film = doc;
+  for (const l of film.layers) {
+    if (!l.vt || !l.vis) continue;
+    for (const c of l.clips) {
+      if (!c.au || Math.abs(c.sp - 1) > .01) continue;
+      const sd = subDocs.get(c.src);
+      if (!sd) continue;
+      const cs = c.t / film.fps, ce = (c.t + c.d) / film.fps, from = Math.max(t0, cs), to = Math.min(t1, ce);
+      if (to - from < 1e-3) continue;
+      const s0 = c.a + (from - cs);
+      doc = sd;
+      try { schedule(A, dest, s0, s0 + (to - from), when + (from - t0), list); } finally { doc = film; }
+    }
+  }
+}
+// draws document d at frame f into x (already set to d's frame space)
+function drawDocAt(x, d, f, paper) {
+  if (renderDepth > 3) return;
+  const keep = doc, kf = d.frame, ko = offscreen;
+  renderDepth++; doc = d; offscreen = true; d.frame = f;
+  try { if (paper) { x.fillStyle = genPaper(d.paper).pat; x.fillRect(0, 0, d.w, d.h); } renderScene(x); }
+  finally { d.frame = kf; doc = keep; offscreen = ko; renderDepth--; }
+}
+const VREST = { x: 0, y: 0, r: 0, sx: 1, sy: 1, o: 1, tc: "#ff9500", ta: 0, e: "io" };
+const vclipAt = (c, rel) => xfAt({ xf: c.xf }, rel) || { ...VREST };
+// which frame of its scene a clip shows at film frame F: real time is kept, then sped up or slowed down
+function vclipFrame(c, F) {
+  const sd = subDocs.get(c.src);
+  if (!sd) return null;
+  const sec = c.a + (F - c.t) / doc.fps * c.sp;
+  return [sd, clamp(Math.floor(sec * sd.fps + 1e-6), 0, sd.len - 1)];
+}
+function clipMat(c, sd, v) {
+  const k = c.fit === "contain" ? Math.min(doc.w / sd.w, doc.h / sd.h) : Math.max(doc.w / sd.w, doc.h / sd.h);
+  return new DOMMatrix().translate(doc.w / 2 + v.x, doc.h / 2 + v.y).rotate(v.r).scale(v.sx * k, v.sy * k).translate(-sd.w / 2, -sd.h / 2);
+}
+function drawVTrack(c, l) {
+  const F = doc.frame;
+  for (const cl of l.clips) {
+    if (F < cl.t || F >= cl.t + cl.d) continue;
+    const rel = F - cl.t, got = vclipFrame(cl, F), v = vclipAt(cl, rel);
+    let a = l.op * v.o, dip = null, dipA = 0;
+    const pin = cl.fi ? clamp((rel + 1) / (cl.fi + 1), 0, 1) : 1, pout = cl.fo ? clamp((cl.d - rel) / (cl.fo + 1), 0, 1) : 1;
+    if (cl.ti === "cross") a *= pin; else if (pin < 1) { dip = cl.ti; dipA = 1 - pin; }
+    if (cl.to === "cross") a *= pout; else if (pout < 1 && 1 - pout > dipA) { dip = cl.to; dipA = 1 - pout; }
+    c.save(); c.beginPath(); c.rect(0, 0, doc.w, doc.h); c.clip();
+    if (!got) {
+      c.globalAlpha *= a; c.fillStyle = "#3a3a3a"; c.fillRect(0, 0, doc.w, doc.h);
+      c.fillStyle = "#cfcac2"; c.font = `600 ${Math.round(doc.h / 18)}px -apple-system, system-ui, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(`No encuentro la escena «${cl.name}»`, doc.w / 2, doc.h / 2);
+    } else if (a > .001) {
+      const [sd, sf] = got, m = clipMat(cl, sd, v);
+      const body = x => { x.save(); x.transform(m.a, m.b, m.c, m.d, m.e, m.f); drawDocAt(x, sd, sf, true); x.restore(); };
+      if (a < 1) composite(c, a, body); else body(c);
+    }
+    if (dip) { c.globalAlpha = dipA; c.fillStyle = dip === "black" ? "#000" : "#fff"; c.fillRect(0, 0, doc.w, doc.h); }
+    c.restore();
+  }
+}
+const thumbImgs = new Map();
+function thumbImg(src) {
+  let im = thumbImgs.get(src);
+  if (im === undefined) {
+    const it = curProj && curProj.items.find(i => i.id === src);
+    im = null;
+    if (it && it.thumb) { im = new Image(); im.onload = () => tlDirty(); im.src = it.thumb; }
+    thumbImgs.set(src, im);
+  }
+  return im && im.complete && im.naturalWidth ? im : null;
+}
+function drawVClips(c, l, y, act) {
+  const w = tlc.clientWidth;
+  for (const cl of l.clips) {
+    const x0 = X(cl.t), x1 = X(cl.t + cl.d), top = y + 4, hh = ROW - 9, on = selV && selV.c === cl;
+    if (x1 < 0 || x0 > w) continue;
+    c.save(); c.beginPath(); c.rect(x0, top, x1 - x0, hh); c.clip();
+    c.fillStyle = on ? "#2f8f8a" : act ? "#276f6b" : "#21534f"; c.fillRect(x0, top, x1 - x0, hh);
+    const im = thumbImg(cl.src);
+    if (im) { const tw = hh * im.naturalWidth / im.naturalHeight; for (let xx = x0; xx < x1; xx += Math.max(tw * 3, 200)) c.drawImage(im, xx + 1, top + 1, tw - 2, hh - 2); }
+    c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(x0, top, x1 - x0, hh);
+    const fade = (fr, left, col) => { if (!fr) return; const xx = left ? X(cl.t + fr) : X(cl.t + cl.d - fr); c.fillStyle = col; c.beginPath(); if (left) { c.moveTo(x0, top + hh); c.lineTo(xx, top); c.lineTo(x0, top); } else { c.moveTo(x1, top + hh); c.lineTo(xx, top); c.lineTo(x1, top); } c.closePath(); c.fill(); };
+    const tcol = t => t === "black" ? "rgba(0,0,0,.6)" : t === "white" ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.28)";
+    fade(cl.fi, true, tcol(cl.ti)); fade(cl.fo, false, tcol(cl.to));
+    c.fillStyle = "#eafffd"; c.font = "11px -apple-system, system-ui, sans-serif"; c.textBaseline = "middle";
+    c.fillText(`${cl.name}${Math.abs(cl.sp - 1) > .01 ? `  ×${cl.sp}` : ""}`, Math.max(x0, 0) + 6, top + hh / 2);
+    c.restore();
+    if (on) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(x0 + 1, top + 1, x1 - x0 - 2, hh - 2); }
+  }
+}
+const sceneSecs = c => { const sd = subDocs.get(c.src); return sd ? sd.len / sd.fps : Infinity; };
+function vclipMove(e, x) {
+  const p = tlp, cl = p.c, df = Math.round((x - p.x) / pxf), r = tlc.getBoundingClientRect(), yy = e.clientY - r.top;
+  if (!p.moved && Math.abs(x - p.x) < 5) {
+    const row = Math.floor((yy - RUL + $("#llist").scrollTop) / ROW), tl2 = [...doc.layers].reverse()[row];
+    if (!(tl2 && tl2.vt && tl2 !== p.l)) return;
+  }
+  if (!p.moved) { p.moved = true; p.snap = snap(); }
+  // the scene seconds a clip can still show after its start point, in film frames
+  const room = a => Math.floor((sceneSecs(cl) - a) * doc.fps / cl.sp + 1e-6);
+  if (p.sub === "move") {
+    cl.t = Math.max(0, p.o.t + df);
+    const row = Math.floor((yy - RUL + $("#llist").scrollTop) / ROW), tl2 = [...doc.layers].reverse()[row];
+    if (tl2 && tl2.vt && tl2 !== p.l && !tl2.lock) { p.l.clips = p.l.clips.filter(c => c !== cl); tl2.clips.push(cl); p.l = tl2; selV = { l: tl2, c: cl }; doc.active = tl2.id; buildLayers(); }
+  } else if (p.sub === "in") {
+    const maxGrow = Math.min(p.o.t, Math.floor(p.o.a * doc.fps / cl.sp + 1e-6)), nd = clamp(p.o.d - df, 1, p.o.d + maxGrow), dd = p.o.d - nd;
+    cl.t = p.o.t + dd; cl.d = nd; cl.a = Math.max(0, p.o.a + dd / doc.fps * cl.sp);
+  } else cl.d = clamp(p.o.d + df, 1, Math.max(1, room(cl.a)));
+  cl.fi = Math.min(cl.fi, cl.d); cl.fo = Math.min(cl.fo, cl.d);
+  p.l.clips.sort((a, b) => a.t - b.t);
+  fitFilmLen(); setFrame(p.sub === "out" ? cl.t + cl.d - 1 : cl.t, true); dirty = true; req(); tlDirty();
+}
+function fitFilmLen() {
+  const end = Math.max(0, ...doc.layers.filter(l => l.vt).flatMap(l => l.clips.map(c => c.t + c.d)));
+  if (end > doc.len) { doc.len = end; if (doc.range.b > doc.len - 1) doc.range.b = doc.len - 1; syncAnim(); }
+}
+// a clip dropped over another one on a lower video track fades in across the overlap
+function autoCross(c, l) {
+  if (c.ti !== "cross" || c.fi) return;
+  const i = doc.layers.indexOf(l);
+  let ov = 0;
+  for (const m of doc.layers.slice(0, i)) if (m.vt) for (const o of m.clips) if (o.t < c.t && o.t + o.d > c.t) ov = Math.max(ov, Math.min(o.t + o.d, c.t + c.d) - c.t);
+  if (ov > 0) { c.fi = Math.min(ov, c.d); toast(`Fundido de ${c.fi} fotogramas sobre el clip de abajo`); }
+}
+function refpsFilm(nf) {
+  const k = nf / doc.fps;
+  if (k === 1) return;
+  for (const l of doc.layers) if (l.vt) for (const c of l.clips) { c.t = Math.round(c.t * k); c.d = Math.max(1, Math.round(c.d * k)); c.fi = Math.round(c.fi * k); c.fo = Math.round(c.fo * k); for (const q of c.xf.keys) q.f = Math.round(q.f * k); }
+  doc.len = Math.max(1, Math.round(doc.len * k)); doc.range = { on: false, a: 0, b: doc.len - 1 };
+}
+function addVTrack(quiet) {
+  const prev = snap(), id = doc.nextId++, n = doc.layers.filter(l => l.vt).length + 1;
+  const top = doc.layers.map((l, i) => l.vt ? i : -1).filter(i => i >= 0).pop();
+  const l = { id, name: `Video ${n}`, vis: true, lock: false, op: 1, keys: [], vt: true, clips: [] };
+  doc.layers.splice(top === undefined ? 0 : top + 1, 0, l);
+  doc.active = id;
+  if (!quiet) { pushUndo(prev); buildLayers(); dirty = true; req(); save(); toast(`${l.name}: lo que pongas aquí se ve encima de las pistas de abajo`); }
+  return l;
+}
+function newFilmDoc(p, n) {
+  const sc = p.items.filter(i => i.type === "scene"), f0 = sc[0], fps = 24, w = f0 ? f0.w : 1920, h = f0 ? f0.h : 1080;
+  let t = 0;
+  const clips = sc.map(i => { const d = Math.max(1, Math.round(i.len / i.fps * fps)), c = { id: uid(), src: i.id, name: i.name, t, d }; t += d; return c; });
+  return docFrom({ id: uid(), kind: "film", name: n === 1 ? "Película" : `Corte ${n}`, fps, w, h, len: Math.max(t, fps * 5), active: 2,
+    layers: [{ id: 1, name: "Video 1", keys: [], vt: true, clips }, { id: 2, name: "Capa 1", keys: [{ f: 0, strokes: [] }] }] });
+}
+async function insertScene(id) {
+  let sd = subDocs.get(id);
+  if (!sd) { const D = await idb.get("docs", id).catch(() => null); if (!D) return toast("No encontré esa escena"); const it = curProj.items.find(i => i.id === id); sd = docFrom({ ...D, id, kind: it ? it.type : "scene" }); subDocs.set(id, sd); }
+  const prev = snap();
+  let l = curLayer();
+  if (!l.vt) l = [...doc.layers].reverse().find(x => x.vt) || addVTrack(true);
+  const d = Math.max(1, Math.round(sd.len / sd.fps * doc.fps));
+  const cl = vclipsFrom([{ src: id, name: sd.name, t: doc.frame, d }])[0];
+  const under = l.clips.find(c => c.t <= cl.t && c.t + c.d > cl.t);
+  if (under) cl.t = under.t + under.d;
+  l.clips.push(cl); l.clips.sort((a, b) => a.t - b.t);
+  doc.active = l.id; selV = { l, c: cl };
+  fitFilmLen(); pushUndo(prev); buildLayers(); ensureMedia(); setFrame(cl.t); dirty = true; req(); save();
+  toast(`«${sd.name}» en ${l.name}`);
+}
+$("#addV").addEventListener("click", () => addVTrack(false));
+$("#addS").addEventListener("click", () => {
+  const sc = curProj ? curProj.items.filter(i => (i.type === "scene" || i.type === "elem") && i.id !== doc.id) : [];
+  $("#sceneList").innerHTML = sc.map(i => `<button data-sc="${i.id}"><i style="${bgThumb(i.thumb)}"></i><span>${esc(i.name)} · ${(i.len / i.fps).toFixed(1)} s</span></button>`).join("")
+    || `<p class="note" style="margin-top:0">Este proyecto todavía no tiene escenas.</p>`;
+  closePops(); $("#pScenes").classList.add("open");
+});
+$("#sceneList").addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if (b) { closePops(); insertScene(b.dataset.sc); } });
+
+// ----- clip panel -----
+const vOk = () => !!(selV && doc.kind === "film" && doc.layers.includes(selV.l) && selV.l.clips.includes(selV.c));
+const vRel = c => clamp(doc.frame - c.t, 0, c.d - 1);
+function openVClip() { if (!vOk()) return; closePops(); syncVClip(); $("#pVClip").classList.add("open"); }
+function syncVClip() {
+  if (!vOk()) { $("#pVClip").classList.remove("open"); return; }
+  const c = selV.c, sd = subDocs.get(c.src), rel = vRel(c), v = vclipAt(c, rel), here = c.xf.keys.find(k => k.f === rel);
+  $("#vcTitle").textContent = `Clip · ${c.name}`;
+  $("#vcSp").value = String(c.sp); if ($("#vcSp").value !== String(c.sp)) $("#vcSp").value = "1";
+  $("#vcAu").classList.toggle("on", c.au); $("#vcAu").textContent = c.au ? "Sonido de la escena: sí" : "Sonido de la escena: no";
+  $("#vcTi").value = c.ti; $("#vcTo").value = c.to;
+  $("#vcFi").max = $("#vcFo").max = Math.min(120, c.d);
+  $("#vcFi").value = c.fi; $("#oVcFi").textContent = `${c.fi} f`; $("#vcFo").value = c.fo; $("#oVcFo").textContent = `${c.fo} f`;
+  $$("#pVClip [data-fit]").forEach(b => b.classList.toggle("on", b.dataset.fit === c.fit));
+  $("#vcX").min = -doc.w; $("#vcX").max = doc.w; $("#vcY").min = -doc.h; $("#vcY").max = doc.h;
+  $("#vcX").value = v.x; $("#oVcX").textContent = Math.round(v.x); $("#vcY").value = v.y; $("#oVcY").textContent = Math.round(v.y);
+  $("#vcS").value = v.sx * 100; $("#oVcS").textContent = `${Math.round(v.sx * 100)} %`; $("#vcR").value = v.r; $("#oVcR").textContent = `${Math.round(v.r)}°`;
+  $("#vcO").value = v.o * 100; $("#oVcO").textContent = `${Math.round(v.o * 100)} %`;
+  fillEaseSelect($("#vcE"));
+  const seg = [...c.xf.keys].reverse().find(k => k.f <= rel), last = c.xf.keys[c.xf.keys.length - 1];
+  $("#vcE").value = seg ? easeValue(seg) : "io"; $("#vcE").disabled = !seg || seg === last;
+  $("#vcDelKey").disabled = !here;
+  const secs = (c.d / doc.fps).toFixed(2);
+  $("#vcNote").textContent = `${secs} s en la película · empieza en el segundo ${c.a.toFixed(2)} de la escena${sd ? ` (${sd.fps} fps)` : ""}. `
+    + (c.xf.keys.length ? `${c.xf.keys.length} keyframe(s) de encuadre: lo de en medio se calcula solo. ` : "Cambia el encuadre aquí; con dos keyframes en distintos momentos se anima (paneo, zoom). ")
+    + (Math.abs(c.sp - 1) > .01 && c.au ? "El sonido de la escena solo suena a velocidad ×1." : "");
+}
+const vEdit = (fn, done) => e => { if (!vOk()) return; editStart(); fn(selV.c, e); dirty = true; req(); tlDirty(); syncVClip(); if (done) editEnd(); else save(); };
+function setClipKey(c, vals) {
+  const rel = vRel(c);
+  let k = c.xf.keys.find(q => q.f === rel);
+  if (!k) { k = { ...vclipAt(c, rel), f: rel }; delete k.cb; if (k.e === undefined) k.e = "io"; c.xf.keys.push(k); c.xf.keys.sort((a, b) => a.f - b.f); }
+  Object.assign(k, vals);
+}
+$("#vcX").addEventListener("input", vEdit((c, e) => setClipKey(c, { x: +e.target.value })));
+$("#vcY").addEventListener("input", vEdit((c, e) => setClipKey(c, { y: +e.target.value })));
+$("#vcS").addEventListener("input", vEdit((c, e) => setClipKey(c, { sx: +e.target.value / 100, sy: +e.target.value / 100 })));
+$("#vcR").addEventListener("input", vEdit((c, e) => setClipKey(c, { r: snap15(+e.target.value) })));
+$("#vcO").addEventListener("input", vEdit((c, e) => setClipKey(c, { o: +e.target.value / 100 })));
+$("#vcFi").addEventListener("input", vEdit((c, e) => c.fi = Math.min(+e.target.value, c.d)));
+$("#vcFo").addEventListener("input", vEdit((c, e) => c.fo = Math.min(+e.target.value, c.d)));
+for (const id of ["#vcX", "#vcY", "#vcS", "#vcR", "#vcO", "#vcFi", "#vcFo"]) $(id).addEventListener("change", () => editEnd());
+$("#vcTi").addEventListener("change", vEdit((c, e) => { c.ti = e.target.value; if (!c.fi) c.fi = Math.min(12, c.d); }, true));
+$("#vcTo").addEventListener("change", vEdit((c, e) => { c.to = e.target.value; if (!c.fo) c.fo = Math.min(12, c.d); }, true));
+$("#vcAu").addEventListener("click", vEdit(c => { c.au = !c.au; ensureMedia(); }, true));
+$$("#pVClip [data-fit]").forEach(b => b.addEventListener("click", vEdit(c => c.fit = b.dataset.fit, true)));
+$("#vcSp").addEventListener("change", vEdit((c, e) => {
+  const span = c.d / doc.fps * c.sp, sp = +e.target.value;
+  c.sp = sp; c.d = Math.max(1, Math.round(span * doc.fps / sp)); c.fi = Math.min(c.fi, c.d); c.fo = Math.min(c.fo, c.d); fitFilmLen();
+}, true));
+$("#vcE").addEventListener("change", vEdit((c, e) => {
+  const rel = vRel(c), seg = [...c.xf.keys].reverse().find(k => k.f <= rel), v = e.target.value;
+  if (!seg) return;
+  if (v.startsWith("u:")) { seg.e = "custom"; seg.cb = [...S.easeUser[+v.slice(2)].cb]; } else if (v === "custom") { seg.cb = [...curveOf(seg)]; seg.e = "custom"; } else { seg.e = v; delete seg.cb; }
+}, true));
+$("#vcKey").addEventListener("click", vEdit(c => setClipKey(c, {}), true));
+$("#vcDelKey").addEventListener("click", vEdit(c => { const rel = vRel(c); c.xf.keys = c.xf.keys.filter(k => k.f !== rel); }, true));
+$("#vcReset").addEventListener("click", vEdit(c => { c.xf.keys = []; c.fit = "cover"; }, true));
+function delVClip() {
+  if (!vOk()) return;
+  const prev = snap(); selV.l.clips = selV.l.clips.filter(c => c !== selV.c); selV = null;
+  pushUndo(prev); closePops(); dirty = true; req(); tlDirty(); save(); toast("Clip borrado");
+}
+$("#vcDel").addEventListener("click", delVClip);
+$("#vcDup").addEventListener("click", () => {
+  if (!vOk()) return;
+  const prev = snap(), c = selV.c, n = { ...c, id: uid(), t: c.t + c.d, xf: { ...c.xf, keys: c.xf.keys.map(k => ({ ...k })) } };
+  selV.l.clips.push(n); selV.l.clips.sort((a, b) => a.t - b.t); selV = { l: selV.l, c: n };
+  fitFilmLen(); pushUndo(prev); setFrame(n.t); dirty = true; req(); syncVClip(); save(); toast("Clip duplicado a continuación");
+});
+$("#vcSplit").addEventListener("click", () => {
+  if (!vOk()) return;
+  const c = selV.c, rel = doc.frame - c.t;
+  if (rel <= 0 || rel >= c.d) return toast("Pon el cabezal dentro del clip para cortarlo");
+  const prev = snap(), n = { ...c, id: uid(), t: c.t + rel, d: c.d - rel, a: c.a + rel / doc.fps * c.sp, fi: 0, xf: { ...c.xf, keys: c.xf.keys.map(k => ({ ...k, f: k.f - rel })) } };
+  c.d = rel; c.fo = 0;
+  selV.l.clips.push(n); selV.l.clips.sort((a, b) => a.t - b.t); selV = { l: selV.l, c: n };
+  pushUndo(prev); dirty = true; req(); tlDirty(); syncVClip(); save(); toast("Clip cortado en dos");
+});
+$("#vcOpen").addEventListener("click", async () => {
+  if (!vOk()) return;
+  const it = curProj.items.find(i => i.id === selV.c.src);
+  if (!it) return toast("No encontré esa escena en el proyecto");
+  closePops(); await saveNow(); await syncItem(); openItem(curProj, it);
+});
+
 // ----- the motion panel -----
 // the easing menu: presets, the user's saved curves, and "custom" when the handles were moved
 function buildEaseMenu() {
@@ -2841,8 +3185,8 @@ const sortClips = t => t.clips.sort((p, q) => p.t - q.t);
 const trackOf = k => doc.tracks.find(t => t.clips.includes(k));
 const curTrack = () => doc.tracks.find(t => t.id === actTrack);
 const clampFades = k => { k.fi = clamp(k.fi, 0, k.d); k.fo = clamp(k.fo, 0, k.d - k.fi); };
-const usedSrcs = () => new Set(doc.tracks.flatMap(t => t.clips.map(c => c.src)));
-const hasAudio = () => doc.tracks.some(t => !t.mute && t.clips.some(c => { const m = media.get(c.src); return m && m.buf; }));
+const usedSrcs = () => new Set([...doc.tracks.flatMap(t => t.clips.map(c => c.src)), ...filmSrcs()]);
+const hasAudio = () => doc.tracks.some(t => !t.mute && t.clips.some(c => { const m = media.get(c.src); return m && m.buf; })) || filmSrcs().some(s => { const m = media.get(s); return m && m.buf; });
 const clock = () => useAC ? ac.currentTime * 1000 : performance.now();
 
 // IndexedDB stores: media (audio and image files), docs (scenes and styleframes), projs (projects)
@@ -3045,6 +3389,7 @@ function schedule(A, dest, t0, t1, when, list) {
       s.start(st, off, dur); list.push(s);
     }
   }
+  if (doc.kind === "film") scheduleFilm(A, dest, t0, t1, when, list);
 }
 function audioStop() { for (const v of voices) { try { v.stop(); } catch (e) {} } voices = []; }
 function audioFrom(f0, f1) { audioStop(); if (useAC) schedule(ac, master, f0 / doc.fps, (f1 + 1) / doc.fps, playT0 / 1000, voices); }
@@ -3260,7 +3605,7 @@ function projFrom(P) {
   return {
     id: cleanId(P.id) || uid(), name: String(P.name || "Proyecto").slice(0, 60), kind: P.kind === "lib" ? "lib" : "proj", t: +P.t || Date.now(),
     items: (Array.isArray(P.items) ? P.items : []).filter(i => i && cleanId(i.id)).map(i => ({
-      id: cleanId(i.id), type: i.type === "frame" ? "frame" : "scene", name: String(i.name || "Escena").slice(0, 60), thumb: okThumb(i.thumb),
+      id: cleanId(i.id), type: ["frame", "film", "elem"].includes(i.type) ? i.type : "scene", name: String(i.name || "Escena").slice(0, 60), thumb: okThumb(i.thumb),
       fps: +i.fps || 24, len: +i.len || 1, w: +i.w || 1920, h: +i.h || 1080,
     })),
     palette: (Array.isArray(P.palette) ? P.palette : []).map(normHex).filter(Boolean).slice(0, 40),
@@ -3285,11 +3630,13 @@ async function openItem(p, it) {
   stop(); closeHM();
   curProj = p; curItem = it;
   doc = docFrom({ ...D, id: it.id, kind: it.type });
+  await loadSubDocs(p, it.id);
   undoS = []; redoS = []; selClip = null; actTrack = null; clipPrev = null;
   const used = usedSrcs();
   for (const k of [...media.keys()]) if (!used.has(k)) media.delete(k);
   inEditor = true;
-  document.body.classList.remove("home"); document.body.classList.toggle("sf", doc.kind === "frame");
+  document.body.classList.remove("home"); document.body.classList.toggle("sf", doc.kind === "frame"); document.body.classList.toggle("film", doc.kind === "film");
+  selV = null;
   afterLoad(); fitView(); requestAnimationFrame(fitView);
   if (doc.layers.every(l => l.keys.every(k => !k.strokes.length)))
     setTimeout(() => toast(doc.kind === "frame" ? "Styleframe: un solo cuadro, con capas" : "Dibuja con el Pencil · en otro fotograma se crea el siguiente dibujo"), 300);
@@ -3298,7 +3645,7 @@ async function goHome() {
   stop(); closePops();
   if (inEditor) { await saveNow(); await syncItem(); }
   inEditor = false;
-  document.body.classList.add("home"); document.body.classList.remove("sf", "clean");
+  document.body.classList.add("home"); document.body.classList.remove("sf", "clean", "film");
   renderHome();
 }
 const flush = () => { if (inEditor) { saveNow(); syncItem(); } };
@@ -3309,7 +3656,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) flush
 function syncProj() {
   $("#projT").textContent = curProj ? curProj.name : "Proyecto";
   $("#projName").textContent = doc.name; $("#pName").value = doc.name;
-  $("#pKind").textContent = doc.kind === "frame" ? "Styleframe" : "Escena";
+  $("#pKind").textContent = { frame: "Styleframe", film: "Película · corte", elem: "Elemento animado" }[doc.kind] || "Escena";
   const v = `${doc.w}x${doc.h}`, list = FORMATS.some(f => `${f[0]}x${f[1]}` === v) ? FORMATS : [...FORMATS, [doc.w, doc.h, `${doc.w}×${doc.h}`]];
   $("#pFmt").innerHTML = list.map(f => `<option value="${f[0]}x${f[1]}">${f[2]}</option>`).join("");
   $("#pFmt").value = v;
@@ -3369,7 +3716,7 @@ function renderHome() {
   const p = curProj;
   if (!p) { $("#hMain").innerHTML = ""; return; }
   const isLib = p.kind === "lib";
-  const card = it => `<div class="hcard"><button class="th" data-open="${it.id}" style="${bgThumb(it.thumb)}" aria-label="Abrir"></button><div class="mt"><span>${esc(it.name)}</span><small>${it.type === "frame" ? `${it.w}×${it.h}` : `${(it.len / it.fps).toFixed(1)} s · ${it.fps} fps`}</small><button class="dots" data-menu="${it.id}" aria-label="Opciones">⋯</button></div></div>`;
+  const card = it => `<div class="hcard${it.type === "film" ? " film" : ""}"><button class="th" data-open="${it.id}" style="${bgThumb(it.thumb)}" aria-label="Abrir"></button><div class="mt"><span>${esc(it.name)}</span><small>${it.type === "frame" ? `${it.w}×${it.h}` : `${(it.len / it.fps).toFixed(1)} s · ${it.fps} fps${it.type === "film" ? ` · ${it.w}×${it.h}` : ""}`}</small><button class="dots" data-menu="${it.id}" aria-label="Opciones">⋯</button></div></div>`;
   const scenes = p.items.filter(i => i.type === "scene"), frames = p.items.filter(i => i.type === "frame");
   const ready = exportReady && exportReady.p === p;
   $("#hMain").innerHTML = `
@@ -3377,7 +3724,7 @@ function renderHome() {
     <button class="tb" id="hExp">${ready ? `Descargar archivo (${(exportReady.blob.size / 1048576).toFixed(1)} MB)` : "Guardar archivo…"}</button>
     ${isLib ? "" : `<button class="tb danger" id="hDelP">Borrar proyecto</button>`}</div>
   ${isLib ? `<p class="hnote">Styleframes e imágenes sueltos, para usar como referencia en cualquier proyecto (botón «＋ Ref» en las capas).</p>` : `
-  <div class="hpan"><div class="hsec"><b>Película</b><span>llega en el siguiente paso</span></div><p class="hnote">Aquí vas a montar las escenas en una línea de tiempo no lineal, con transiciones, capas propias y varios cortes con su propio formato.</p></div>
+  <div class="hpan"><div class="hsec"><b>Película</b><span>cortes · cada uno con su formato y fps · las escenas se montan en pistas de video</span></div><div class="hgrid">${p.items.filter(i => i.type === "film").map(card).join("")}<button class="hnew" data-new="film">＋ Corte</button></div></div>
   <div class="hpan"><div class="hsec"><b>Escenas</b><span>${scenes.length}</span></div><div class="hgrid">${scenes.map(card).join("")}<button class="hnew" data-new="scene">＋ Escena</button></div></div>`}
   <div class="hpan"><div class="hsec"><b>Styleframes</b><span>un solo cuadro · se usan como referencia en las escenas</span></div><div class="hgrid">${frames.map(card).join("")}<button class="hnew" data-new="frame">＋ Styleframe</button></div></div>
   <div class="hpan"><div class="hsec"><b>Imágenes</b><span>referencias importadas · los elementos animados llegan con las precomps</span></div><div class="hgrid">${p.images.map(im => `<div class="hcard"><span class="th" style="${bgThumb(im.thumb)};background-color:#2a2a2a"></span><div class="mt"><span>${esc(im.name)}</span><small>${im.w}×${im.h}</small><button class="dots" data-imenu="${im.src}" aria-label="Opciones">⋯</button></div></div>`).join("")}<button class="hnew" data-new="image">＋ Imagen</button></div></div>`;
@@ -3394,7 +3741,7 @@ $("#hNewP").addEventListener("click", async () => {
 });
 async function newItem(type) {
   const p = curProj, n = p.items.filter(i => i.type === type).length + 1;
-  const d = blankDoc(type, type === "frame" ? `Styleframe ${n}` : `Escena ${n}`), it = itemOf(d);
+  const d = type === "film" ? newFilmDoc(p, n) : blankDoc(type, type === "frame" ? `Styleframe ${n}` : type === "elem" ? `Elemento ${n}` : `Escena ${n}`), it = itemOf(d);
   try { it.thumb = thumbOf(d); } catch (e) {}
   await idb.put("docs", d.id, d); p.items.push(it); await putProj(p);
   openItem(p, it);
