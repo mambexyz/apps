@@ -231,12 +231,15 @@ body.film .fonly{display:inline-flex;align-items:center}
 body.film #addR,body.film .lhead .lt{display:none}
 body.film .lhead{padding-left:2px}
 body.film .lhead .lbtns button{padding:0 4px}
+#pCam{width:330px}
+#pCam .row{grid-template-columns:64px minmax(0,1fr) 56px}
 #pVClip,#pScenes{width:350px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
 #pVClip .row{grid-template-columns:84px minmax(0,1fr) 56px}
 #pVClip .btnrow .tb{height:34px;font-size:12px}
 .hcard.film .th{outline:2px solid #2f8f8a;outline-offset:-2px}
 #bHome{width:44px}
-@media (max-width:820px){.title small,#meter i{display:none}}
+@media (max-width:820px){.title small{display:none}}
+@media (max-width:1240px){#meter i{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -258,6 +261,7 @@ body.film .lhead .lbtns button{padding:0 4px}
   <button class="ib tool" data-tool="move" title="Mover: posición, giro, tamaño y animación de la capa (V)" aria-label="Mover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
   <button class="ib tool" data-tool="bucket" title="Cubeta: rellena un área cerrada con el color (K). Tócala otra vez para opciones" aria-label="Cubeta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-7 7 7-7 7z"/><path d="M5 11h14"/><path d="M20 15s2 2.6 2 4a2 2 0 0 1-4 0c0-1.4 2-4 2-4z"/></svg></button>
   <button class="ib tool" data-tool="liquify" title="Licuar: empuja, infla, encoge o gira el dibujo (L). Tócalo otra vez para el modo" aria-label="Licuar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3 3 0 0 1 10.5 10.5 4.5 4.5 0 0 1 15 6a6 6 0 0 1 6 6 7.5 7.5 0 0 1-7.5 7.5A9 9 0 0 1 4.5 10.5"/></svg></button>
+  <button class="ib tool" data-tool="cam" title="Cámara: encuadra y anima la cámara arrastrando el recuadro morado. Tócala otra vez para sus ajustes" aria-label="Cámara"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
   <button class="ib tool" data-tool="hand" title="Mano: mover el lienzo (H)" aria-label="Mano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5a2 2 0 0 1 4 0v6M12 10a2 2 0 0 1 4 0v2M16 11a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l1 1"/></svg></button>
   <button class="ib" id="tPaper" title="Papel" aria-label="Papel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg></button>
   <button class="ib" id="tBrushes" title="Pinceles" aria-label="Pinceles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></button>
@@ -353,6 +357,7 @@ body.film .lhead .lbtns button{padding:0 4px}
   <h3>Capa</h3>
   <input class="txt" id="lName" maxlength="40" aria-label="Nombre de la capa">
   <div class="row"><span>Opacidad</span><input type="range" id="lOp" min="0" max="1" step="0.05"><output id="oLOp"></output></div>
+  <div class="row" id="lDpRow" title="Parallax con la cámara: 0 se queda fija al cuadro, menos de 100 % es fondo lejano, más de 100 % es primer plano"><span>Profundidad</span><input type="range" id="lDp" min="0" max="2" step="0.05"><output id="oLDp"></output></div>
   <div class="btnrow"><button class="tb" id="lUp">Subir</button><button class="tb" id="lDown">Bajar</button><button class="tb danger" id="lDel">Borrar capa</button></div>
   <div class="btnrow"><button class="tb" id="lXf">Movimiento…</button><button class="tb" id="lUngroup">Desagrupar</button></div>
 </div>
@@ -393,6 +398,17 @@ body.film .lhead .lbtns button{padding:0 4px}
   <p class="note">Arrastra sobre el dibujo de la capa activa. Con el control de <b>tamaño</b> (a la izquierda) cambias el radio y con el de <b>opacidad</b> la fuerza.</p>
 </div>
 
+<div class="pop low" id="pCam">
+  <h3>Cámara</h3>
+  <div class="btnrow"><button class="tb" id="cLook">Ver por la cámara</button></div>
+  <div class="row"><span>X</span><input type="range" id="cX" step="1"><output id="oCX"></output></div>
+  <div class="row"><span>Y</span><input type="range" id="cY" step="1"><output id="oCY"></output></div>
+  <div class="row"><span>Zoom</span><input type="range" id="cZ" min="10" max="800" step="1"><output id="oCZ"></output></div>
+  <div class="row"><span>Giro</span><input type="range" id="cR" min="-180" max="180" step="1"><output id="oCR"></output></div>
+  <div class="row"><span>Curva</span><select id="cE"></select><output></output></div>
+  <div class="btnrow"><button class="tb" id="cKey">◆ Keyframe aquí</button><button class="tb" id="cDelKey">Quitar keyframe</button><button class="tb danger" id="cReset">Quitar cámara</button></div>
+  <p class="note" id="cNote"></p>
+</div>
 <div class="pop low" id="pScenes">
   <h3>Escenas del proyecto</h3>
   <div class="rgrid" id="sceneList"></div>
@@ -607,6 +623,7 @@ function docFrom(D) {
         ...(l.text && typeof l.text === "object" ? { text: textFrom(l.text) } : {}),
         ...(l.xf && typeof l.xf === "object" ? { xf: xfFrom(l.xf) } : {}),
         ...(l.grp ? { grp: true } : {}),
+        ...(l.dp != null && Number.isFinite(+l.dp) && +l.dp !== 1 ? { dp: clampv(+l.dp, 0, 3) } : {}),
         ...(l.vt ? { vt: true, clips: vclipsFrom(l.clips) } : {}),
         keys: (Array.isArray(l.keys) ? l.keys : []).filter(k => k && Number.isFinite(k.f)).map(k => ({ f: Math.max(0, Math.round(k.f)), strokes: (Array.isArray(k.strokes) ? k.strokes : []).filter(okStroke) })).sort((a, b) => a.f - b.f),
       })),
@@ -619,6 +636,7 @@ function docFrom(D) {
     if (!doc.layers.some(l => l.id === doc.active)) doc.active = doc.layers[doc.layers.length - 1].id;
     doc.id = typeof D.id === "string" && D.id ? D.id : uid();
     doc.kind = ["frame", "film", "elem"].includes(D.kind) ? D.kind : "scene";
+    doc.cam = xfFrom(D.cam && typeof D.cam === "object" ? D.cam : {});
     doc.w = clampv(Math.round(num(D.w, 1920)), 64, 4096); doc.h = clampv(Math.round(num(D.h, 1080)), 64, 4096);
     doc.paper = ["smooth", "drawing", "water", "kraft", "recyc", "grey", "black", "blue", "grid"].includes(D.paper) ? D.paper : S.paper;
     if (doc.kind === "frame") { doc.len = 1; doc.frame = 0; doc.range = { on: false, a: 0, b: 0 }; }
@@ -967,17 +985,33 @@ function drawText(c, l, f) {
   c.restore();
 }
 function renderScene(c) {
+  const cam = camUse() ? camAt(doc.frame) : null;
   for (const l of doc.layers) {
     if (!l.vis) continue;
     if (l.ref) { if (!offscreen) drawRef(c, l); continue; }
-    if (l.vt) { drawVTrack(c, l); continue; }
-    const v = xfAt(l, doc.frame), m = v && xfMat(l, v);
-    if (l.text) { paintLayer(c, l, v, m, x => drawText(x, l, doc.frame), true); continue; }
-    if (!offscreen && !playing && S.onion.on && l.id === doc.active) { c.save(); if (m) c.transform(m.a, m.b, m.c, m.d, m.e, m.f); onion(c, l, doc.frame); c.restore(); }
-    const k = heldKey(l, doc.frame);
-    if (!k || !k.strokes.length) continue;
-    paintLayer(c, l, v, m, x => drawSelKey(x, k));
+    const cm = cam && camMatD(cam, l.dp ?? 1);
+    if (cm) { c.save(); c.transform(cm.a, cm.b, cm.c, cm.d, cm.e, cm.f); }
+    try { renderLayer(c, l); } finally { if (cm) c.restore(); }
   }
+}
+function renderLayer(c, l) {
+  if (l.vt) return drawVTrack(c, l);
+  const v = xfAt(l, doc.frame), m = v && xfMat(l, v);
+  if (l.text) return paintLayer(c, l, v, m, x => drawText(x, l, doc.frame), true);
+  if (!offscreen && !playing && S.onion.on && l.id === doc.active) { c.save(); if (m) c.transform(m.a, m.b, m.c, m.d, m.e, m.f); onion(c, l, doc.frame); c.restore(); }
+  const k = heldKey(l, doc.frame);
+  if (!k || !k.strokes.length) return;
+  paintLayer(c, l, v, m, x => drawSelKey(x, k));
+}
+// ---------- the camera: an animatable frame over the drawing, with parallax per layer depth ----------
+let camLook = false, camDrag = null, camHandles = null;
+const CAM_REST = () => ({ x: doc.w / 2, y: doc.h / 2, r: 0, sx: 1, sy: 1, o: 1, tc: "#ff9500", ta: 0, e: "io" });
+const camAt = f => doc.cam && doc.cam.keys.length ? xfAt({ xf: doc.cam }, f) : null;
+const camUse = () => !!(doc.cam && doc.cam.keys.length && doc.kind !== "frame" && (offscreen || playing || camLook));
+// world -> picture for a layer at depth d: 1 moves with the camera, 0 stays glued to the frame, <1 is far away, >1 is close
+function camMatD(v, d) {
+  const W = doc.w, H = doc.h, z = Math.pow(Math.max(.01, v.sx), d), cx = W / 2 + (v.x - W / 2) * d, cy = H / 2 + (v.y - H / 2) * d;
+  return new DOMMatrix().translate(W / 2, H / 2).rotate(d > 0 ? -v.r : 0).scale(z).translate(-cx, -cy);
 }
 function frame() {
   raf = 0;
@@ -1010,10 +1044,10 @@ function frame() {
   ctx.moveTo(x + k, y + fh); ctx.lineTo(x, y + fh); ctx.lineTo(x, y + fh - k);
   ctx.stroke();
   ctx.font = "600 13px -apple-system, system-ui, sans-serif";
-  const label = `Cámara · ${doc.w}×${doc.h} · ${Math.round(z * 100)} %`, lw = ctx.measureText(label).width + 20;
+  const label = `${camLook ? "Viendo por la cámara" : "Cámara"} · ${doc.w}×${doc.h} · ${Math.round(z * 100)} %`, lw = ctx.measureText(label).width + 20;
   ctx.fillStyle = "#ff9500"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y + fh + 6, lw, 24, 6) : ctx.rect(x, y + fh + 6, lw, 24); ctx.fill();
   ctx.fillStyle = "#1c1c1c"; ctx.fillText(label, x + 10, y + fh + 23);
-  const al = curLayer(), tb = al && al.text && !playing && S.tool !== "move" && !xfAt(al, doc.frame) && textBoxes.get(al.id);
+  const al = curLayer(), tb = al && al.text && !playing && !camLook && S.tool !== "move" && !xfAt(al, doc.frame) && textBoxes.get(al.id);
   rotHandle = null;
   if (tb) {
     const p = 8, T = al.text, cx = x + T.x * z, cy = y + T.y * z, ang = T.r * Math.PI / 180;
@@ -1035,7 +1069,8 @@ function frame() {
     ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2 + 1.5, 0, Math.PI * 2); ctx.stroke();
   }
-  if (!playing) { drawSelOverlay(); drawMoveOverlay(); }
+  if (!playing && !camLook) { drawSelOverlay(); drawMoveOverlay(); }
+  drawCamRect();
   if (cursor && S.tool === "liquify") {
     const rr = S.set.liquify.size / 2;
     ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
@@ -1072,9 +1107,11 @@ function fitView() {
 // ---------- history ----------
 function pushUndo(prev) { undoS.push(prev); if (undoS.length > 150) undoS.shift(); redoS = []; }
 // a snapshot copies layers and keyframes; strokes are never changed in place, so they can be shared
-const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })), ...(l.text ? { text: { ...l.text } } : {}), ...(l.xf ? { xf: { ...l.xf, keys: l.xf.keys.map(k => ({ ...k })) } } : {}), ...(l.vt ? { clips: l.clips.map(c => ({ ...c, xf: { ...c.xf, keys: c.xf.keys.map(k => ({ ...k })) } })) } : {}) })), T: JSON.parse(JSON.stringify(doc.tracks)) });
+const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })), ...(l.text ? { text: { ...l.text } } : {}), ...(l.xf ? { xf: { ...l.xf, keys: l.xf.keys.map(k => ({ ...k })) } } : {}), ...(l.vt ? { clips: l.clips.map(c => ({ ...c, xf: { ...c.xf, keys: c.xf.keys.map(k => ({ ...k })) } })) } : {}) })), T: JSON.parse(JSON.stringify(doc.tracks)), C: doc.cam ? { ...doc.cam, keys: doc.cam.keys.map(k => ({ ...k })) } : null });
 function restore(s) {
   doc.layers = s.L; doc.tracks = s.T; selClip = null;
+  if (s.C !== undefined) doc.cam = s.C || xfFrom({});
+  if ($("#pCam").classList.contains("open")) syncCam();
   if (!doc.tracks.some(t => t.id === actTrack)) actTrack = null;
   $("#pClip").classList.remove("open"); $("#pTrack").classList.remove("open");
   if (!doc.layers.some(l => l.id === doc.active)) doc.active = doc.layers[doc.layers.length - 1].id;
@@ -1225,6 +1262,7 @@ cv.addEventListener("pointerdown", e => {
       if (selDrag && selDrag.touch) { if (sel) sel.M = null; selDrag = null; dirty = true; }
       if (xfDrag && xfDrag.touch) { if (xfDrag.moved) restore(xfDrag.prev); xfDrag = null; }
       if (liq && liq.touch) { if (liq.changed) restore(liq.prev); liq = null; }
+      if (camDrag && camDrag.touch) { if (camDrag.moved) restore(camDrag.prev); camDrag = null; }
       gest.prev = centroid(); req();
       return;
     }
@@ -1235,6 +1273,8 @@ cv.addEventListener("pointerdown", e => {
     return;
   }
   if (drawing || erasing) return;
+  if (S.tool === "cam") return camDown(e);
+  if (camLook) { toast("Estás viendo por la cámara: quita «Ver por la cámara» para dibujar"); return; }
   const tl = curLayer();
   if (S.tool === "move") return moveDown(e, tl);
   if (S.tool === "bucket") { if (canEdit()) bucketAt(e.clientX, e.clientY); return; }
@@ -1264,9 +1304,10 @@ cv.addEventListener("pointermove", e => {
   if (e.pointerType !== "touch") { if (e.buttons || e.pointerType === "pen") meter(e); if (S.tool === "eraser" || S.tool === "liquify") { cursor = { x: e.clientX, y: e.clientY }; req(); } }
   if (e.pointerType === "touch" && touches.has(e.pointerId)) {
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag && !selDrag && !xfDrag && !liq)) { navTouch(); return; }
+    if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag && !selDrag && !xfDrag && !liq && !camDrag)) { navTouch(); return; }
   }
   if (liq && liq.id === e.pointerId) return liqMove(e);
+  if (camDrag && camDrag.id === e.pointerId) return camMove(e);
   if (selDrag && selDrag.id === e.pointerId) return selMove(e);
   if (xfDrag && xfDrag.id === e.pointerId) return moveMove(e);
   if (textDrag && textDrag.id === e.pointerId) {
@@ -1295,6 +1336,7 @@ cv.addEventListener("pointermove", e => {
 });
 function up(e) {
   if (liq && liq.id === e.pointerId) liqUp(e);
+  if (camDrag && camDrag.id === e.pointerId) camUp(e);
   if (selDrag && selDrag.id === e.pointerId) selUp(e);
   if (xfDrag && xfDrag.id === e.pointerId) moveUp(e);
   if (textDrag && textDrag.id === e.pointerId) {
@@ -1341,7 +1383,7 @@ function toggleUI() { document.body.classList.toggle("clean"); closePops(); updV
 function setTool(t) {
   S.tool = t; cursor = null;
   $$(".tool").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
-  cv.style.cursor = t === "hand" ? "grab" : t === "eraser" || t === "liquify" ? "none" : t === "move" ? "move" : t === "bucket" ? "cell" : "crosshair";
+  cv.style.cursor = t === "hand" ? "grab" : t === "eraser" || t === "liquify" ? "none" : t === "move" || t === "cam" ? "move" : t === "bucket" ? "cell" : "crosshair";
   if (t !== "select" && sel) { sel = null; dirty = true; }
   document.body.classList.toggle("seltool", t === "select"); syncSelBar();
   syncSliders(); req();
@@ -1349,7 +1391,7 @@ function setTool(t) {
 const cur = () => ["eraser", "bucket", "liquify"].includes(S.tool) ? S.set[S.tool] : S.set[S.brush];
 const sizeToV = s => Math.sqrt((s - 1) / 199), vToSize = v => Math.round(1 + 199 * v * v);
 function syncSliders() {
-  const c = cur(), hand = ["hand", "select", "move"].includes(S.tool);
+  const c = cur(), hand = ["hand", "select", "move", "cam"].includes(S.tool);
   const set = (el, v, txt) => { el.querySelector("i").style.height = `${v * 100}%`; el.querySelector("b").style.bottom = `${v * 100}%`; el.querySelector("em").textContent = txt; el.style.opacity = hand ? .35 : 1; };
   set($("#vsSize"), sizeToV(c.size), `${c.size} px`);
   set($("#vsOp"), c.op, `${Math.round(c.op * 100)} %`);
@@ -1499,6 +1541,7 @@ $$(".tool").forEach(b => b.addEventListener("click", () => {
   if (b.dataset.tool === "brush" && S.tool === "brush") return togglePop("#pBrushes");
   if (b.dataset.tool === "bucket" && S.tool === "bucket") { syncToolPops(); return togglePop("#pBucket"); }
   if (b.dataset.tool === "liquify" && S.tool === "liquify") { syncToolPops(); return togglePop("#pLiq"); }
+  if (b.dataset.tool === "cam" && S.tool === "cam") { syncCam(); return togglePop("#pCam"); }
   closePops(); setTool(b.dataset.tool);
 }));
 $("#tBrushes").addEventListener("click", () => togglePop("#pBrushes"));
@@ -1608,6 +1651,7 @@ function setFrame(f, fromPlay) {
   tlDirty();
   if ($("#pXf").classList.contains("open")) syncXf();
   if ($("#pVClip").classList.contains("open")) syncVClip();
+  if ($("#pCam").classList.contains("open")) syncCam();
 }
 function jumpKey(dir) {
   const fs = curLayer().keys.map(k => k.f);
@@ -1662,7 +1706,7 @@ function start() {
 function stop() {
   if (rec) recStop();
   if (!playing) return;
-  playing = false; audioStop(); $("#fPlay").innerHTML = PLAY; $("#fPlay").setAttribute("aria-label", "Reproducir");
+  playing = false; dirty = true; req(); audioStop(); $("#fPlay").innerHTML = PLAY; $("#fPlay").setAttribute("aria-label", "Reproducir");
   dirty = true; req(); save();
 }
 function tick() {
@@ -1706,6 +1750,10 @@ function drawTL() {
     c.beginPath(); c.moveTo(rb, 0); c.lineTo(rb - 9, 0); c.lineTo(rb - 9, 4); c.lineTo(rb - 3, 4); c.lineTo(rb - 3, RUL); c.lineTo(rb, RUL); c.closePath(); c.fill();
   }
   // rows: top layer first
+  if (doc.cam && doc.cam.keys.length) {
+    c.fillStyle = "#a970ff"; c.strokeStyle = "#1c1c1c"; c.lineWidth = 1;
+    for (const k of doc.cam.keys) { const kx = X(k.f); if (kx < -8 || kx > w + 8) continue; c.beginPath(); c.moveTo(kx, RUL - 12); c.lineTo(kx + 5, RUL - 6); c.lineTo(kx, RUL); c.lineTo(kx - 5, RUL - 6); c.closePath(); c.fill(); c.stroke(); }
+  }
   c.save(); c.beginPath(); c.rect(0, RUL, w, h - RUL); c.clip();
   [...doc.layers].reverse().forEach((l, i) => {
     const y = RUL + i * ROW - sy;
@@ -1753,6 +1801,10 @@ tlc.addEventListener("pointerdown", e => {
       if (tlp && tlp.moved) { pushUndo(tlp.prev || tlp.snap); save(); }
       tlp = { mode: "scroll", x: avgX() }; return;
     }
+  }
+  if (y <= RUL && y > RUL - 14 && doc.cam && doc.cam.keys.length) {
+    const k = doc.cam.keys.find(k => Math.abs(X(k.f) - x) < 8);
+    if (k) { tlp = { mode: "ckey", id: e.pointerId, k, f0: k.f, x, moved: false, snap: null }; return; }
   }
   if (y <= RUL && doc.range.on) {
     if (Math.abs(x - X(doc.range.a)) < 12) { tlp = { mode: "ra", id: e.pointerId }; return; }
@@ -1809,6 +1861,13 @@ tlc.addEventListener("pointermove", e => {
     dirty = true; req(); tlDirty(); return;
   }
   if (tlp.mode === "vclip") return vclipMove(e, x);
+  if (tlp.mode === "ckey") {
+    if (!tlp.moved && Math.abs(x - tlp.x) < 4) return;
+    if (!tlp.moved) { tlp.moved = true; tlp.snap = snap(); }
+    const nf = clamp(tlp.f0 + Math.round((x - tlp.x) / pxf), 0, doc.len - 1);
+    if (!doc.cam.keys.some(k => k !== tlp.k && k.f === nf)) { tlp.k.f = nf; doc.cam.keys.sort((a, b) => a.f - b.f); }
+    setFrame(tlp.k.f, true); dirty = true; req(); tlDirty(); return;
+  }
   if (tlp.mode === "xkey") {
     if (!tlp.moved && Math.abs(x - tlp.x) < 6) return;
     if (!tlp.moved) { tlp.moved = true; tlp.snap = snap(); }
@@ -1838,6 +1897,7 @@ const tlUp = e => {
   if (tlp.mode === "scrub" && hasAudio()) wake();
   if (tlp.mode === "tbar") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else setFrame(xToF(tlp.x)); }
   if (tlp.mode === "xkey") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else openXf(); }
+  if (tlp.mode === "ckey") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else { setFrame(tlp.k.f); if (S.tool !== "cam") setTool("cam"); syncCam(); closePops(); $("#pCam").classList.add("open"); } }
   if (tlp.mode === "vclip") { const p = tlp; if (p.moved) { autoCross(p.c, p.l); fitFilmLen(); pushUndo(p.snap); save(); } else { setFrame(xToF(p.x)); openVClip(); } tlDirty(); }
   if (tlp.mode === "key" && tlp.moved) { pushUndo(tlp.snap); dirty = true; req(); save(); }
   if (tlp.mode === "ra" || tlp.mode === "rb") save();
@@ -1895,6 +1955,7 @@ function openLayerMenu(plain) {
   if (l.text && !plain) return openText();
   $("#lUngroup").style.display = l.grp ? "" : "none"; $("#lXf").disabled = !!l.ref || !!l.vt;
   $("#lName").value = l.name; $("#lOp").value = l.op; $("#oLOp").textContent = `${Math.round(l.op * 100)} %`;
+  $("#lDpRow").style.display = l.ref ? "none" : ""; $("#lDp").value = l.dp ?? 1; $("#oLDp").textContent = dpLabel(l.dp ?? 1);
   disarmL(); closePops(); $("#pLayer").classList.add("open");
 }
 $("#lName").addEventListener("input", e => { curLayer().name = e.target.value.slice(0, 40) || "Capa"; buildLayers(); save(); });
@@ -2934,6 +2995,104 @@ $("#vcOpen").addEventListener("click", async () => {
   closePops(); await saveNow(); await syncItem(); openItem(curProj, it);
 });
 
+// ----- camera editing -----
+const dpLabel = d => d === 0 ? "fija" : `${Math.round(d * 100)} %`;
+$("#lDp").addEventListener("input", e => {
+  const l = curLayer(), v = +e.target.value; editStart();
+  if (Math.abs(v - 1) < .001) delete l.dp; else l.dp = v;
+  $("#oLDp").textContent = dpLabel(v); dirty = true; req(); save();
+});
+$("#lDp").addEventListener("change", () => editEnd());
+function setCamKey(vals) {
+  if (!doc.cam) doc.cam = xfFrom({});
+  const f = doc.frame;
+  let k = doc.cam.keys.find(q => q.f === f);
+  if (!k) { k = { ...(camAt(f) || CAM_REST()), f }; delete k.cb; if (!k.e || k.e === "custom" && !k.cb) k.e = "io"; doc.cam.keys.push(k); doc.cam.keys.sort((a, b) => a.f - b.f); }
+  Object.assign(k, vals);
+  dirty = true; req(); tlDirty();
+}
+function camScreen() {
+  const v = camAt(doc.frame) || CAM_REST(), a = v.r * Math.PI / 180, hw = doc.w / 2 / v.sx, hh = doc.h / 2 / v.sx, cs = Math.cos(a), sn = Math.sin(a);
+  const S2 = (wx, wy) => [view.x + wx * view.z, view.y + wy * view.z];
+  const corners = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([px, py]) => S2(v.x + px * cs - py * sn, v.y + px * sn + py * cs));
+  return { v, corners, center: S2(v.x, v.y) };
+}
+function drawCamRect() {
+  camHandles = null;
+  if (playing || camLook || doc.kind === "frame" || !((doc.cam && doc.cam.keys.length) || S.tool === "cam")) return;
+  const H = camHandles = camScreen(), on = S.tool === "cam";
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.strokeStyle = "#a970ff"; ctx.lineWidth = on ? 2.5 : 1.5; ctx.setLineDash(on ? [] : [8, 6]);
+  ctx.beginPath(); H.corners.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+  const [cx, cy] = H.center; ctx.beginPath(); ctx.moveTo(cx - 9, cy); ctx.lineTo(cx + 9, cy); ctx.moveTo(cx, cy - 9); ctx.lineTo(cx, cy + 9); ctx.stroke();
+  if (on) { ctx.fillStyle = "#fff"; for (const [x, y] of H.corners) { ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } }
+  const [lx, ly] = H.corners[0];
+  ctx.font = "600 12px -apple-system, system-ui, sans-serif"; const t = `Cámara · ${Math.round(H.v.sx * 100)} %`, tw = ctx.measureText(t).width + 14;
+  ctx.fillStyle = "#a970ff"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly - 26, tw, 20, 5) : ctx.rect(lx, ly - 26, tw, 20); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.fillText(t, lx + 7, ly - 12);
+  ctx.restore();
+}
+function camDown(e) {
+  if (doc.kind === "frame") return toast("Un styleframe no tiene cámara");
+  const H = camScreen(), v = H.v, near = H.corners.findIndex(([x, y]) => Math.hypot(e.clientX - x, e.clientY - y) < 18);
+  camDrag = { id: e.pointerId, touch: e.pointerType === "touch", mode: near >= 0 && !camLook ? "zoom" : "pan", v0: { ...v }, sx: e.clientX, sy: e.clientY,
+    d0: Math.hypot(e.clientX - H.center[0], e.clientY - H.center[1]) || 1, c: H.center, prev: snap(), moved: false };
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+}
+function camMove(e) {
+  const d = camDrag;
+  if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 3) return;
+  d.moved = true;
+  if (d.mode === "zoom") {
+    const k = d.d0 / (Math.hypot(e.clientX - d.c[0], e.clientY - d.c[1]) || 1), z = clampv(d.v0.sx * k, .1, 8);
+    setCamKey({ sx: Math.round(z * 100) / 100, sy: Math.round(z * 100) / 100 });
+  } else {
+    let dx = (e.clientX - d.sx) / view.z, dy = (e.clientY - d.sy) / view.z;
+    if (camLook) { const a = d.v0.r * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), z = d.v0.sx; [dx, dy] = [-(dx * cs - dy * sn) / z, -(dx * sn + dy * cs) / z]; }
+    setCamKey({ x: Math.round(d.v0.x + dx), y: Math.round(d.v0.y + dy) });
+  }
+  if ($("#pCam").classList.contains("open")) syncCam();
+}
+function camUp() {
+  const d = camDrag; camDrag = null;
+  if (d.moved) { pushUndo(d.prev); save(); }
+}
+function syncCam() {
+  const v = camAt(doc.frame) || CAM_REST(), keys = doc.cam ? doc.cam.keys : [], here = keys.find(k => k.f === doc.frame);
+  $("#cLook").classList.toggle("on", camLook); $("#cLook").textContent = camLook ? "Viendo por la cámara ✓" : "Ver por la cámara";
+  $("#cX").min = -doc.w; $("#cX").max = doc.w * 2; $("#cY").min = -doc.h; $("#cY").max = doc.h * 2;
+  $("#cX").value = v.x; $("#oCX").textContent = Math.round(v.x); $("#cY").value = v.y; $("#oCY").textContent = Math.round(v.y);
+  $("#cZ").value = v.sx * 100; $("#oCZ").textContent = `${Math.round(v.sx * 100)} %`; $("#cR").value = v.r; $("#oCR").textContent = `${Math.round(v.r)}°`;
+  fillEaseSelect($("#cE"));
+  const seg = [...keys].reverse().find(k => k.f <= doc.frame), last = keys[keys.length - 1];
+  $("#cE").value = seg ? easeValue(seg) : "io"; $("#cE").disabled = !seg || seg === last;
+  $("#cDelKey").disabled = !here; $("#cReset").disabled = !keys.length;
+  $("#cNote").textContent = (keys.length ? `${keys.length} keyframe(s) de cámara (los rombos morados de la regla). ` : "Sin cámara todavía: el primer cambio crea un keyframe. ")
+    + "Arrastra el recuadro morado para encuadrar; sus esquinas acercan o alejan. La profundidad de cada capa (su menú) da el parallax: 0 % fija al cuadro, menos de 100 % fondo lejano, más de 100 % primer plano. Al reproducir y al exportar se ve por la cámara.";
+}
+const cEdit = fn => e => { editStart(); fn(e); syncCam(); save(); };
+$("#cX").addEventListener("input", cEdit(e => setCamKey({ x: +e.target.value })));
+$("#cY").addEventListener("input", cEdit(e => setCamKey({ y: +e.target.value })));
+$("#cZ").addEventListener("input", cEdit(e => setCamKey({ sx: +e.target.value / 100, sy: +e.target.value / 100 })));
+$("#cR").addEventListener("input", cEdit(e => setCamKey({ r: snap15(+e.target.value) })));
+for (const id of ["#cX", "#cY", "#cZ", "#cR"]) $(id).addEventListener("change", () => editEnd());
+$("#cE").addEventListener("change", e => {
+  const keys = doc.cam ? doc.cam.keys : [], seg = [...keys].reverse().find(k => k.f <= doc.frame), v = e.target.value;
+  if (!seg) return;
+  const prev = snap();
+  if (v.startsWith("u:")) { seg.e = "custom"; seg.cb = [...S.easeUser[+v.slice(2)].cb]; } else if (v === "custom") { seg.cb = [...curveOf(seg)]; seg.e = "custom"; } else { seg.e = v; delete seg.cb; }
+  pushUndo(prev); dirty = true; req(); syncCam(); save();
+});
+$("#cKey").addEventListener("click", () => { const prev = snap(); setCamKey({}); pushUndo(prev); syncCam(); save(); });
+$("#cDelKey").addEventListener("click", () => { if (!doc.cam) return; const prev = snap(); doc.cam.keys = doc.cam.keys.filter(k => k.f !== doc.frame); pushUndo(prev); dirty = true; req(); tlDirty(); syncCam(); save(); });
+$("#cReset").addEventListener("click", () => { const prev = snap(); doc.cam = xfFrom({}); camLook = false; pushUndo(prev); dirty = true; req(); tlDirty(); syncCam(); save(); toast("Cámara quitada"); });
+$("#cLook").addEventListener("click", () => {
+  camLook = !camLook;
+  if (camLook && !(doc.cam && doc.cam.keys.length)) { camLook = false; toast("Primero mueve la cámara (arrastra el recuadro morado) para tener algo que ver"); }
+  if (camLook && sel) sel = null;
+  dirty = true; req(); syncCam();
+});
+
 // ----- the motion panel -----
 // the easing menu: presets, the user's saved curves, and "custom" when the handles were moved
 function buildEaseMenu() {
@@ -3636,7 +3795,7 @@ async function openItem(p, it) {
   for (const k of [...media.keys()]) if (!used.has(k)) media.delete(k);
   inEditor = true;
   document.body.classList.remove("home"); document.body.classList.toggle("sf", doc.kind === "frame"); document.body.classList.toggle("film", doc.kind === "film");
-  selV = null;
+  selV = null; camLook = false;
   afterLoad(); fitView(); requestAnimationFrame(fitView);
   if (doc.layers.every(l => l.keys.every(k => !k.strokes.length)))
     setTimeout(() => toast(doc.kind === "frame" ? "Styleframe: un solo cuadro, con capas" : "Dibuja con el Pencil · en otro fotograma se crea el siguiente dibujo"), 300);
