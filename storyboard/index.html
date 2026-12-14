@@ -149,6 +149,7 @@ body.clean .selbar,body.home .selbar{display:none}
 .curve{margin:8px 0 4px;background:#1b1b1b;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .curve canvas{width:100%;height:170px;display:block;touch-action:none;cursor:pointer}
 .curve.off{opacity:.45;pointer-events:none}
+.curve.mini canvas{height:110px}
 #pText{width:340px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
 #pText .row{grid-template-columns:84px minmax(0,1fr) 46px}
 #pText .btnrow .tb{height:34px;font-size:12px}
@@ -246,6 +247,8 @@ body.sf .tlw{display:none}
   <button class="ib tool" data-tool="eraser" title="Borrador (E)" aria-label="Borrador"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 21h12M4 15l9-11 7 6-9 11H7z"/><path d="M9 9l7 6"/></svg></button>
   <button class="ib tool" data-tool="select" title="Selección: lazo o rectángulo (S)" aria-label="Selección"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"><path d="M12 4c5 0 8 2.5 8 5.5S17 15 12 15c-1.5 0-3-.3-4-.8C6 16 6 19 8 20"/><path d="M8 14.2C5.6 13.3 4 11.6 4 9.5 4 6.5 7 4 12 4" /></svg></button>
   <button class="ib tool" data-tool="move" title="Mover: posición, giro, tamaño y animación de la capa (V)" aria-label="Mover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
+  <button class="ib tool" data-tool="bucket" title="Cubeta: rellena un área cerrada con el color (K). Tócala otra vez para opciones" aria-label="Cubeta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-7 7 7-7 7z"/><path d="M5 11h14"/><path d="M20 15s2 2.6 2 4a2 2 0 0 1-4 0c0-1.4 2-4 2-4z"/></svg></button>
+  <button class="ib tool" data-tool="liquify" title="Licuar: empuja, infla, encoge o gira el dibujo (L). Tócalo otra vez para el modo" aria-label="Licuar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3 3 0 0 1 10.5 10.5 4.5 4.5 0 0 1 15 6a6 6 0 0 1 6 6 7.5 7.5 0 0 1-7.5 7.5A9 9 0 0 1 4.5 10.5"/></svg></button>
   <button class="ib tool" data-tool="hand" title="Mano: mover el lienzo (H)" aria-label="Mano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5a2 2 0 0 1 4 0v6M12 10a2 2 0 0 1 4 0v2M16 11a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l1 1"/></svg></button>
   <button class="ib" id="tPaper" title="Papel" aria-label="Papel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg></button>
   <button class="ib" id="tBrushes" title="Pinceles" aria-label="Pinceles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></button>
@@ -364,10 +367,21 @@ body.sf .tlw{display:none}
 <input type="file" id="aFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.aif,.aiff,.caf,.ogg,.flac" multiple hidden>
 
 <div class="selbar" id="selBar">
-  <button data-sm="lasso">Lazo</button><button data-sm="rect">Rectángulo</button><i></i>
+  <button data-sm="lasso">Lazo</button><button data-sm="rect">Rectángulo</button><button id="sCut" title="Cortar los trazos que cruzan el borde de la selección">Cortar trazos</button><i></i>
   <button id="sDup">Duplicar</button><button id="sCopy">Copiar</button><button id="sPaste">Pegar</button><i></i>
   <button id="sFlipH" title="Voltear horizontal">⇋</button><button id="sFlipV" title="Voltear vertical">⇵</button><i></i>
   <button id="sGroup">Agrupar</button><button id="sDel">Borrar</button>
+</div>
+
+<div class="pop" id="pBucket">
+  <h3>Cubeta</h3>
+  <div class="btnrow"><button class="tb" data-ba="0">Según esta capa</button><button class="tb" data-ba="1">Según todas las capas</button></div>
+  <p class="note">Toca dentro de un área cerrada para rellenarla con el color actual. El relleno queda debajo de las líneas, en la capa activa. Con el control de <b>tamaño</b> (a la izquierda) cierras huecos pequeños en las líneas; con la <b>opacidad</b> eliges qué tan opaco es el relleno.</p>
+</div>
+<div class="pop" id="pLiq">
+  <h3>Licuar</h3>
+  <div class="btnrow"><button class="tb" data-lm="push">Empujar</button><button class="tb" data-lm="grow">Inflar</button><button class="tb" data-lm="shrink">Encoger</button><button class="tb" data-lm="twirl">Girar</button></div>
+  <p class="note">Arrastra sobre el dibujo de la capa activa. Con el control de <b>tamaño</b> (a la izquierda) cambias el radio y con el de <b>opacidad</b> la fuerza.</p>
 </div>
 
 <div class="pop low" id="pXf">
@@ -377,7 +391,7 @@ body.sf .tlw{display:none}
   <div class="row"><span>Giro</span><input type="range" id="fR" min="-720" max="720" step="1"><output id="oFR"></output></div>
   <div class="row"><span>Ancho</span><input type="range" id="fSX" min="5" max="400" step="1"><output id="oFSX"></output></div>
   <div class="row"><span>Alto</span><input type="range" id="fSY" min="5" max="400" step="1"><output id="oFSY"></output></div>
-  <div class="btnrow"><button class="tb" id="fLock">Mantener proporción</button></div>
+  <div class="btnrow"><button class="tb" id="fLock">Mantener proporción</button><button class="tb" id="fPivot">Pivote al centro</button></div>
   <div class="row"><span>Opacidad</span><input type="range" id="fO" min="0" max="100" step="1"><output id="oFO"></output></div>
   <div class="row"><span>Tinte</span><input type="range" id="fTA" min="0" max="100" step="1"><output id="oFTA"></output></div>
   <div class="btnrow"><button class="tb" id="fTC"><span class="dot" id="fDot"></span>Tinte = color actual</button></div>
@@ -401,8 +415,12 @@ body.sf .tlw{display:none}
     <h3 style="margin-top:16px">Animación</h3>
     <div class="row"><span>Entrada</span><select id="xIn"></select><output></output></div>
     <div class="row"><span>Duración</span><input type="range" id="xDin" min="1" max="48" step="1"><output id="oXDin"></output></div>
+    <div class="row"><span>Curva</span><select id="xCin"></select><output></output></div>
+    <div class="curve mini" id="xCinBox"><canvas id="xCinCv"></canvas></div>
     <div class="row"><span>Salida</span><select id="xOut"></select><output></output></div>
     <div class="row"><span>Duración</span><input type="range" id="xDout" min="1" max="48" step="1"><output id="oXDout"></output></div>
+    <div class="row"><span>Curva</span><select id="xCout"></select><output></output></div>
+    <div class="curve mini" id="xCoutBox"><canvas id="xCoutCv"></canvas></div>
     <div class="btnrow"><button class="tb" id="xF0">Empieza aquí</button><button class="tb" id="xF1">Termina aquí</button></div>
     <p class="note" id="xRange"></p>
   </div>
@@ -462,6 +480,8 @@ const COLORS = ["#1c1c1c", "#f4f1ea", "#7a756c", "#e0533d", "#ff9500", "#f2cf4a"
 const S = { tool: "brush", brush: "ink", color: "#1c1c1c", smooth: .35, sens: 1, penOnly: false, penOnlySet: false, recent: [], paper: "drawing", onion: { on: true, b: 1, a: 1, op: .35 }, auto: true, set: {} };
 Object.keys(BR).forEach(k => S.set[k] = { size: BR[k].size, op: BR[k].op });
 S.set.eraser = { size: 30, op: 1 };
+S.set.bucket = { size: 4, op: 1 };
+S.set.liquify = { size: 120, op: .5 };
 
 // Document: layers (bottom first), each with keyframes {f, strokes}; a keyframe's drawing holds until the next one.
 const newLayer = (id, name, keys) => ({ id, name, vis: true, lock: false, op: 1, keys });
@@ -469,6 +489,7 @@ let doc = { name: "Escena 1", fps: 24, len: 96, step: 2, frame: 0, active: 1, ne
 let undoS = [], redoS = [];
 const okStroke = s => s && BR[s.b] && Array.isArray(s.pts);
 let view = { z: .5, x: 0, y: 0 }, W = 0, H = 0, dpr = 1, dirty = true, raf = 0;
+let liq = null;
 let textDrag = null, rotHandle = null, sel = null, selDrag = null, xfDrag = null, clip = null;
 let drawing = null, erasing = null, panning = null, cursor = null, space = false, penSeen = false;
 const touches = new Map(); let gest = null;
@@ -481,7 +502,7 @@ try {
   if (d && d.doc && Array.isArray(d.doc.layers) && d.doc.layers.length) doc = docFrom(d.doc);
   else if (d && Array.isArray(d.strokes)) doc.layers[0].keys[0].strokes = d.strokes.filter(okStroke);
   if (d && d.S) {
-    for (const k of ["brush", "color", "smooth", "sens", "penOnly", "penOnlySet", "paper", "auto", "recent", "selMode", "xfLock", "easeUser"]) if (k in d.S) S[k] = d.S[k];
+    for (const k of ["brush", "color", "smooth", "sens", "penOnly", "penOnlySet", "paper", "auto", "recent", "selMode", "selCut", "xfLock", "easeUser", "bucketAll", "liqMode"]) if (k in d.S) S[k] = d.S[k];
     S.easeUser = (Array.isArray(S.easeUser) ? S.easeUser : []).filter(u => u && Array.isArray(u.cb) && u.cb.length === 4 && u.cb.every(Number.isFinite)).map(u => ({ n: String(u.n || "Curva").slice(0, 24), cb: u.cb })).slice(0, 16);
     if (d.S.set) for (const k in d.S.set) if (S.set[k]) Object.assign(S.set[k], d.S.set[k]);
     if (d.S.onion) Object.assign(S.onion, d.S.onion);
@@ -492,6 +513,12 @@ try {
 } catch (e) {}
 // Builds a clean document from saved or opened data; anything missing or broken gets a default.
 function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+// an easing: a preset name or the four numbers of a custom Bézier curve
+function curveFrom(v, d) {
+  if (["io", "soft", "lin", "out", "in", "back", "anti", "hold"].includes(v)) return v;
+  if (Array.isArray(v) && v.length === 4 && v.every(x => Number.isFinite(+x))) return [clampv(+v[0], 0, 1), clampv(+v[1], -1, 2), clampv(+v[2], 0, 1), clampv(+v[3], -1, 2)];
+  return d;
+}
 // A text layer: what it says, how it looks, where it sits (frame pixels), when it shows (f0..f1) and how it comes in and out.
 function textFrom(T) {
   const n = (v, d) => Number.isFinite(+v) ? +v : d, pick = (v, list, d) => list.includes(v) ? v : d;
@@ -503,6 +530,7 @@ function textFrom(T) {
     f0, f1: Math.max(f0, Math.round(n(T.f1, f0 + 47))),
     ain: pick(T.ain, ["none", "fade", "up", "left", "scale", "spin", "type", "words"], "fade"), din: clampv(Math.round(n(T.din, 6)), 1, 96),
     aout: pick(T.aout, ["none", "fade", "down", "scale", "type"], "fade"), dout: clampv(Math.round(n(T.dout, 6)), 1, 96),
+    cin: curveFrom(T.cin, "out"), cout: curveFrom(T.cout, "in"),
   };
 }
 // A layer's motion: a pivot (layer coordinates) and keyframes of position (where the pivot sits), rotation, size, opacity and tint.
@@ -561,7 +589,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
 // settings go to localStorage; the open scene or styleframe goes to IndexedDB under its id
 function saveNow() {
   clearTimeout(saveT); saveT = 0;
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 4, S: { brush: S.brush, color: S.color, smooth: S.smooth, sens: S.sens, penOnly: S.penOnly, penOnlySet: S.penOnlySet, recent: S.recent, paper: S.paper, onion: S.onion, auto: S.auto, set: S.set, selMode: S.selMode, xfLock: S.xfLock, easeUser: S.easeUser } })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 4, S: { brush: S.brush, color: S.color, smooth: S.smooth, sens: S.sens, penOnly: S.penOnly, penOnlySet: S.penOnlySet, recent: S.recent, paper: S.paper, onion: S.onion, auto: S.auto, set: S.set, selMode: S.selMode, selCut: S.selCut, xfLock: S.xfLock, easeUser: S.easeUser, bucketAll: S.bucketAll, liqMode: S.liqMode } })); } catch (e) {}
   if (!inEditor) return Promise.resolve();
   return idb.put("docs", doc.id, doc).catch(() => { if (!saveWarned) { saveWarned = true; toast("No se pudo guardar el dibujo en este navegador"); } });
 }
@@ -835,23 +863,23 @@ function drawText(c, l, f) {
     a *= .25;
   } else {
     const total = T.s.replace(/\n/g, "").length;
-    const ti = clamp((f - T.f0 + 1) / T.din, 0, 1), to = clamp((T.f1 + 1 - f) / T.dout, 0, 1), ei = easeOut(ti), eo = easeOut(to);
+    const ti = clamp((f - T.f0 + 1) / T.din, 0, 1), to = clamp((T.f1 + 1 - f) / T.dout, 0, 1), ei = curveE(T.cin, ti), eo = 1 - curveE(T.cout, 1 - to);
     if (T.ain === "fade") a *= ei;
     else if (T.ain === "up") { dy += (1 - ei) * T.size * .8; a *= ei; }
     else if (T.ain === "left") { dx -= (1 - ei) * T.size * 3; a *= ei; }
     else if (T.ain === "scale") { sc *= Math.max(0, backOut(ti)); a *= Math.min(1, ti * 4); }
     else if (T.ain === "spin") { rot -= (1 - ei) * 180; sc *= ei; a *= Math.min(1, ti * 3); }
-    else if (T.ain === "type") chars = Math.floor(total * ti);
+    else if (T.ain === "type") chars = Math.floor(total * clamp(ei, 0, 1));
     else if (T.ain === "words") {
       const ends = []; let k = 0;
       for (const w of T.s.replace(/\n/g, "").split(/(\s+)/)) { k += w.length; if (w.trim()) ends.push(k); }
-      chars = ends.length ? ends[Math.max(0, Math.ceil(ends.length * ti) - 1)] : 0;
+      chars = ends.length ? ends[clamp(Math.ceil(ends.length * clamp(ei, 0, 1)) - 1, 0, ends.length - 1)] : 0;
       if (ti <= 0) chars = 0;
     }
     if (T.aout === "fade") a *= eo;
     else if (T.aout === "down") { dy += (1 - eo) * T.size * .8; a *= eo; }
     else if (T.aout === "scale") sc *= eo;
-    else if (T.aout === "type") chars = Math.min(chars, Math.floor(total * to));
+    else if (T.aout === "type") chars = Math.min(chars, Math.floor(total * clamp(eo, 0, 1)));
   }
   c.save();
   c.font = `${T.b ? 700 : 400} ${T.size}px ${FONTS[T.font]}`;
@@ -953,6 +981,12 @@ function frame() {
     ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2 + 1.5, 0, Math.PI * 2); ctx.stroke();
   }
   if (!playing) { drawSelOverlay(); drawMoveOverlay(); }
+  if (cursor && S.tool === "liquify") {
+    const rr = S.set.liquify.size / 2;
+    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, rr, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, rr + 1.5, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
 }
 // Draws a document (any scene or styleframe, not only the open one) at frame f into a new canvas.
 function renderDoc(d, f, maxW, paper = true) {
@@ -1135,6 +1169,7 @@ cv.addEventListener("pointerdown", e => {
       if (erasing && erasing.touch) { doc.layers = erasing.snap.L; erasing = null; dirty = true; tlDirty(); }
       if (selDrag && selDrag.touch) { if (sel) sel.M = null; selDrag = null; dirty = true; }
       if (xfDrag && xfDrag.touch) { if (xfDrag.moved) restore(xfDrag.prev); xfDrag = null; }
+      if (liq && liq.touch) { if (liq.changed) restore(liq.prev); liq = null; }
       gest.prev = centroid(); req();
       return;
     }
@@ -1147,6 +1182,8 @@ cv.addEventListener("pointerdown", e => {
   if (drawing || erasing) return;
   const tl = curLayer();
   if (S.tool === "move") return moveDown(e, tl);
+  if (S.tool === "bucket") { if (canEdit()) bucketAt(e.clientX, e.clientY); return; }
+  if (S.tool === "liquify") return liqDown(e);
   if (S.tool === "select") return selDown(e, tl);
   if (tl.text) {
     if (tl.lock) return toast("La capa está bloqueada");
@@ -1169,11 +1206,12 @@ cv.addEventListener("pointerdown", e => {
   startStroke(e);
 });
 cv.addEventListener("pointermove", e => {
-  if (e.pointerType !== "touch") { if (e.buttons || e.pointerType === "pen") meter(e); if (S.tool === "eraser") { cursor = { x: e.clientX, y: e.clientY }; req(); } }
+  if (e.pointerType !== "touch") { if (e.buttons || e.pointerType === "pen") meter(e); if (S.tool === "eraser" || S.tool === "liquify") { cursor = { x: e.clientX, y: e.clientY }; req(); } }
   if (e.pointerType === "touch" && touches.has(e.pointerId)) {
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag && !selDrag && !xfDrag)) { navTouch(); return; }
+    if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag && !selDrag && !xfDrag && !liq)) { navTouch(); return; }
   }
+  if (liq && liq.id === e.pointerId) return liqMove(e);
   if (selDrag && selDrag.id === e.pointerId) return selMove(e);
   if (xfDrag && xfDrag.id === e.pointerId) return moveMove(e);
   if (textDrag && textDrag.id === e.pointerId) {
@@ -1201,6 +1239,7 @@ cv.addEventListener("pointermove", e => {
   }
 });
 function up(e) {
+  if (liq && liq.id === e.pointerId) liqUp(e);
   if (selDrag && selDrag.id === e.pointerId) selUp(e);
   if (xfDrag && xfDrag.id === e.pointerId) moveUp(e);
   if (textDrag && textDrag.id === e.pointerId) {
@@ -1247,12 +1286,12 @@ function toggleUI() { document.body.classList.toggle("clean"); closePops(); updV
 function setTool(t) {
   S.tool = t; cursor = null;
   $$(".tool").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
-  cv.style.cursor = t === "hand" ? "grab" : t === "eraser" ? "none" : t === "move" ? "move" : "crosshair";
+  cv.style.cursor = t === "hand" ? "grab" : t === "eraser" || t === "liquify" ? "none" : t === "move" ? "move" : t === "bucket" ? "cell" : "crosshair";
   if (t !== "select" && sel) { sel = null; dirty = true; }
   document.body.classList.toggle("seltool", t === "select"); syncSelBar();
   syncSliders(); req();
 }
-const cur = () => S.tool === "eraser" ? S.set.eraser : S.set[S.brush];
+const cur = () => ["eraser", "bucket", "liquify"].includes(S.tool) ? S.set[S.tool] : S.set[S.brush];
 const sizeToV = s => Math.sqrt((s - 1) / 199), vToSize = v => Math.round(1 + 199 * v * v);
 function syncSliders() {
   const c = cur(), hand = ["hand", "select", "move"].includes(S.tool);
@@ -1403,6 +1442,8 @@ function syncUI() {
 
 $$(".tool").forEach(b => b.addEventListener("click", () => {
   if (b.dataset.tool === "brush" && S.tool === "brush") return togglePop("#pBrushes");
+  if (b.dataset.tool === "bucket" && S.tool === "bucket") { syncToolPops(); return togglePop("#pBucket"); }
+  if (b.dataset.tool === "liquify" && S.tool === "liquify") { syncToolPops(); return togglePop("#pLiq"); }
   closePops(); setTool(b.dataset.tool);
 }));
 $("#tBrushes").addEventListener("click", () => togglePop("#pBrushes"));
@@ -1459,7 +1500,7 @@ addEventListener("keydown", e => {
   if ((k === "backspace" || k === "delete") && sel) { e.preventDefault(); delSel(); return; }
   if (k === "escape" && sel) { dropSel(); return; }
   if (k === "b") setTool("brush"); else if (k === "e") setTool("eraser"); else if (k === "h") setTool("hand");
-  else if (k === "s") setTool("select"); else if (k === "v") setTool("move");
+  else if (k === "s") setTool("select"); else if (k === "v") setTool("move"); else if (k === "k") setTool("bucket"); else if (k === "l") setTool("liquify");
   else if (k === "0") fitView();
   else if (k === "arrowleft") { e.preventDefault(); stop(); setFrame(doc.frame - 1); }
   else if (k === "arrowright") { e.preventDefault(); stop(); setFrame(doc.frame + 1); }
@@ -1967,7 +2008,10 @@ function drawHandles(H, col, pivot) {
   for (const p of [...H.corners, ...H.edges]) { ctx.fillRect(p[0] - 5, p[1] - 5, 10, 10); ctx.strokeRect(p[0] - 5, p[1] - 5, 10, 10); }
   ctx.beginPath(); ctx.arc(H.rot[0], H.rot[1], 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.arc(H.rot[0], H.rot[1], 4.5, -Math.PI * .9, Math.PI * .55); ctx.stroke();
-  if (pivot) { ctx.beginPath(); ctx.arc(pivot[0], pivot[1], 5, 0, Math.PI * 2); ctx.moveTo(pivot[0] - 9, pivot[1]); ctx.lineTo(pivot[0] + 9, pivot[1]); ctx.moveTo(pivot[0], pivot[1] - 9); ctx.lineTo(pivot[0], pivot[1] + 9); ctx.stroke(); }
+  if (pivot) {
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(pivot[0], pivot[1], 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pivot[0] - 13, pivot[1]); ctx.lineTo(pivot[0] + 13, pivot[1]); ctx.moveTo(pivot[0], pivot[1] - 13); ctx.lineTo(pivot[0], pivot[1] + 13); ctx.stroke();
+  }
   ctx.restore();
 }
 const snap15 = r => { const n = Math.round(r / 15) * 15; return Math.abs(r - n) < 3 ? n : r; };
@@ -2059,13 +2103,31 @@ function selUp(e) {
   if (S.selMode === "rect") { const a = d.scr[0], b = d.scr[d.scr.length - 1]; poly = [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]].map(([x, y]) => toLayer(l, x, y)); }
   const key = heldKey(l, doc.frame);
   if (!key || !key.strokes.length) { toast("No hay dibujo en este fotograma"); req(); return; }
-  const picked = key.strokes.filter(st => {
-    const P = st.pts, n = P.length / 3, step = Math.max(1, Math.floor(n / 40));
-    let a = 0, t = 0;
-    for (let i = 0; i < n; i += step) { t++; if (inPoly(poly, P[i * 3], P[i * 3 + 1])) a++; }
-    return a / t >= .5;
-  });
+  // strokes fully inside are taken whole; with "cortar" on, strokes crossing the line are split where they cross
+  const cut = S.selCut !== false, out = [], picked = [];
+  let split = false;
+  for (const st of key.strokes) {
+    const P = st.pts, n = P.length / 3, ins = new Array(n);
+    let cnt = 0;
+    for (let i = 0; i < n; i++) if ((ins[i] = inPoly(poly, P[i * 3], P[i * 3 + 1]))) cnt++;
+    if (!cnt) { out.push(st); continue; }
+    if (cnt === n) { out.push(st); picked.push(st); continue; }
+    if (!cut || BR[st.b].kind === "shape" || n < 3) { out.push(st); if (cnt / n >= .5) picked.push(st); continue; }
+    split = true;
+    for (let i = 0; i < n;) {
+      let j = i;
+      while (j + 1 < n && ins[j + 1] === ins[i]) j++;
+      const e = Math.min(j + 1, n - 1);
+      if (e > i) {
+        const ns = { ...st, pts: P.slice(i * 3, e * 3 + 3) };
+        if (st.tilt) ns.tilt = st.tilt.slice(i * 2, e * 2 + 2);
+        out.push(ns); if (ins[i]) picked.push(ns);
+      }
+      i = j + 1;
+    }
+  }
   if (!picked.length) { dropSel(); toast("No hay trazos dentro de la selección"); return; }
+  if (split) { const prev = snap(); key.strokes = out; pushUndo(prev); save(); }
   setSel(l, key, picked);
 }
 function selCenterM(sx, sy) { const [x0, y0, x1, y1] = sel.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; return new DOMMatrix().translate(cx, cy).scale(sx, sy).translate(-cx, -cy); }
@@ -2130,9 +2192,11 @@ function syncSelBar() {
   for (const id of ["#sDup", "#sCopy", "#sFlipH", "#sFlipV", "#sGroup", "#sDel"]) $(id).disabled = !on;
   $("#sPaste").disabled = !(clip && clip.length);
   $$("#selBar [data-sm]").forEach(b => b.classList.toggle("on", b.dataset.sm === (S.selMode || "lasso")));
+  $("#sCut").classList.toggle("on", S.selCut !== false);
 }
 $$("#selBar [data-sm]").forEach(b => b.addEventListener("click", () => { S.selMode = b.dataset.sm; syncSelBar(); save(); }));
 $("#sDup").addEventListener("click", () => dupSel());
+$("#sCut").addEventListener("click", () => { S.selCut = S.selCut === false; syncSelBar(); save(); toast(S.selCut ? "El lazo corta los trazos que cruza" : "El lazo toma trazos completos"); });
 $("#sCopy").addEventListener("click", () => copySel());
 $("#sPaste").addEventListener("click", () => pasteClip());
 $("#sFlipH").addEventListener("click", () => flipSel(true));
@@ -2184,14 +2248,28 @@ function moveDown(e, l) {
   if (l.lock) return toast("La capa está bloqueada");
   const H = moveHandles(l);
   if (!H) return toast("No hay nada en esta capa en este fotograma");
-  const h = hitHandle(H, e.clientX, e.clientY) || { k: "move" }, [wx, wy] = toWorld(e.clientX, e.clientY);
+  const nearPivot = Math.hypot(e.clientX - H.pivot[0], e.clientY - H.pivot[1]) < 16;
+  const h = nearPivot ? { k: "pivot" } : hitHandle(H, e.clientX, e.clientY) || { k: "move" }, [wx, wy] = toWorld(e.clientX, e.clientY);
   const X = ensureXf(l), v0 = curXf(l);
+  if (nearPivot) { xfDrag = { id: e.pointerId, touch: e.pointerType === "touch", l, h, X0: { px: X.px, py: X.py, keys: X.keys.map(k => ({ ...k })) }, inv: xfMat(l, v0).inverse(), b: layerBounds(l), sx: e.clientX, sy: e.clientY, prev: snap(), moved: false, hadXf: true }; return; }
   xfDrag = { id: e.pointerId, touch: e.pointerType === "touch", l, h, v0, s: [wx, wy], sx: e.clientX, sy: e.clientY, prev: snap(), moved: false, hadXf: X.keys.length > 0 };
 }
 function moveMove(e) {
-  const d = xfDrag, [wx, wy] = toWorld(e.clientX, e.clientY), v0 = d.v0, px = v0.x, py = v0.y;
+  const d = xfDrag, [wx, wy] = toWorld(e.clientX, e.clientY);
   if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
   d.moved = true;
+  if (d.h.k === "pivot") {
+    let q = d.inv.transformPoint({ x: wx, y: wy }), p = [q.x, q.y];
+    // snaps to the centre and corners of the content
+    if (d.b) {
+      const [x0, y0, x1, y1] = d.b, tol = 12 / view.z;
+      for (const c of [[(x0 + x1) / 2, (y0 + y1) / 2], [x0, y0], [x1, y0], [x1, y1], [x0, y1], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1], [x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2]]) if (Math.hypot(p[0] - c[0], p[1] - c[1]) < tol) { p = c; break; }
+    }
+    rebasePivot(d.l, d.X0, p); dirty = true; req();
+    if ($("#pXf").classList.contains("open")) syncXf();
+    return;
+  }
+  const v0 = d.v0, px = v0.x, py = v0.y;
   const keep = v => Math.sign(v || 1) * Math.max(.02, Math.abs(v)), round = v => Math.round(v * 1000) / 1000;
   if (d.h.k === "move") setXfKey(d.l, { x: Math.round(v0.x + wx - d.s[0]), y: Math.round(v0.y + wy - d.s[1]) });
   else if (d.h.k === "rot") setXfKey(d.l, { r: Math.round(snap15(v0.r + (Math.atan2(wy - py, wx - px) - Math.atan2(d.s[1] - py, d.s[0] - px)) * 180 / Math.PI)) });
@@ -2214,6 +2292,22 @@ function moveUp(e) {
   } else if (e.type !== "pointercancel" && (!gest || gest.max < 2)) openXf();
   req();
 }
+// moves the pivot without moving the drawing: every keyframe's position is corrected for its own rotation and size
+function rebasePivot(l, X0, p) {
+  const X = l.xf; X.px = Math.round(p[0] * 10) / 10; X.py = Math.round(p[1] * 10) / 10;
+  X.keys.forEach((k, i) => {
+    const o = X0.keys[i], a = o.r * Math.PI / 180, dx = (X.px - X0.px) * o.sx, dy = (X.py - X0.py) * o.sy;
+    k.x = o.x + dx * Math.cos(a) - dy * Math.sin(a); k.y = o.y + dx * Math.sin(a) + dy * Math.cos(a);
+  });
+}
+function centerPivot() {
+  const l = curLayer(), b = layerBounds(l);
+  if (!b) return toast("No hay contenido en este fotograma");
+  const X = ensureXf(l), prev = snap(), m = layerMat(l);
+  let c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+  rebasePivot(l, { px: X.px, py: X.py, keys: X.keys.map(k => ({ ...k })) }, c);
+  pushUndo(prev); dirty = true; req(); syncXf(); save(); toast("Pivote en el centro");
+}
 function drawXfKeys(c, l, y, act) {
   const ks = l.xf.keys, yy = y + ROW - 6;
   c.save();
@@ -2226,6 +2320,274 @@ function drawXfKeys(c, l, y, act) {
     c.fillStyle = on ? "#ff9500" : "#5ab0ff"; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#1c1c1c"; c.stroke();
   }
   c.restore();
+}
+
+// ----- easing pickers and curve editors for text -----
+function fillEaseSelect(sel) {
+  const u = S.easeUser || [];
+  const html = EASES.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")
+    + (u.length ? `<optgroup label="Mis curvas">${u.map((c, i) => `<option value="u:${i}">★ ${c.n.replace(/[<&]/g, "")}</option>`).join("")}</optgroup>` : "")
+    + `<option value="custom">Personalizada</option>`;
+  if (sel.dataset.h !== html) { sel.innerHTML = html; sel.dataset.h = html; }
+}
+const cbOfCurve = c => Array.isArray(c) ? c : EASE_CB[c] || EASE_CB.io;
+function curveE(c, t) { if (c === "hold") return t >= 1 ? 1 : 0; return t <= 0 ? 0 : t >= 1 ? 1 : bez(cbOfCurve(c), t); }
+function curveValue(c) {
+  if (!Array.isArray(c)) return c;
+  const i = (S.easeUser || []).findIndex(u => sameCb(u.cb, c));
+  return i >= 0 ? `u:${i}` : "custom";
+}
+// a small Bézier editor: get() gives the curve (or null when it doesn't apply), set(cb, done) stores it
+function curveEditor(cv, get, set) {
+  const geom = () => {
+    const w = cv.clientWidth || 300, h = cv.clientHeight || 110, r = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+    const X0 = 22, X1 = w - 22;
+    return { w, h, r, X: t => X0 + (X1 - X0) * t, Y: v => 8 + (CV.hi - v) / (CV.hi - CV.lo) * (h - 16), iX: x => (x - X0) / (X1 - X0), iY: y => CV.hi - (y - 8) / (h - 16) * (CV.hi - CV.lo) };
+  };
+  const draw = () => {
+    const c = get(), g = geom(), x = cv.getContext("2d");
+    cv.parentElement.classList.toggle("off", !c);
+    x.setTransform(g.r, 0, 0, g.r, 0, 0); x.clearRect(0, 0, g.w, g.h);
+    x.strokeStyle = "#3a3a3a"; x.lineWidth = 1; x.setLineDash([4, 4]);
+    for (const v of [0, 1]) { x.beginPath(); x.moveTo(g.X(0), g.Y(v)); x.lineTo(g.X(1), g.Y(v)); x.stroke(); }
+    x.setLineDash([]);
+    if (!c) return;
+    if (c === "hold") { x.strokeStyle = "#5ab0ff"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(g.X(0), g.Y(0)); x.lineTo(g.X(1), g.Y(0)); x.lineTo(g.X(1), g.Y(1)); x.stroke(); return; }
+    const cb = cbOfCurve(c), p1 = [g.X(cb[0]), g.Y(cb[1])], p2 = [g.X(cb[2]), g.Y(cb[3])];
+    x.strokeStyle = "#ff9500"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(g.X(0), g.Y(0)); x.lineTo(...p1); x.moveTo(g.X(1), g.Y(1)); x.lineTo(...p2); x.stroke();
+    x.strokeStyle = "#5ab0ff"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(g.X(0), g.Y(0)); x.bezierCurveTo(...p1, ...p2, g.X(1), g.Y(1)); x.stroke();
+    x.fillStyle = "#ff9500"; for (const q of [p1, p2]) { x.beginPath(); x.arc(q[0], q[1], 7, 0, Math.PI * 2); x.fill(); }
+  };
+  let d = null;
+  cv.addEventListener("pointerdown", e => {
+    const c = get();
+    if (!c || c === "hold") return;
+    const g = geom(), r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, cb = cbOfCurve(c);
+    d = { id: e.pointerId, h: Math.hypot(px - g.X(cb[0]), py - g.Y(cb[1])) <= Math.hypot(px - g.X(cb[2]), py - g.Y(cb[3])) ? 0 : 1, moved: false };
+    cv.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!d || d.id !== e.pointerId) return;
+    const g = geom(), r = cv.getBoundingClientRect(), cb = [...cbOfCurve(get())];
+    const tx = clamp(Math.round(g.iX(e.clientX - r.left) * 100) / 100, 0, 1), ty = clamp(Math.round(g.iY(e.clientY - r.top) * 100) / 100, -1, 2);
+    if (d.h === 0) { cb[0] = tx; cb[1] = ty; } else { cb[2] = tx; cb[3] = ty; }
+    d.moved = true; set(cb, false); draw();
+  });
+  const up = e => { if (!d || d.id !== e.pointerId) return; const m = d.moved; d = null; if (m) set(cbOfCurve(get()), true); };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  return { draw };
+}
+const textCurve = (key, anim) => curveEditor($(`#x${key === "cin" ? "Cin" : "Cout"}Cv`),
+  () => { const l = curLayer(), T = l && l.text; return T && T[anim] !== "none" && !(key === "cin" && T.ain === "scale") ? T[key] : null; },
+  (cb, done) => { const T = curLayer().text; editStart(); T[key] = cb; dirty = true; req(); $(key === "cin" ? "#xCin" : "#xCout").value = curveValue(cb); if (done) { editEnd(); syncText(); } });
+const textCurves = { cin: textCurve("cin", "ain"), cout: textCurve("cout", "aout") };
+for (const [id, key] of [["#xCin", "cin"], ["#xCout", "cout"]]) $(id).addEventListener("change", e => {
+  const T = curLayer().text, v = e.target.value;
+  if (!T) return;
+  const prev = snap();
+  T[key] = v.startsWith("u:") ? [...S.easeUser[+v.slice(2)].cb] : v === "custom" ? [...cbOfCurve(T[key])] : v;
+  pushUndo(prev); dirty = true; req(); syncText(); save();
+});
+
+// ----- bucket fill: floods the area under the finger in a raster of the frame, traces its outline and adds it as a vector fill shape -----
+function syncToolPops() {
+  $$("#pBucket [data-ba]").forEach(b => b.classList.toggle("on", (b.dataset.ba === "1") === !!S.bucketAll));
+  $$("#pLiq [data-lm]").forEach(b => b.classList.toggle("on", b.dataset.lm === (S.liqMode || "push")));
+}
+$$("#pBucket [data-ba]").forEach(b => b.addEventListener("click", () => { S.bucketAll = b.dataset.ba === "1"; syncToolPops(); save(); }));
+$$("#pLiq [data-lm]").forEach(b => b.addEventListener("click", () => { S.liqMode = b.dataset.lm; syncToolPops(); save(); }));
+function bucketAt(cx, cy) {
+  const l = curLayer(), [wx, wy] = toWorld(cx, cy);
+  if (wx < 0 || wy < 0 || wx >= doc.w || wy >= doc.h) return toast("Toca dentro del encuadre");
+  const k = Math.min(1, 1600 / Math.max(doc.w, doc.h)), W = Math.max(1, Math.round(doc.w * k)), H = Math.max(1, Math.round(doc.h * k));
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.setTransform(k, 0, 0, k, 0, 0); offscreen = true;
+  try {
+    if (S.bucketAll) renderScene(x);
+    else { const v = xfAt(l, doc.frame), m = v && xfMat(l, v), kk = heldKey(l, doc.frame); if (kk) paintLayer(x, l, v, m, y => drawKey(y, kk)); }
+  } finally { offscreen = false; }
+  const A = x.getImageData(0, 0, W, H).data, N = W * H, wall = new Uint8Array(N);
+  for (let i = 0; i < N; i++) wall[i] = A[i * 4 + 3] > 50 ? 1 : 0;
+  // close gaps: grow the lines by the gap size (chamfer distance), fill, then grow the fill back under the lines
+  const gap = Math.round(S.set.bucket.size * k), dist = chamfer(wall, W, H), grown = new Uint8Array(N);
+  for (let i = 0; i < N; i++) grown[i] = dist[i] <= gap ? 1 : 0;
+  const sx = Math.floor(wx * k), sy = Math.floor(wy * k), s0 = sy * W + sx;
+  if (grown[s0]) return toast(wall[s0] ? "Toca dentro de un área, no sobre la línea" : "Ese hueco es muy estrecho: baja el tamaño (cerrar huecos)");
+  const fill = new Uint8Array(N), stack = new Int32Array(N); let sp = 0, count = 0;
+  stack[sp++] = s0; fill[s0] = 1;
+  while (sp) {
+    const p = stack[--sp], px = p % W; count++;
+    if (px > 0 && !fill[p - 1] && !grown[p - 1]) { fill[p - 1] = 1; stack[sp++] = p - 1; }
+    if (px < W - 1 && !fill[p + 1] && !grown[p + 1]) { fill[p + 1] = 1; stack[sp++] = p + 1; }
+    if (p >= W && !fill[p - W] && !grown[p - W]) { fill[p - W] = 1; stack[sp++] = p - W; }
+    if (p < N - W && !fill[p + W] && !grown[p + W]) { fill[p + W] = 1; stack[sp++] = p + W; }
+  }
+  if (count > N * .97) return toast("El área no está cerrada: todo el encuadre se rellenaría. Sube el tamaño para cerrar huecos");
+  const fd = chamfer(fill, W, H), solid = new Uint8Array(N), reach = gap + 2;
+  for (let i = 0; i < N; i++) solid[i] = fd[i] <= reach && (fill[i] || wall[i] || grown[i]) ? 1 : 0;
+  const outline = traceOutline(solid, W, H, s0);
+  if (!outline || outline.length < 6) return toast("No se pudo rellenar esa área");
+  const pts = simplify(outline, .6), m = layerMat(l), inv = m ? m.inverse() : null, flat = [];
+  for (let i = 0; i < pts.length; i += 2) {
+    let px = pts[i] / k, py = pts[i + 1] / k;
+    if (inv) { const q = inv.transformPoint({ x: px, y: py }); px = q.x; py = q.y; }
+    flat.push(Math.round(px * 100) / 100, Math.round(py * 100) / 100, 1);
+  }
+  const prev = snap();
+  let key = heldKey(l, doc.frame);
+  if (!key) { key = { f: doc.frame, strokes: [] }; l.keys.push(key); sortKeys(l); }
+  addRecent(S.color);
+  key.strokes = [{ b: "shape", c: S.color, s: 1, o: S.set.bucket.op, g: 1, seed: Math.floor(Math.random() * 1000), pts: flat }, ...key.strokes];
+  pushUndo(prev); dirty = true; req(); save(); tlDirty();
+}
+// distance (in pixels, 3-4 chamfer / 3) from every pixel to the nearest set pixel of m
+function chamfer(m, W, H) {
+  const N = W * H, d = new Float32Array(N), BIG = 1e9;
+  for (let i = 0; i < N; i++) d[i] = m[i] ? 0 : BIG;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; let v = d[i];
+    if (x > 0) v = Math.min(v, d[i - 1] + 3);
+    if (y > 0) { v = Math.min(v, d[i - W] + 3); if (x > 0) v = Math.min(v, d[i - W - 1] + 4); if (x < W - 1) v = Math.min(v, d[i - W + 1] + 4); }
+    d[i] = v;
+  }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+    const i = y * W + x; let v = d[i];
+    if (x < W - 1) v = Math.min(v, d[i + 1] + 3);
+    if (y < H - 1) { v = Math.min(v, d[i + W] + 3); if (x < W - 1) v = Math.min(v, d[i + W + 1] + 4); if (x > 0) v = Math.min(v, d[i + W - 1] + 4); }
+    d[i] = v;
+  }
+  for (let i = 0; i < N; i++) d[i] /= 3;
+  return d;
+}
+// outer boundary (pixel corners) of the region of m containing pixel s0, as [x,y,x,y,...]
+function traceOutline(m, W, H, s0) {
+  // the connected piece holding the seed, so islands inside it can't be mistaken for its edge
+  const N = W * H, comp = new Uint8Array(N), st = new Int32Array(N); let sp = 0, first = s0;
+  st[sp++] = s0; comp[s0] = 1;
+  while (sp) {
+    const p = st[--sp], px = p % W;
+    if (p < first) first = p;
+    if (px > 0 && m[p - 1] && !comp[p - 1]) { comp[p - 1] = 1; st[sp++] = p - 1; }
+    if (px < W - 1 && m[p + 1] && !comp[p + 1]) { comp[p + 1] = 1; st[sp++] = p + 1; }
+    if (p >= W && m[p - W] && !comp[p - W]) { comp[p - W] = 1; st[sp++] = p - W; }
+    if (p < N - W && m[p + W] && !comp[p + W]) { comp[p + W] = 1; st[sp++] = p + W; }
+  }
+  const on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && comp[y * W + x] === 1;
+  // start at its top-left pixel and follow the outer boundary (Moore neighbourhood)
+  let x = first % W, y = Math.floor(first / W);
+  const dirs = [[-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1]];
+  const start = [x, y], out = [x + .5, y + .5];
+  let dir = 0, cx = x, cy = y, guard = 0;
+  // back-tracking direction starts at the west (the empty pixel we came from)
+  do {
+    let found = false;
+    for (let t = 0; t < 8; t++) {
+      const di = (dir + t) % 8, nx = cx + dirs[di][0], ny = cy + dirs[di][1];
+      if (on(nx, ny)) { cx = nx; cy = ny; dir = (di + 6) % 8; found = true; break; }
+    }
+    if (!found) break;
+    out.push(cx + .5, cy + .5);
+    if (++guard > W * H * 2) break;
+  } while (!(cx === start[0] && cy === start[1]));
+  return out;
+}
+// Ramer–Douglas–Peucker on a closed [x,y,...] loop: split at the point farthest from the start, simplify both halves
+function simplify(p, eps) {
+  const n = p.length / 2;
+  if (n < 4) return p;
+  let far = 0, fd = -1;
+  for (let i = 1; i < n; i++) { const d = (p[i * 2] - p[0]) ** 2 + (p[i * 2 + 1] - p[1]) ** 2; if (d > fd) { fd = d; far = i; } }
+  const a = simplifyOpen(p.slice(0, far * 2 + 2), eps), b = simplifyOpen(p.slice(far * 2), eps);
+  return [...a, ...b.slice(2)];
+}
+function simplifyOpen(p, eps) {
+  const n = p.length / 2;
+  if (n < 4) return p;
+  const keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1;
+  const st = [[0, n - 1]];
+  while (st.length) {
+    const [a, b] = st.pop(), ax = p[a * 2], ay = p[a * 2 + 1], bx = p[b * 2], by = p[b * 2 + 1], L = Math.hypot(bx - ax, by - ay) || 1;
+    let md = 0, mi = -1;
+    for (let i = a + 1; i < b; i++) { const dd = Math.abs((bx - ax) * (ay - p[i * 2 + 1]) - (ax - p[i * 2]) * (by - ay)) / L; if (dd > md) { md = dd; mi = i; } }
+    if (md > eps && mi > 0) { keep[mi] = 1; st.push([a, mi], [mi, b]); }
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) if (keep[i]) out.push(p[i * 2], p[i * 2 + 1]);
+  return out;
+}
+
+// ----- liquify: warps the stroke points under the brush (push, grow, shrink, twirl) -----
+function liqDown(e) {
+  if (!canEdit()) return;
+  const l = curLayer(), key = heldKey(l, doc.frame);
+  if (!key || !key.strokes.length) return toast("No hay dibujo que licuar en este fotograma");
+  const [lx, ly] = toLayer(l, e.clientX, e.clientY), m = layerMat(l);
+  liq = { id: e.pointerId, touch: e.pointerType === "touch", l, key, prev: snap(), last: [lx, ly], own: new Set(), changed: false, ls: m ? matScale(m) : 1 };
+  cursor = { x: e.clientX, y: e.clientY };
+  liqApply(lx, ly, 0, 0);
+}
+function liqMove(e) {
+  const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  for (const ev of list.length ? list : [e]) {
+    const [lx, ly] = toLayer(liq.l, ev.clientX, ev.clientY);
+    liqApply(lx, ly, lx - liq.last[0], ly - liq.last[1]);
+    liq.last = [lx, ly];
+  }
+  cursor = { x: e.clientX, y: e.clientY };
+}
+function liqUp(e) {
+  const d = liq; liq = null;
+  if (d.changed) { if (e.type === "pointercancel" && d.touch) restore(d.prev); else { pushUndo(d.prev); save(); } }
+  req();
+}
+// the first time a gesture touches a stroke it gets its own copy, with extra points so it bends smoothly
+function liqOwn(st, maxSeg) {
+  const P = st.pts, n = P.length / 3, pts = [], tilt = st.tilt ? [] : null;
+  for (let i = 0; i < n; i++) {
+    if (i) {
+      const x0 = P[i * 3 - 3], y0 = P[i * 3 - 2], x1 = P[i * 3], y1 = P[i * 3 + 1], steps = Math.min(32, Math.floor(Math.hypot(x1 - x0, y1 - y0) / maxSeg));
+      for (let s = 1; s <= steps; s++) {
+        const t = s / (steps + 1);
+        pts.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, P[i * 3 - 1] + (P[i * 3 + 2] - P[i * 3 - 1]) * t);
+        if (tilt) tilt.push(st.tilt[i * 2 - 2] + (st.tilt[i * 2] - st.tilt[i * 2 - 2]) * t, st.tilt[i * 2 - 1]);
+      }
+    }
+    pts.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+    if (tilt) tilt.push(st.tilt[i * 2], st.tilt[i * 2 + 1]);
+  }
+  return { ...st, pts, ...(tilt ? { tilt } : {}) };
+}
+function liqApply(cx, cy, dx, dy) {
+  const d = liq, R = S.set.liquify.size / 2 / view.z / d.ls, k = S.set.liquify.op, mode = S.liqMode || "push";
+  if (mode === "push" && !dx && !dy) return;
+  let changed = false;
+  d.key.strokes = d.key.strokes.map(st => {
+    const bb = bbox(st);
+    if (cx < bb[0] - R || cx > bb[2] + R || cy < bb[1] - R || cy > bb[3] + R) return st;
+    let s2 = st;
+    if (!d.own.has(st)) {
+      // only copy strokes that really have a point under the brush
+      const P = st.pts; let near = false;
+      for (let i = 0; i < P.length && !near; i += 3) near = (P[i] - cx) ** 2 + (P[i + 1] - cy) ** 2 < R * R * 1.5;
+      if (!near && Math.hypot(bb[2] - bb[0], bb[3] - bb[1]) < R) return st;
+      s2 = liqOwn(st, R / 6); d.own.add(s2);
+    }
+    const P = s2.pts; let hit = false;
+    for (let i = 0; i < P.length; i += 3) {
+      const ox = P[i] - cx, oy = P[i + 1] - cy, r2 = ox * ox + oy * oy;
+      if (r2 >= R * R) continue;
+      const w = (1 - r2 / (R * R)) ** 2 * k, r = Math.sqrt(r2) || 1e-6;
+      if (mode === "push") { P[i] += dx * w; P[i + 1] += dy * w; }
+      else if (mode === "grow" || mode === "shrink") { const g = (mode === "grow" ? 1 : -1) * w * R * .06; P[i] += ox / r * g; P[i + 1] += oy / r * g; }
+      else { const a = w * .12, cs = Math.cos(a), sn = Math.sin(a); P[i] = cx + ox * cs - oy * sn; P[i + 1] = cy + ox * sn + oy * cs; }
+      hit = true;
+    }
+    if (hit) { paths.delete(s2); boxes.delete(s2); changed = true; }
+    return s2;
+  });
+  if (changed) { d.changed = true; dirty = true; req(); }
 }
 
 // ----- the motion panel -----
@@ -2346,6 +2708,7 @@ function syncXf() {
   $("#fNote").textContent = !keys.length ? "Sin animación todavía. Pon un keyframe aquí, ve a otro fotograma y cambia la posición, el giro o el tamaño: el movimiento entre los dos se calcula solo."
     : here ? `Keyframe en el fotograma ${doc.frame + 1}. Los puntos azules de la línea de tiempo son los keyframes de movimiento: arrástralos para cambiar el tiempo.`
     : "Entre keyframes: lo que ves está calculado. Si cambias algo aquí se crea un keyframe nuevo en este fotograma.";
+  $("#fNote").textContent += " El círculo con cruz es el pivote: arrástralo para girar y escalar desde otro punto.";
 }
 const xfEdit = fn => e => { const l = curLayer(); if (!l || l.ref) return; editStart(); fn(l, e); syncXf(); save(); };
 $("#fX").addEventListener("input", xfEdit((l, e) => setXfKey(l, { x: +e.target.value })));
@@ -2379,6 +2742,7 @@ $("#fClear").addEventListener("click", () => {
   const prev = snap(); l.xf.keys = []; pushUndo(prev); dirty = true; req(); tlDirty(); syncXf(); save();
 });
 $("#lXf").addEventListener("click", () => openXf());
+$("#fPivot").addEventListener("click", () => centerPivot());
 $("#lUngroup").addEventListener("click", () => ungroup());
 
 // ---------- text layers ----------
@@ -2416,6 +2780,10 @@ function syncText() {
   $("#xIn").value = T.ain; $("#xOut").value = T.aout;
   $("#xDin").value = T.din; $("#oXDin").textContent = `${T.din} f`; $("#xDout").value = T.dout; $("#oXDout").textContent = `${T.dout} f`;
   $("#xDin").disabled = T.ain === "none"; $("#xDout").disabled = T.aout === "none";
+  fillEaseSelect($("#xCin")); fillEaseSelect($("#xCout"));
+  $("#xCin").value = curveValue(T.cin); $("#xCout").value = curveValue(T.cout);
+  $("#xCin").disabled = T.ain === "none" || T.ain === "scale"; $("#xCout").disabled = T.aout === "none";
+  requestAnimationFrame(() => { textCurves.cin.draw(); textCurves.cout.draw(); });
   $("#xRange").textContent = `Se ve del fotograma ${T.f0 + 1} al ${T.f1 + 1}. En la línea de tiempo arrastra su barra para moverla, o sus bordes para cambiar cuándo empieza y termina.`;
 }
 // one undo step per gesture: sliders and typing finish on "change", buttons and menus at once
