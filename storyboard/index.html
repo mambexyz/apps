@@ -22,14 +22,14 @@
 --tl-keysel:#ffd36b;--tl-keyedge:#fff;--tl-shade:rgba(0,0,0,.4);--tl-shade2:rgba(0,0,0,.28);--tl-head:#ff4d4d;--tl-cam:#a970ff;--dimcam:rgba(20,20,20,.36);
 --r:14px;--r-sm:10px;--r-xs:8px;--sp:8px;--fs:15px;--fs-sm:13px;--fs-xs:11px}
 :root[data-theme=papel]{color-scheme:light;
---bg:#e9e4d9;--panel:rgba(251,248,242,.96);--p2:#efe9de;--line:#dcd3c4;--ink:#2a2622;--dim:#7b7367;--acc:#c4501b;--onacc:#fff;
+--bg:#e9e4d9;--panel:rgba(251,248,242,.96);--p2:#efe9de;--line:#dcd3c4;--ink:#2a2622;--dim:#655c50;--acc:#a8400f;--onacc:#fff;
 --bar:#f2ede3;--rowsep:#e6dfd1;--sel:#f7e4d6;--side:#f7f3ec;--card:#fffdf8;--track:#d6cdbd;--knob:#fff;--knobsh:0 1px 4px rgba(60,40,20,.35);
 --danger:#b42318;--dangerbg:#f9d9d4;--dangerink:#7a1a10;--tip:#2a2622;--tipink:#fff;--mute:#8f877b;--hink:#4a443d;--trsel:#dcecea;--trink:#0d676b;
 --curve:#f4f0e8;--glass:rgba(251,248,242,.85);--shadow:rgba(70,50,20,.18);--ring:rgba(0,0,0,.18);
 --tl-ruler:#f1ebe0;--tl-row:#f8f5ef;--tl-sep:#e6dfd1;--tl-t1:#8f877b;--tl-t2:#bcb3a4;--tl-t3:#d9d0c1;--tl-txt:#5d564d;--tl-off:#b7ae9f;--tl-lab:#5d564d;
 --tl-keysel:#e0a000;--tl-keyedge:#2a2622;--tl-shade:rgba(90,70,30,.11);--tl-shade2:rgba(90,70,30,.07);--tl-head:#d92d20;--tl-cam:#7b4dd8;--dimcam:rgba(110,90,60,.2)}
 :root[data-theme=tinta]{color-scheme:dark;
---bg:#000;--panel:rgba(8,8,8,.95);--p2:#151515;--line:#242424;--ink:#f2f2f2;--dim:#858585;--acc:#ff4530;--onacc:#fff;
+--bg:#000;--panel:rgba(8,8,8,.95);--p2:#151515;--line:#242424;--ink:#f2f2f2;--dim:#8f8f8f;--acc:#ff4530;--onacc:#000;
 --bar:#0a0a0a;--rowsep:#000;--sel:#1c1c1c;--side:#070707;--card:#101010;--track:#333;--knob:#fff;--knobsh:none;
 --danger:#ff7b6b;--dangerbg:#3a0d0d;--dangerink:#ffd0d0;--tip:#f2f2f2;--tipink:#000;--mute:#666;--hink:#cfcfcf;--trsel:#1c1c1c;--trink:#fff;
 --curve:#080808;--glass:rgba(0,0,0,.75);--shadow:rgba(0,0,0,.8);--ring:rgba(255,255,255,.22);
@@ -58,7 +58,8 @@ svg{display:block}
 .top{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));height:54px;display:flex;align-items:center;gap:4px;padding:0 var(--sp);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);transition:transform .25s,opacity .25s;z-index:5}
 .title{font-weight:650;padding:0 8px 0 4px;white-space:nowrap}
 .title small{color:var(--dim);font-weight:400;margin-left:6px}
-button.title{height:44px;border-radius:11px;font-size:15px}
+button.title{height:44px;border-radius:11px;font-size:15px;display:flex;align-items:center;max-width:260px;overflow:hidden;flex:0 1 auto}
+#projT,#projName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#projName{flex:0 1 auto;margin-right:4px}#projT{flex:0 1 auto}
 button.title:hover{background:var(--p2)}
 #pProj{left:max(10px,env(safe-area-inset-left));right:auto;width:300px}
 #pProj .tb{width:100%;height:42px;margin-top:8px;text-align:left;font-size:14px}
@@ -150,12 +151,12 @@ select{font:inherit;font-size:13px;color:var(--ink);background:var(--p2);border:
 .stp{display:flex;align-items:center;gap:2px;background:var(--p2);border-radius:10px;height:36px;padding:0 4px 0 10px;font-size:13px;color:var(--dim);flex:none;white-space:nowrap}
 .stp button{width:30px;height:30px;border-radius:8px;font-size:17px;color:var(--ink)}
 .stp b{color:var(--ink);min-width:36px;text-align:center;font-weight:600}
-.tlb{display:grid;grid-template-columns:180px minmax(0,1fr);border-top:1px solid var(--line)}
+.tlb{display:grid;grid-template-columns:200px minmax(0,1fr);border-top:1px solid var(--line)}
 .tl.fold .tlb{display:none}
 .tl.fold #tlFold svg{transform:rotate(180deg)}
 .lcol{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.lhead{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 12px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);background:var(--bar);flex:none}
-.lhead button{height:24px;padding:0 8px;border-radius:6px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--acc)}
+.lhead{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 12px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);background:var(--bar);flex:none}
+.lhead button{height:28px;padding:0 8px;border-radius:6px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--acc)}
 .llist{overflow-y:auto;flex:1;min-height:0;scrollbar-width:none}
 .llist::-webkit-scrollbar{display:none}
 .lr{height:34px;display:flex;align-items:center;gap:2px;padding:0 2px;border-bottom:1px solid var(--rowsep);font-size:13px;cursor:pointer}
@@ -214,7 +215,7 @@ body.clean #show,body.clean #fit2{display:grid}
 #countIn b{font:800 min(34vw,260px)/1 -apple-system,system-ui,sans-serif;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.55);background:rgba(224,83,61,.82);border-radius:50%;width:1.4em;height:1.4em;display:grid;place-items:center;animation:cin .9s ease-out both}
 @keyframes cin{from{transform:scale(1.25);opacity:0}25%{opacity:1}to{transform:scale(.92);opacity:.9}}
 #llist .ln.gdim{opacity:.45}
-#toast{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 8px);transform:translate(-50%,20px);background:var(--tip);color:var(--tipink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(var(--tlh,0px) + max(16px,env(safe-area-inset-bottom)) + 8px);transform:translate(-50%,20px);background:var(--tip);color:var(--tipink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast{z-index:80}
 /* home */
@@ -323,18 +324,16 @@ body.clean #camHud{display:none}
 .hcard.film .th{outline:2px solid #2f8f8a;outline-offset:-2px}
 #bHome{width:44px}
 @media (max-width:820px){.title small{display:none}}
-@media (max-width:1240px){#meter i{display:none}}
+@media (max-width:1240px){#meter i{display:none}#mdev{display:none}#meter{padding:0 10px;gap:6px}#meter::before{content:"✎";font-size:15px;color:var(--dim)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Modo Foco: barra flotante solo iconos, línea de tiempo mínima, lo raro en ⋯ */
-#tlMore{display:none}
-:root.focus #tlMore{display:grid}
 :root.focus .top{left:50%;right:auto;translate:-50% 0;max-width:calc(100% - 16px);width:max-content;height:52px;border-radius:26px;padding:0 4px;gap:0;overflow-x:auto;scrollbar-width:none}
 :root.focus .top::-webkit-scrollbar{display:none}
 :root.focus .top .sep,:root.focus .top .sp,:root.focus #meter{display:none}
 :root.focus .top .ib{border-radius:50%}
 :root.focus #tProj>*{display:none}
-:root.focus #tProj{font-size:0;width:44px;padding:0;display:grid;place-items:center;flex:none}
+:root.focus #tProj{font-size:0;width:44px;max-width:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
 :root.focus #tProj::before{content:"";width:18px;height:12px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
 :root.focus .tlh{height:48px;padding:0 4px;gap:2px}
 :root.focus .tlh .sep{display:none}
@@ -495,7 +494,7 @@ body.clean #camHud{display:none}
     <select id="step" aria-label="Separación entre dibujos nuevos"><option value="1">a unos</option><option value="2">a doses</option><option value="3">a treses</option><option value="4">a cuatros</option></select>
     <span class="stp">Duración<button id="lenM" aria-label="Menos duración">−</button><b id="lenV"></b><button id="lenP" aria-label="Más duración">+</button></span>
     <span class="sp"></span>
-    <button class="ib sm" id="tlMore" title="Más: bucle, rango, cebolla, fps, duración, zoom" aria-label="Más opciones de la línea de tiempo"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+    <button class="ib sm" id="tlMore" title="Más: duración, separación, zoom y (en Foco) bucle, rango, cebolla, fps" aria-label="Más opciones de la línea de tiempo"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     <button class="ib sm" id="zOut" title="Alejar la línea de tiempo" aria-label="Alejar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg></button>
     <button class="ib sm" id="zIn" title="Acercar la línea de tiempo" aria-label="Acercar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
   </div>
@@ -2975,6 +2974,7 @@ $("#tlFold").addEventListener("click", () => { closePops(); $("#tl").classList.t
 // ---- apariencia: temas + Modo Foco (guardado aparte de los proyectos) ----
 const UI = (() => { try { return JSON.parse(localStorage.getItem("storyboard-ui")) || {}; } catch (e) { return {}; } })();
 const MORE_IDS = ["loopB", "rIn", "rOn", "rOut", "autoB", "kSelB", "onionB", "fps", "step", "lenV", "zOut", "zIn"];
+const MORE_BASE = ["step", "lenV", "zOut", "zIn"];  // fuera de Foco no caben en un iPad de 11": van siempre en ⋯
 const moreHome = new Map();
 function saveUI() { try { localStorage.setItem("storyboard-ui", JSON.stringify(UI)); } catch (e) {} }
 const mqLight = matchMedia("(prefers-color-scheme: light)");
@@ -2993,14 +2993,13 @@ function applyFocus() {
   const on = !!UI.focus, box = $("#moreBox");
   document.documentElement.classList.toggle("focus", on);
   $("#uiFocusSw").classList.toggle("on", on);
+  const want = on ? MORE_IDS : MORE_BASE, node = id => { const el = $("#" + id); return el && id === "lenV" ? el.parentElement : el; };
+  // todo vuelve a su sitio y luego entra en ⋯ en el orden de MORE_IDS
+  for (const [id, ph] of moreHome) { const el = node(id); if (el) ph.replaceWith(el); moreHome.delete(id); }
   for (const id of MORE_IDS) {
-    let el = $("#" + id); if (!el) continue;
-    if (id === "lenV") el = el.parentElement;
-    if (on && el.parentElement !== box) {
-      const ph = document.createComment("more:" + id); el.before(ph); moreHome.set(id, ph); box.appendChild(el);
-    } else if (!on && moreHome.has(id)) {
-      const ph = moreHome.get(id); ph.replaceWith(el); moreHome.delete(id);
-    }
+    if (!want.includes(id)) continue;
+    const el = node(id); if (!el) continue;
+    const ph = document.createComment("more:" + id); el.before(ph); moreHome.set(id, ph); box.appendChild(el);
   }
   if (on && !document.body.classList.contains("home")) $("#tl").classList.add("fold");
   if (!on) $("#pMore").classList.remove("open");
@@ -3013,14 +3012,13 @@ $(".tlh .tc").addEventListener("click", () => {
   if (!document.documentElement.classList.contains("focus") || document.body.classList.contains("sf")) return;
   closePops(); $("#tl").classList.toggle("fold"); updVar();
 });
-// mantener pulsado un botón muestra su nombre (en Modo Foco los iconos van sin texto)
+// mantener pulsado un botón muestra su nombre (con el dedo o el Pencil; los iconos van sin texto)
 {
   const tip = $("#lpTip"); let lpT = 0, lpShown = false;
   const hide = () => { clearTimeout(lpT); tip.classList.remove("on"); };
   document.addEventListener("pointerdown", e => {
     lpShown = false;
-    if (!document.documentElement.classList.contains("focus")) return;
-    const b = e.target.closest(".top button, .tlh button, #side button"); if (!b) return;
+    const b = e.target.closest(".top button, .tlh button, #side button, .lhead button, #pMore button"); if (!b) return;
     const label = b.getAttribute("aria-label") || b.title; if (!label) return;
     clearTimeout(lpT);
     lpT = setTimeout(() => {
@@ -3033,8 +3031,8 @@ $(".tlh .tc").addEventListener("click", () => {
   }, true);
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) document.addEventListener(ev, () => { clearTimeout(lpT); if (lpShown) setTimeout(hide, 700); }, true);
   // a long press only shows the name; it doesn't also press the button
-  document.addEventListener("click", e => { if (lpShown && e.target.closest(".top button, .tlh button, #side button")) { e.stopPropagation(); e.preventDefault(); lpShown = false; } }, true);
-  document.addEventListener("contextmenu", e => { if (document.documentElement.classList.contains("focus") && e.target.closest(".top, .tlh, #side")) e.preventDefault(); }, true);
+  document.addEventListener("click", e => { if (lpShown && e.target.closest(".top button, .tlh button, #side button, .lhead button, #pMore button")) { e.stopPropagation(); e.preventDefault(); lpShown = false; } }, true);
+  document.addEventListener("contextmenu", e => { if (e.target.closest(".top, .tlh, #side, .lhead, #pMore")) e.preventDefault(); }, true);
 }
 applyTheme(); applyFocus();
 $("#onionB").addEventListener("click", () => togglePop("#pOnion"));
