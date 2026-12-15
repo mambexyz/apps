@@ -435,6 +435,7 @@ body.clean #camHud{display:none}
   <div class="row" id="lDpRow" title="Parallax con la cámara: 0 se queda fija al cuadro, menos de 100 % es fondo lejano, más de 100 % es primer plano"><span>Profundidad</span><input type="range" id="lDp" min="0" max="2" step="0.05"><output id="oLDp"></output></div>
   <div class="btnrow"><button class="tb" id="lUp">Subir</button><button class="tb" id="lDown">Bajar</button><button class="tb danger" id="lDel">Borrar capa</button></div>
   <div class="btnrow"><button class="tb" id="lXf">Movimiento…</button><button class="tb" id="lUngroup">Desagrupar</button></div>
+  <div class="row" id="lParRow" title="La capa sigue el movimiento, giro y escala de otra capa"><span>Sigue a</span><select id="lPar"></select><output></output></div>
   <div id="lMaskBox">
     <h3 style="margin-top:14px">Recorte y máscara</h3>
     <div class="btnrow"><button class="tb" id="lClip" title="Esta capa solo se ve donde hay dibujo en la capa de abajo">↳ Recortar a la de abajo</button></div>
@@ -775,6 +776,8 @@ function docFrom(D) {
         ...(l.text && typeof l.text === "object" ? { text: textFrom(l.text) } : {}),
         ...(l.xf && typeof l.xf === "object" ? { xf: xfFrom(l.xf) } : {}),
         ...(l.grp ? { grp: true } : {}),
+        ...(l.par != null && Number.isFinite(+l.par) ? { par: +l.par } : {}),
+        ...(Array.isArray(l.pof) && l.pof.length === 6 && l.pof.every(v => Number.isFinite(+v)) ? { pof: l.pof.map(Number) } : {}),
         ...(l.dp != null && Number.isFinite(+l.dp) && +l.dp !== 1 ? { dp: clampv(+l.dp, 0, 3) } : {}),
         ...(l.wg && typeof l.wg === "object" && +l.wg.a > 0 ? { wg: { a: clampv(num(l.wg.a, 3), 0, 40), n: clampv(Math.round(num(l.wg.n, 2)), 1, 12), w: clampv(num(l.wg.w, 60), 3, 600), ...(l.wg.t === "r" ? { t: "r" } : {}) } } : {}),
         ...(l.clip ? { clip: true } : {}), ...(l.mk ? { mk: true } : {}), ...(l.mki ? { mki: true } : {}),
@@ -1199,8 +1202,9 @@ function drawL(c, l, cam, fx) {
     const px = Math.sqrt(Math.abs(c.getTransform().a * c.getTransform().d - c.getTransform().b * c.getTransform().c));
     return composite(c, 1, x => drawL(x, l, cam), t => applyFx(t, fx.F, a, px));
   }
-  if (cm) { c.save(); c.transform(cm.a, cm.b, cm.c, cm.d, cm.e, cm.f); }
-  try { renderLayer(c, l); } finally { if (cm) c.restore(); }
+  const pb = parM(l), M = cm ? (pb ? cm.multiply(pb) : cm) : pb;
+  if (M) { c.save(); c.transform(M.a, M.b, M.c, M.d, M.e, M.f); }
+  try { renderLayer(c, l); } finally { if (M) c.restore(); }
 }
 // the depth look shows wherever the picture is seen through the camera
 const fxOn = () => { const F = doc.cam && doc.cam.fx; return !!F && doc.kind !== "frame" && (F.bl > 0 || F.sa > 0 || F.va > 0 || F.op > 0); };
@@ -1243,8 +1247,36 @@ let camLook = false, camDrag = null, camHandles = null;
 const CAM_REST = () => ({ x: doc.w / 2, y: doc.h / 2, r: 0, sx: 1, sy: 1, o: 1, tc: "#ff9500", ta: 0, e: "io" });
 const camAt = f => doc.cam && doc.cam.keys.length ? xfAt({ xf: doc.cam }, f) : null;
 const camUse = () => !!(doc.cam && doc.cam.keys.length && doc.kind !== "frame");
-// what the camera does to a layer right now (null: no camera); a layer the camera has passed maps as if at rest
-function camL(l) { if (!camUse()) return null; return camMatD(camAt(doc.frame), l.dp ?? 1) || null; }
+// ----- parenting: a layer follows the motion of another layer -----
+// a child's picture = parent's whole placement · offset taken when it was parented · its own motion
+let parSrc = null;
+const parOf = l => l.par != null ? (parSrc || doc.layers).find(q => q.id === l.par && q !== l && !q.ref && !q.vt) || null : null;
+function parM(l, f = doc.frame, d = 0) {
+  const p = d < 12 ? parOf(l) : null;
+  let m = p ? worldM(p, f, d + 1) : null;
+  if (l.pof) { const o = new DOMMatrix(l.pof); m = m ? m.multiply(o) : o; }
+  return m;
+}
+function worldM(l, f = doc.frame, d = 0) { const b = parM(l, f, d), m = layerMat(l, f); return b ? (m ? b.multiply(m) : b) : m; }
+const isIdM = m => Math.abs(m.a - 1) < 1e-6 && Math.abs(m.b) < 1e-6 && Math.abs(m.c) < 1e-6 && Math.abs(m.d - 1) < 1e-6 && Math.abs(m.e) < 1e-4 && Math.abs(m.f) < 1e-4;
+// changes the parent and keeps the layer where it is seen on this frame
+function reparent(l, pid) {
+  const before = parM(l);
+  if (pid == null) delete l.par; else l.par = pid;
+  delete l.pof;
+  const now = parM(l), inv = now ? now.inverse() : null;
+  const o = before ? (inv ? inv.multiply(before) : before) : inv;
+  if (o && [o.a, o.b, o.c, o.d, o.e, o.f].every(Number.isFinite) && !isIdM(o)) l.pof = [o.a, o.b, o.c, o.d, o.e, o.f].map(v => Math.round(v * 1e6) / 1e6);
+}
+// is q l itself or hangs from it?
+const hangsFrom = (q, l) => { for (let i = 0; q && i < 14; i++, q = parOf(q)) if (q === l) return true; return false; };
+// what the camera and the parents do to a layer right now (null: nothing); a layer the camera has passed maps as if at rest
+function camL(l) {
+  const b = parM(l);
+  if (!camUse()) return b;
+  const c = camMatD(camAt(doc.frame), l.dp ?? 1) || null;
+  return c ? (b ? c.multiply(b) : c) : b;
+}
 // layer content -> picture (what the frame shows)
 function sceneMat(l) { const c = camL(l), m = layerMat(l); return c ? (m ? c.multiply(m) : c) : m; }
 // screen -> the layer's parent space (where its motion keys live)
@@ -1630,8 +1662,8 @@ function v3Bitmap(pl, s) {
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
   x.setTransform(s, 0, 0, s, doc.w * s / 2, doc.h * s / 2);
   const keepL = doc.layers, keepC = doc.cam, ko = offscreen;
-  doc.layers = pl.grp; doc.cam = null; offscreen = true; mvCtl = true;
-  try { renderScene(x); } finally { doc.layers = keepL; doc.cam = keepC; offscreen = ko; mvCtl = false; }
+  doc.layers = pl.grp; doc.cam = null; offscreen = true; mvCtl = true; parSrc = keepL;
+  try { renderScene(x); } finally { doc.layers = keepL; doc.cam = keepC; offscreen = ko; mvCtl = false; parSrc = null; }
   return c;
 }
 function v3Draw() {
@@ -2558,7 +2590,7 @@ function buildLayers() {
     + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
     + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:#ff6b5b">● Grabando…</span></div>` : "");
-  $$("#llist .lr[data-id] .ln").forEach((el, i) => { const q = rows[i], cl = clipped(q); el.classList.toggle("clipd", cl); el.textContent = (cl ? "↳ " : "") + (q.mk ? "◐ " : "") + (q.text ? `T · ${q.text.s.split("\n")[0] || "Texto"}` : (q.ref ? "▣ " : q.vt ? "▶ " : q.pc ? "✦ " : q.mv ? "🎞 " : "") + q.name); });
+  $$("#llist .lr[data-id] .ln").forEach((el, i) => { const q = rows[i], cl = clipped(q); el.classList.toggle("clipd", cl); el.textContent = (cl ? "↳ " : "") + (parOf(q) ? "🔗 " : "") + (q.mk ? "◐ " : "") + (q.text ? `T · ${q.text.s.split("\n")[0] || "Texto"}` : (q.ref ? "▣ " : q.vt ? "▶ " : q.pc ? "✦ " : q.mv ? "🎞 " : "") + q.name); });
   $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
   $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? doc.layers.length : doc.layers.length + 1 + doc.tracks.length + (rec ? 1 : 0), 2, 5) * ROW}px`;
   updVar(); tlDirty();
@@ -2599,10 +2631,25 @@ function openLayerMenu(plain) {
   if (l.text && !plain) return openText();
   $("#lUngroup").style.display = l.grp ? "" : "none"; $("#lXf").disabled = !!l.ref || !!l.vt;
   $("#lName").value = l.name; $("#lOp").value = l.op; $("#oLOp").textContent = `${Math.round(l.op * 100)} %`;
-  syncLayerFx(l);
+  syncLayerFx(l); syncPar(l);
   $("#lDpRow").style.display = l.ref ? "none" : ""; $("#lPcBox").style.display = l.pc ? "" : "none"; if (l.pc) syncPc(l); $("#lMvBox").style.display = l.mv ? "" : "none"; if (l.mv) syncMv(l); $("#lDp").value = l.dp ?? 1; $("#oLDp").textContent = dpLabel(l.dp ?? 1);
   disarmL(); closePops(); $("#pLayer").classList.add("open");
 }
+function syncPar(l) {
+  const ok = !l.ref && !l.vt, sel = $("#lPar");
+  $("#lParRow").style.display = ok ? "" : "none";
+  if (!ok) return;
+  const opts = doc.layers.slice().reverse().filter(q => q !== l && !q.ref && !q.vt && !hangsFrom(q, l));
+  sel.innerHTML = `<option value="">Ninguna</option>` + opts.map(q => `<option value="${q.id}">${esc(layerLabel(q))}</option>`).join("");
+  const p = parOf(l); sel.value = p ? String(p.id) : "";
+}
+const layerLabel = q => q.text ? `T · ${q.text.s.split("\n")[0] || "Texto"}` : q.name;
+$("#lPar").addEventListener("change", e => {
+  const l = curLayer(), prev = snap(), v = e.target.value;
+  reparent(l, v === "" ? null : +v);
+  pushUndo(prev); buildLayers(); dirty = true; req(); save();
+  const p = parOf(l); toast(p ? `«${layerLabel(l)}» sigue a «${layerLabel(p)}»` : "Ya no sigue a ninguna capa");
+});
 $("#lName").addEventListener("input", e => { curLayer().name = e.target.value.slice(0, 40) || "Capa"; buildLayers(); save(); });
 $("#lName").addEventListener("keydown", e => { if (e.key === "Enter") closePops(); });
 $("#lOp").addEventListener("input", e => { const l = curLayer(); l.op = +e.target.value; $("#oLOp").textContent = `${Math.round(l.op * 100)} %`; dirty = true; req(); save(); });
@@ -2622,7 +2669,8 @@ $("#lDel").addEventListener("click", () => {
   if (doc.layers.length === 1) return toast("Tiene que quedar al menos una capa");
   if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "¿Seguro?"; clearTimeout(armL); armL = setTimeout(disarmL, 2500); return; }
   disarmL();
-  const prev = snap(), i = doc.layers.indexOf(curLayer());
+  const prev = snap(), i = doc.layers.indexOf(curLayer()), gone = doc.layers[i];
+  for (const q of doc.layers) if (q !== gone && parOf(q) === gone) reparent(q, null);
   doc.layers.splice(i, 1);
   doc.active = doc.layers[Math.min(i, doc.layers.length - 1)].id;
   pushUndo(prev); closePops(); buildLayers(); dirty = true; req(); save();
