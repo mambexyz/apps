@@ -175,6 +175,10 @@ body.sf .xanim{display:none}
 .btnrow .tb{flex:1;padding:0 6px}
 body.clean #show,body.clean #fit2{display:grid}
 #fit2{position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 52px);z-index:7;display:none;background:rgba(34,34,34,.7);border-radius:12px}
+#countIn{position:fixed;inset:0;display:none;place-items:center;z-index:8;pointer-events:none}
+#countIn.on{display:grid}
+#countIn b{font:800 min(34vw,260px)/1 -apple-system,system-ui,sans-serif;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.55);background:rgba(224,83,61,.82);border-radius:50%;width:1.4em;height:1.4em;display:grid;place-items:center;animation:cin .9s ease-out both}
+@keyframes cin{from{transform:scale(1.25);opacity:0}25%{opacity:1}to{transform:scale(.92);opacity:.9}}
 #toast{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 8px);transform:translate(-50%,20px);background:#000;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast{z-index:80}
@@ -602,6 +606,7 @@ body.clean #camHud{display:none}
   <div class="row"><span>Opacidad</span><input type="range" id="oOp" min="0.1" max="0.8" step="0.05"><output id="oOpV"></output></div>
 </div>
 
+<div id="countIn" aria-live="assertive"></div>
 <button class="ib" id="fit2" title="Encajar la cámara en pantalla (0)" aria-label="Encajar vista"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
 <button class="ib" id="show" title="Mostrar interfaz" aria-label="Mostrar interfaz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
 <div id="toast"></div>
@@ -2168,7 +2173,9 @@ function disarm() { const b = $("#clear"); b.classList.remove("arm"); b.innerHTM
 // only fields you type into keep the keys: sliders, switches and buttons let shortcuts through
 const typing = el => !!el && (el.isContentEditable || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el.tagName === "INPUT" && !["range", "checkbox", "radio", "color", "button"].includes(el.type)));
 addEventListener("keydown", e => {
-  if (typing(e.target) || document.body.classList.contains("home")) return;
+  // a list picked in a menu keeps focus (iPad keyboard): space still plays, Esc still closes
+  if (e.target && e.target.tagName === "SELECT" && (e.key === " " || e.key === "Escape")) e.target.blur();
+  else if (typing(e.target) || document.body.classList.contains("home")) return;
   const k = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (k === " ") { e.preventDefault(); if (!e.repeat && !space) { space = true; spaceUsed = false; cv.style.cursor = "grab"; } return; }
@@ -2306,7 +2313,8 @@ function delKeyHere() {
   }
   toast("No hay un keyframe justo en este fotograma");
 }
-function togglePlay() { playing ? stop() : start(); }
+function togglePlay() { playing || rec ? stop() : start(); }
+document.addEventListener("change", e => { if (e.target && e.target.tagName === "SELECT" && e.target.closest(".pop")) e.target.blur(); });
 const bounds = () => doc.range.on ? [doc.range.a, doc.range.b] : [0, doc.len - 1];
 function setRange(which) {
   const r = doc.range, f = doc.frame;
@@ -5014,7 +5022,7 @@ function trackFor(t0, t1) {
   const t = { id: uid(), name: `Audio ${doc.tracks.length + 1}`, mute: false, v: 1, clips: [] };
   doc.tracks.push(t); return t;
 }
-async function importAudio(files, at0, msg) {
+async function importAudio(files, at0, msg, skip = 0) {
   const A = actx();
   if (!A) return toast("Este navegador no reproduce audio");
   wake(); stop();
@@ -5026,8 +5034,9 @@ async function importAudio(files, at0, msg) {
       try { await dbPut(src, { data, type: f.type, name: f.name }); }
       catch (e) { if (!dbWarned) { dbWarned = true; toast("Aquí el audio no se guarda al recargar · guarda un archivo del proyecto"); } }
       media.set(src, { state: "ok", buf, raw: data, type: f.type, fname: f.name, ...peaksOf(buf) });
-      const prev = snap(), d = buf.duration;
-      const c = { id: uid(), src, name: f.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Audio", t: at, a: 0, d, sl: d, v: 1, fi: 0, fo: 0 };
+      // skip: seconds at the start of the file left out (a recording's count-in)
+      const prev = snap(), sk = clamp(skip, 0, Math.max(0, buf.duration - .05)), d = buf.duration - sk;
+      const c = { id: uid(), src, name: f.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Audio", t: at, a: sk, d, sl: buf.duration, v: 1, fi: 0, fo: 0 };
       const tr = trackFor(c.t, c.t + d);
       tr.clips.push(c); sortClips(tr); actTrack = tr.id; selClip = c; pushUndo(prev);
       grew = fitLen(c.t + d) || grew; at += d; n++;
@@ -5073,26 +5082,53 @@ async function recStart() {
   catch (e) { stream.getTracks().forEach(t => t.stop()); setSession("playback"); return toast("No se pudo empezar a grabar"); }
   const chunks = [];
   mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-  rec = { mr, stream, chunks, doc, len0: doc.len, grew: false, wall: performance.now(), t0: 0, timer: 0, live: [], an: null, nodes: [] };
+  rec = { mr, stream, chunks, doc, len0: doc.len, grew: false, wall: performance.now(), t0: 0, timer: 0, live: [], an: null, nodes: [], count: true, cd: 0, mrWall: 0, pre: 0 };
+  const r0 = rec;
+  mr.onstart = () => { r0.mrWall = performance.now(); };
   try {
     const A = actx(), src = A.createMediaStreamSource(stream), an = A.createAnalyser(), sink = A.createGain();
     an.fftSize = 1024; sink.gain.value = 0;
     src.connect(an); an.connect(sink); sink.connect(A.destination);
     rec.an = an; rec.nodes = [src, an, sink]; rec.tb = new Float32Array(an.fftSize);
   } catch (e) {}
-  requestAnimationFrame(recSample);
+  // the microphone records from now on, while the count-in runs: that lead is cut from the take
+  const callWall = performance.now();
   mr.start(250);
-  start();  // play from the playhead
-  rec.t0 = playF0 / doc.fps;
-  rec.timer = setInterval(() => { const b = $("#recB"); if (b) b.textContent = `■ ${recTime()}`; }, 250);
   buildLayers();
-  toast("Grabando · toca ■ o pausa para parar");
+  const box = $("#countIn"), beep = hi => {
+    try {
+      const A = actx(), o = A.createOscillator(), g = A.createGain(), t = A.currentTime;
+      o.frequency.value = hi ? 1320 : 880; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + .12);
+      o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + .14);
+    } catch (e) {}
+  };
+  const count = n => {
+    if (rec !== r0) return;
+    if (n > 0) { box.innerHTML = `<b>${n}</b>`; box.classList.add("on"); beep(false); r0.cd = setTimeout(() => count(n - 1), 1000); return; }
+    box.classList.remove("on"); box.innerHTML = "";
+    r0.count = false;
+    r0.pre = Math.max(0, (performance.now() - (r0.mrWall || callWall)) / 1000);
+    r0.wall = performance.now(); r0.live = [];
+    requestAnimationFrame(recSample);
+    start();  // play from the playhead: the take lands exactly here
+    r0.t0 = playF0 / doc.fps;
+    r0.timer = setInterval(() => { const b = $("#recB"); if (b) b.textContent = `■ ${recTime()}`; }, 250);
+    toast("Grabando · toca ■ o pausa para parar");
+  };
+  count(3);
 }
 function recStop() {
   const r = rec;
   rec = null;
-  clearInterval(r.timer);
+  clearInterval(r.timer); clearTimeout(r.cd);
+  $("#countIn").classList.remove("on"); $("#countIn").innerHTML = "";
   for (const n of r.nodes) try { n.disconnect(); } catch (e) {}
+  // stopped during the count-in: nothing was recorded yet
+  if (r.count) {
+    r.mr.onstop = () => { r.stream.getTracks().forEach(t => t.stop()); setSession("playback"); buildLayers(); };
+    try { r.mr.stop(); } catch (e) { r.stream.getTracks().forEach(t => t.stop()); setSession("playback"); buildLayers(); }
+    return toast("Grabación cancelada");
+  }
   r.mr.onstop = async () => {
     r.stream.getTracks().forEach(t => t.stop());
     setSession("playback");
@@ -5105,7 +5141,7 @@ function recStop() {
     if (doc !== r.doc) return toast("Grabación descartada: cambiaste de escena");
     const n = doc.tracks.reduce((m, t) => m + t.clips.filter(c => /^Voz \d+$/.test(c.name)).length, 0) + 1;
     const ext = mime.includes("webm") ? "webm" : mime.includes("ogg") ? "ogg" : "m4a";
-    await importAudio([new File([blob], `Voz ${n}.${ext}`, { type: mime })], r.t0, `Grabación añadida: Voz ${n}`);
+    await importAudio([new File([blob], `Voz ${n}.${ext}`, { type: mime })], r.t0, `Grabación añadida: Voz ${n}`, r.pre);
   };
   try { r.mr.stop(); } catch (e) { r.stream.getTracks().forEach(t => t.stop()); buildLayers(); }
 }
