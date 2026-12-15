@@ -2961,13 +2961,27 @@ function syncToolPops() {
 }
 $$("#pBucket [data-ba]").forEach(b => b.addEventListener("click", () => { S.bucketAll = b.dataset.ba === "1"; syncToolPops(); save(); }));
 $$("#pLiq [data-lm]").forEach(b => b.addEventListener("click", () => { S.liqMode = b.dataset.lm; syncToolPops(); save(); }));
+// the part of the picture the bucket looks at: the frame plus every drawing that pokes out of it
+function bucketArea(l) {
+  let b = [0, 0, doc.w, doc.h];
+  for (const q of S.bucketAll ? doc.layers.filter(q => q.vis && !q.ref && !q.vt) : [l]) {
+    const kk = heldKey(q, doc.frame); if (!kk || !kk.strokes.length) continue;
+    const r = strokesBox(kk.strokes), m = sceneMat(q);
+    for (const [px, py] of [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]) {
+      const p = m ? m.transformPoint({ x: px, y: py }) : { x: px, y: py };
+      b = [Math.min(b[0], p.x), Math.min(b[1], p.y), Math.max(b[2], p.x), Math.max(b[3], p.y)];
+    }
+  }
+  const pad = 24;
+  return [Math.max(-doc.w * 2, Math.floor(b[0] - pad)), Math.max(-doc.h * 2, Math.floor(b[1] - pad)), Math.min(doc.w * 3, Math.ceil(b[2] + pad)), Math.min(doc.h * 3, Math.ceil(b[3] + pad))];
+}
 function bucketAt(cx, cy) {
-  const l = curLayer(), [wx, wy] = toWorld(cx, cy);
-  if (wx < 0 || wy < 0 || wx >= doc.w || wy >= doc.h) return toast("Toca dentro del encuadre");
-  const k = Math.min(1, 1600 / Math.max(doc.w, doc.h)), W = Math.max(1, Math.round(doc.w * k)), H = Math.max(1, Math.round(doc.h * k));
+  const l = curLayer(), [wx, wy] = toWorld(cx, cy), [ax, ay, bx, by] = bucketArea(l);
+  if (wx < ax || wy < ay || wx >= bx || wy >= by) return toast("Toca dentro de un área del dibujo");
+  const k = Math.min(1, 1600 / Math.max(doc.w, doc.h), 2400 / Math.max(bx - ax, by - ay)), W = Math.max(1, Math.round((bx - ax) * k)), H = Math.max(1, Math.round((by - ay) * k));
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d", { willReadFrequently: true });
-  x.setTransform(k, 0, 0, k, 0, 0); offscreen = true;
+  x.setTransform(k, 0, 0, k, -ax * k, -ay * k); offscreen = true;
   try {
     if (S.bucketAll) renderScene(x);
     else { const v = xfAt(l, doc.frame), m = v && xfMat(l, v), kk = heldKey(l, doc.frame), cm = camL(l); if (cm) x.transform(cm.a, cm.b, cm.c, cm.d, cm.e, cm.f); if (kk) paintLayer(x, l, v, m, y => drawKey(y, kk)); }
@@ -2977,25 +2991,40 @@ function bucketAt(cx, cy) {
   // close gaps: grow the lines by the gap size (chamfer distance), fill, then grow the fill back under the lines
   const gap = Math.round(S.set.bucket.size * k), dist = chamfer(wall, W, H), grown = new Uint8Array(N);
   for (let i = 0; i < N; i++) grown[i] = dist[i] <= gap ? 1 : 0;
-  const sx = Math.floor(wx * k), sy = Math.floor(wy * k), s0 = sy * W + sx;
+  const sx = Math.floor((wx - ax) * k), sy = Math.floor((wy - ay) * k), s0 = sy * W + sx;
   if (grown[s0]) return toast(wall[s0] ? "Toca dentro de un área, no sobre la línea" : "Ese hueco es muy estrecho: baja el tamaño (cerrar huecos)");
-  const fill = new Uint8Array(N), stack = new Int32Array(N); let sp = 0, count = 0;
-  stack[sp++] = s0; fill[s0] = 1;
-  while (sp) {
-    const p = stack[--sp], px = p % W; count++;
-    if (px > 0 && !fill[p - 1] && !grown[p - 1]) { fill[p - 1] = 1; stack[sp++] = p - 1; }
-    if (px < W - 1 && !fill[p + 1] && !grown[p + 1]) { fill[p + 1] = 1; stack[sp++] = p + 1; }
-    if (p >= W && !fill[p - W] && !grown[p - W]) { fill[p - W] = 1; stack[sp++] = p - W; }
-    if (p < N - W && !fill[p + W] && !grown[p + W]) { fill[p + W] = 1; stack[sp++] = p + W; }
+  let fill = new Uint8Array(N), count = 0, edge = false;
+  const stack = new Int32Array(N);
+  const flood = block => {
+    fill = new Uint8Array(N); count = 0; edge = false; let sp = 0;
+    stack[sp++] = s0; fill[s0] = 1;
+    while (sp) {
+      const p = stack[--sp], px = p % W; count++;
+      if (px === 0 || px === W - 1 || p < W || p >= N - W) edge = true;
+      if (px > 0 && !fill[p - 1] && !block[p - 1]) { fill[p - 1] = 1; stack[sp++] = p - 1; }
+      if (px < W - 1 && !fill[p + 1] && !block[p + 1]) { fill[p + 1] = 1; stack[sp++] = p + 1; }
+      if (p >= W && !fill[p - W] && !block[p - W]) { fill[p - W] = 1; stack[sp++] = p - W; }
+      if (p < N - W && !fill[p + W] && !block[p + W]) { fill[p + W] = 1; stack[sp++] = p + W; }
+    }
+  };
+  flood(grown);
+  // a closed shape is filled whole, even past the frame; an open area stops at the edge of the frame, as before
+  if (edge) {
+    const fx0 = Math.round(-ax * k), fy0 = Math.round(-ay * k), fx1 = Math.round((doc.w - ax) * k), fy1 = Math.round((doc.h - ay) * k);
+    if (sx < fx0 || sy < fy0 || sx >= fx1 || sy >= fy1) return toast("Esa área no está cerrada fuera del encuadre");
+    const fenced = grown.slice();
+    for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) if (X < fx0 || y < fy0 || X >= fx1 || y >= fy1) fenced[y * W + X] = 1;
+    flood(fenced);
+    if (count > (fx1 - fx0) * (fy1 - fy0) * .97) return toast("El área no está cerrada: todo el encuadre se rellenaría. Sube el tamaño para cerrar huecos");
+    for (let i = 0; i < N; i++) if (fenced[i] && !grown[i]) grown[i] = 1;
   }
-  if (count > N * .97) return toast("El área no está cerrada: todo el encuadre se rellenaría. Sube el tamaño para cerrar huecos");
   const fd = chamfer(fill, W, H), solid = new Uint8Array(N), reach = gap + 2;
   for (let i = 0; i < N; i++) solid[i] = fd[i] <= reach && (fill[i] || wall[i] || grown[i]) ? 1 : 0;
   const outline = traceOutline(solid, W, H, s0);
   if (!outline || outline.length < 6) return toast("No se pudo rellenar esa área");
   const pts = simplify(outline, .6), m = sceneMat(l), inv = m ? m.inverse() : null, flat = [];
   for (let i = 0; i < pts.length; i += 2) {
-    let px = pts[i] / k, py = pts[i + 1] / k;
+    let px = pts[i] / k + ax, py = pts[i + 1] / k + ay;
     if (inv) { const q = inv.transformPoint({ x: px, y: py }); px = q.x; py = q.y; }
     flat.push(Math.round(px * 100) / 100, Math.round(py * 100) / 100, 1);
   }
