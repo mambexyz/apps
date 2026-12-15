@@ -985,16 +985,21 @@ function drawTilt(c, st, col) {
 // wiggle ("boil"): set while one layer draws; the stored strokes never change
 let wigNow = null, maskPass = false;
 const wigCache = new WeakMap();
-const vnoise = x => { const i = Math.floor(x), t = x - i, u = t * t * (3 - 2 * t); return (hash(i) * (1 - u) + hash(i + 1) * u) * 2 - 1; };
+// smooth 2D value noise in [-1, 1]
+function vnoise2(x, y, s) {
+  const i = Math.floor(x), j = Math.floor(y), tx = x - i, ty = y - j, ux = tx * tx * (3 - 2 * tx), uy = ty * ty * (3 - 2 * ty);
+  const h = (a, b) => hash(a * 127.1 + b * 311.7 + s * 74.7);
+  const top = h(i, j) * (1 - ux) + h(i + 1, j) * ux, bot = h(i, j + 1) * (1 - ux) + h(i + 1, j + 1) * ux;
+  return (top * (1 - uy) + bot * uy) * 2 - 1;
+}
 function wiggled(st) {
   const W = wigNow, e = wigCache.get(st);
   if (e && e.k === W.k) return e.st;
-  const P = st.pts, out = P.slice(), sd = ((st.seed || 0) % 997) * 7.13 + W.b * 31.7 + W.id * 13.1;
-  let len = 0;
+  // the shake depends on where a point is, not on which stroke it belongs to: a fill and the line around it shake together
+  const P = st.pts, out = P.slice(), sd = W.b * 31.7 + W.id * 13.1;
   for (let i = 0; i < P.length; i += 3) {
-    if (i) len += Math.hypot(P[i] - P[i - 3], P[i + 1] - P[i - 2]);
-    const u = len / W.w;
-    out[i] = P[i] + W.a * vnoise(u + sd); out[i + 1] = P[i + 1] + W.a * vnoise(u + sd + 101.3);
+    const u = P[i] / W.w, v = P[i + 1] / W.w;
+    out[i] = P[i] + W.a * vnoise2(u, v, sd); out[i + 1] = P[i + 1] + W.a * vnoise2(u, v, sd + 57.9);
   }
   const ns = { ...st, pts: out };
   wigCache.set(st, { k: W.k, st: ns });
@@ -2017,7 +2022,14 @@ function tick() {
   }
   const [a, b] = bounds(), now = clock(), at = () => playF0 + Math.floor(Math.max(0, now - playT0) * doc.fps / 1000);
   let n = at();
-  if (n > b) {
+  if (rec && rec.doc === doc) {
+    // recording does not stop at the marker or the end: the scene grows a second at a time
+    if (n >= doc.len) {
+      const cap = 30 * 600;
+      if (doc.len >= cap) { setFrame(doc.len - 1, true); stop(); return toast("La escena llegó a su largo máximo"); }
+      doc.len = Math.min(Math.ceil((n + 1) / doc.fps + 1) * doc.fps, cap); rec.grew = true; syncAnim();
+    }
+  } else if (n > b) {
     if (!doc.loop || rec) { setFrame(b, true); stop(); return; }
     // next lap starts exactly where this one ended
     playT0 += (b + 1 - playF0) * 1000 / doc.fps; playF0 = a;
@@ -2352,7 +2364,7 @@ $("#autoB").addEventListener("click", () => {
   toast(S.auto ? "Auto: dibujar en un fotograma vacío crea un dibujo nuevo" : "Auto apagado: los trazos se suman al dibujo en pantalla");
 });
 $("#kDup").addEventListener("click", () => addKey(true));
-$("#kDel").addEventListener("click", () => { stop(); delKey(); });
+$("#kDel").addEventListener("click", () => { stop(); if (kSel.size) kDelete(); else delKey(); });
 $("#fps").addEventListener("change", e => { if (doc.kind === "film") refpsFilm(+e.target.value); doc.fps = +e.target.value; if (playing) { stop(); start(); } syncAnim(); save(); });
 $("#step").addEventListener("change", e => { doc.step = +e.target.value; syncAnim(); save(); });
 $("#lenM").addEventListener("click", () => {
@@ -3532,6 +3544,21 @@ async function mediaReady() {
     await new Promise(r => setTimeout(r, 100));
   }
 }
+// how long a video file plays, in seconds (0 if the browser can't tell)
+function mediaDuration(blob) {
+  return new Promise(res => {
+    const v = document.createElement("video"), u = URL.createObjectURL(blob), end = d => { clearTimeout(tm); URL.revokeObjectURL(u); v.removeAttribute("src"); res(d); };
+    const tm = setTimeout(() => end(0), 4000);
+    v.muted = true; v.preload = "metadata";
+    v.onerror = () => end(0);
+    v.onloadedmetadata = () => {
+      if (isFinite(v.duration)) return end(v.duration);
+      v.ondurationchange = () => { if (isFinite(v.duration)) end(v.duration); };
+      v.currentTime = 1e9;
+    };
+    v.src = u;
+  });
+}
 async function exportMp4(k) {
   const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
   const mime = window.MediaRecorder && types.find(t => MediaRecorder.isTypeSupported(t));
@@ -3547,7 +3574,11 @@ async function exportMp4(k) {
   const chunks = [];
   mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   const done = new Promise(r => mr.onstop = r);
-  mr.start(500);
+  let lock = null, hidden = false;
+  try { lock = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch (e) {}
+  const onVis = () => { if (document.hidden) { hidden = true; job.cancel = true; } };
+  document.addEventListener("visibilitychange", onVis);
+  mr.start();
   const lead = .2, t0 = performance.now() + lead * 1000;
   if (dest) { if (A.state !== "running") await A.resume().catch(() => {}); schedule(A, dest, f0 / doc.fps, (f1 + 1) / doc.fps, A.currentTime + lead, srcs); }
   let last = f0;
@@ -3565,9 +3596,15 @@ async function exportMp4(k) {
   for (const s of srcs) try { s.stop(); } catch (e) {}
   mr.stop(); await done; vs.getTracks().forEach(t => t.stop());
   if (dest) dest.stream.getTracks().forEach(t => t.stop());
+  document.removeEventListener("visibilitychange", onVis);
+  if (lock) lock.release().catch(() => {});
+  if (hidden) { xJob = null; syncExport(); return xProg(0, "Se detuvo porque la app pasó a segundo plano o se apagó la pantalla. El video se graba en tiempo real: deja Storyboard abierto hasta que termine."); }
   if (job.cancel) { xJob = null; syncExport(); return xProg(0, "Cancelado"); }
   const type = mime.split(";")[0], blob = new Blob(chunks, { type });
   if (!blob.size) throw new Error("el video salió vacío");
+  // check the length that came out against the one asked for
+  const want = n / doc.fps, got = await mediaDuration(blob);
+  if (got && got < want - .5) { xDone(blob, type.includes("mp4") ? "mp4" : "webm"); return xProg(1, `Ojo: el video salió de ${got.toFixed(1)} s y la escena dura ${want.toFixed(1)} s. Prueba exportar otra vez sin cambiar de app.`); }
   xDone(blob, type.includes("mp4") ? "mp4" : "webm");
 }
 // ----- GIF: one palette per frame (most used colours), LZW, repeated frames merged -----
@@ -4451,7 +4488,7 @@ async function recStart() {
   catch (e) { stream.getTracks().forEach(t => t.stop()); setSession("playback"); return toast("No se pudo empezar a grabar"); }
   const chunks = [];
   mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-  rec = { mr, stream, chunks, doc, wall: performance.now(), t0: 0, timer: 0, live: [], an: null, nodes: [] };
+  rec = { mr, stream, chunks, doc, len0: doc.len, grew: false, wall: performance.now(), t0: 0, timer: 0, live: [], an: null, nodes: [] };
   try {
     const A = actx(), src = A.createMediaStreamSource(stream), an = A.createAnalyser(), sink = A.createGain();
     an.fftSize = 1024; sink.gain.value = 0;
@@ -4477,6 +4514,8 @@ function recStop() {
     buildLayers();
     const mime = (r.mr.mimeType || r.chunks[0] && r.chunks[0].type || "audio/mp4").split(";")[0];
     const blob = new Blob(r.chunks, { type: mime });
+    // the scene grew while recording: keep only what the clip needs (importAudio grows it back to fit)
+    if (r.grew) { r.doc.len = r.len0; if (doc === r.doc) { if (doc.frame > doc.len - 1) setFrame(doc.len - 1); syncAnim(); } }
     if (!blob.size) return toast("La grabación salió vacía");
     if (doc !== r.doc) return toast("Grabación descartada: cambiaste de escena");
     const n = doc.tracks.reduce((m, t) => m + t.clips.filter(c => /^Voz \d+$/.test(c.name)).length, 0) + 1;
