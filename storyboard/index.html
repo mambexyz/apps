@@ -1646,7 +1646,7 @@ cv.addEventListener("wheel", e => {
 // ---------- UI ----------
 let toastT = 0;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1600); }
-function closePops() { $$(".pop").forEach(p => p.classList.remove("open")); }
+function closePops() { const a = document.activeElement; if (a && a.closest && a.closest(".pop")) a.blur(); $$(".pop").forEach(p => p.classList.remove("open")); }
 function togglePop(id) { const p = $(id), open = !p.classList.contains("open"); closePops(); p.classList.toggle("open", open); }
 function toggleUI() { document.body.classList.toggle("clean"); closePops(); updVar(); }
 function setTool(t) {
@@ -1861,8 +1861,10 @@ $("#clear").addEventListener("click", () => {
 const clearIcon = $("#clear").innerHTML;
 function disarm() { const b = $("#clear"); b.classList.remove("arm"); b.innerHTML = clearIcon; }
 
+// only fields you type into keep the keys: sliders, switches and buttons let shortcuts through
+const typing = el => !!el && (el.isContentEditable || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el.tagName === "INPUT" && !["range", "checkbox", "radio", "color", "button"].includes(el.type)));
 addEventListener("keydown", e => {
-  if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName) || document.body.classList.contains("home")) return;
+  if (typing(e.target) || document.body.classList.contains("home")) return;
   const k = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (k === " ") { e.preventDefault(); if (!e.repeat && !space) { space = true; spaceUsed = false; cv.style.cursor = "grab"; } return; }
@@ -1870,6 +1872,7 @@ addEventListener("keydown", e => {
   if ((k === "backspace" || k === "delete") && sel) { e.preventDefault(); delSel(); return; }
   if ((k === "backspace" || k === "delete") && vOk()) { e.preventDefault(); delVClip(); return; }
   if ((k === "backspace" || k === "delete") && kSel.size) { e.preventDefault(); kDelete(); return; }
+  if (k === "escape" && $$(".pop.open").length) { closePops(); return; }
   if (k === "escape" && camLook && !kSel.size && !sel) { setLook(false); return; }
   if (k === "escape" && pathMode) { pathMode = null; pathDraw = null; syncPathMode(); req(); toast("Trayectoria cancelada"); return; }
   if (k === "escape" && kSel.size) { kSet([]); return; }
@@ -1895,9 +1898,9 @@ addEventListener("keydown", e => {
 });
 addEventListener("keyup", e => {
   if (e.key !== " " || !space) return;
-  if (!["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) e.preventDefault();
+  if (!typing(e.target)) e.preventDefault();
   space = false; setTool(S.tool);
-  if (!spaceUsed && !["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName) && !document.body.classList.contains("home")) togglePlay();
+  if (!spaceUsed && !typing(e.target) && !document.body.classList.contains("home")) togglePlay();
 });
 let spaceUsed = false;
 addEventListener("resize", () => { resize(); });
