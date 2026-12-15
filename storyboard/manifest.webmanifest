@@ -1,1 +1,1 @@
-{"name":"Storyboard","short_name":"Storyboard","display":"standalone","orientation":"landscape","start_url":"./","background_color":"#1c1c1c","theme_color":"#1c1c1c","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{"name":"Storyboard","short_name":"Storyboard","display":"standalone","orientation":"any","start_url":"./","background_color":"#1c1c1c","theme_color":"#1c1c1c","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
