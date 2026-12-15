@@ -209,6 +209,20 @@ body.sf .xanim{display:none}
 .btnrow{display:flex;gap:8px;margin-top:12px}
 .btnrow .tb{flex:1;padding:0 6px}
 body.clean #show,body.clean #fit2{display:grid}
+/* mini transporte: solo con la interfaz oculta */
+#mtr{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 10px);translate:-50% 0;z-index:7;display:none;flex-direction:column;gap:0;padding:4px 6px 2px;border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--ring);box-shadow:0 6px 24px var(--shadow);transition:opacity .35s;color:var(--ink)}
+body.clean:not(.home):not(.sf) #mtr{display:flex}
+#mtr.dim{opacity:.12}
+body.clean:not(.home):not(.sf) #toast{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 122px)}
+#mtr .mrow{display:flex;align-items:center;gap:2px}
+#mtr .ib{width:44px;height:44px;border-radius:50%}
+#mpTc{font-weight:650;font-size:14px;font-variant-numeric:tabular-nums;padding:0 10px 0 6px;min-width:84px;white-space:nowrap;line-height:1.15}
+#mpTc small{display:block;font-weight:400;font-size:11px;color:var(--dim)}
+#mpBar{position:relative;height:22px;margin:0 14px;cursor:pointer;touch-action:none}
+#mpBar::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--ring)}
+#mpRng{position:absolute;top:7px;height:8px;border-radius:3px;background:var(--acc);opacity:.25;display:none}
+#mpFill{position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:var(--acc)}
+#mpHead{position:absolute;top:11px;width:12px;height:12px;border-radius:50%;background:var(--knob);box-shadow:var(--knobsh);translate:-50% -50%}
 #fit2{position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 52px);z-index:7;display:none;background:var(--glass);border-radius:12px}
 #countIn{position:fixed;inset:0;display:none;place-items:center;z-index:8;pointer-events:none}
 #countIn.on{display:grid}
@@ -687,6 +701,7 @@ body.clean #camHud{display:none}
 
 <div id="countIn" aria-live="assertive"></div>
 <button class="ib" id="fit2" title="Encajar la cámara en pantalla (0)" aria-label="Encajar vista"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
+<div id="mtr" role="toolbar" aria-label="Reproducción"><div class="mrow"><button class="ib" id="mpKPrev" title="Dibujo anterior (↑)" aria-label="Dibujo anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-10-7z"/></svg></button><button class="ib" id="mpPrev" title="Fotograma anterior (←)" aria-label="Fotograma anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5v14L6 12z"/></svg></button><button class="ib play" id="mpPlay" title="Reproducir (P)" aria-label="Reproducir"></button><button class="ib" id="mpNext" title="Fotograma siguiente (→)" aria-label="Fotograma siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l10-7z"/></svg></button><button class="ib" id="mpKNext" title="Dibujo siguiente (↓)" aria-label="Dibujo siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button><span id="mpTc">1 / 96<small>0.00 s</small></span></div><div id="mpBar" title="Arrastra para moverte por el tiempo"><i id="mpRng"></i><i id="mpFill"></i><b id="mpHead"></b></div></div>
 <button class="ib" id="show" title="Mostrar interfaz" aria-label="Mostrar interfaz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
 <div id="toast"></div>
 
@@ -2098,7 +2113,7 @@ let toastT = 0;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1600); }
 function closePops() { const a = document.activeElement; if (a && a.closest && a.closest(".pop")) a.blur(); $$(".pop").forEach(p => p.classList.remove("open")); }
 function togglePop(id) { const p = $(id), open = !p.classList.contains("open"); closePops(); p.classList.toggle("open", open); }
-function toggleUI() { document.body.classList.toggle("clean"); closePops(); updVar(); }
+function toggleUI() { document.body.classList.toggle("clean"); closePops(); updVar(); syncMtr(true); }
 function setTool(t) {
   if (t !== "cam") lastTool = t;
   S.tool = t; cursor = null;
@@ -2402,7 +2417,7 @@ function setFrame(f, fromPlay) {
   if (f !== doc.frame) { doc.frame = f; dirty = true; req(); if (!fromPlay) save(); }
   const x = X(f), w = tlc.clientWidth;
   if (w && (x < PAD || x > w - PAD)) scrollX = clamp(f * pxf - w / 2, 0, maxScroll());
-  tlDirty();
+  tlDirty(); syncMtr();
   if ($("#pXf").classList.contains("open")) syncXf();
   if ($("#pVClip").classList.contains("open")) syncVClip();
   if ($("#pCam").classList.contains("open")) syncCam();
@@ -2478,14 +2493,14 @@ function start() {
   useAC = !!A; playWall = performance.now();
   playT0 = useAC ? (A.currentTime + .06) * 1000 : performance.now();
   audioFrom(playF0, b);
-  $("#fPlay").innerHTML = PAUSE; $("#fPlay").setAttribute("aria-label", "Pausa"); syncCamHud();
+  $("#fPlay").innerHTML = PAUSE; $("#fPlay").setAttribute("aria-label", "Pausa"); syncCamHud(); syncMtr(true);
   dirty = true; req(); requestAnimationFrame(tick);
 }
 function stop() {
   if (rec) recStop();
   mvPauseAll();
   if (!playing) return;
-  playing = false; dirty = true; req(); audioStop(); $("#fPlay").innerHTML = PLAY; $("#fPlay").setAttribute("aria-label", "Reproducir"); syncCamHud();
+  playing = false; dirty = true; req(); audioStop(); $("#fPlay").innerHTML = PLAY; $("#fPlay").setAttribute("aria-label", "Reproducir"); syncCamHud(); syncMtr(true);
   dirty = true; req(); save();
 }
 function tick() {
@@ -2937,6 +2952,41 @@ function syncAnim() {
   tlDirty();
 }
 $("#fPlay").innerHTML = PLAY;
+// ---------- mini transporte (interfaz oculta) ----------
+var mtrT = 0;
+function syncMtr(wake) {
+  const box = $("#mtr"); if (!box || typeof doc === "undefined" || !doc) return;
+  const on = document.body.classList.contains("clean");
+  if (wake || !playing) { box.classList.remove("dim"); clearTimeout(mtrT); mtrT = 0; }
+  if (on && playing && !mtrT && !box.classList.contains("dim")) mtrT = setTimeout(() => { mtrT = 0; if (playing) box.classList.add("dim"); }, 2000);
+  if (!on) return;
+  const pb = $("#mpPlay"), want = playing || rec ? "Pausa" : "Reproducir";
+  if (pb.getAttribute("aria-label") !== want || !pb.firstChild) { pb.innerHTML = playing || rec ? PAUSE : PLAY; pb.setAttribute("aria-label", want); }
+  const n = Math.max(1, doc.len - 1), pc = v => `${(v / n) * 100}%`;
+  $("#mpTc").innerHTML = `${doc.frame + 1} / ${doc.len}<small>${(doc.frame / doc.fps).toFixed(2)} s</small>`;
+  $("#mpFill").style.width = pc(doc.frame); $("#mpHead").style.left = pc(doc.frame);
+  const rg = $("#mpRng"), [a, b] = bounds(), ranged = doc.range.on && b > a;
+  rg.style.display = ranged ? "block" : "none";
+  if (ranged) { rg.style.left = pc(a); rg.style.width = `calc(${pc(b)} - ${pc(a)})`; }
+}
+$("#mpPlay").addEventListener("click", () => { togglePlay(); syncMtr(true); });
+$("#mpPrev").addEventListener("click", () => $("#fPrev").click());
+$("#mpNext").addEventListener("click", () => $("#fNext").click());
+$("#mpKPrev").addEventListener("click", () => $("#kPrev").click());
+$("#mpKNext").addEventListener("click", () => $("#kNext").click());
+{
+  const bar = $("#mpBar"); let drag = false;
+  const at = e => { const r = bar.getBoundingClientRect(); setFrame(clamp((e.clientX - r.left) / r.width, 0, 1) * (doc.len - 1)); };
+  bar.addEventListener("pointerdown", e => { e.preventDefault(); stop(); drag = true; try { bar.setPointerCapture(e.pointerId); } catch (err) {} at(e); syncMtr(true); });
+  bar.addEventListener("pointermove", e => { if (drag) at(e); });
+  for (const ev of ["pointerup", "pointercancel"]) bar.addEventListener(ev, () => { if (drag) { drag = false; save(); } });
+}
+// tocar con el dedo cerca del borde de abajo la despierta; el Pencil no
+document.addEventListener("pointerdown", e => {
+  if (!document.body.classList.contains("clean") || e.pointerType === "pen") return;
+  if (e.target.closest("#mtr") || e.clientY > innerHeight - 140) syncMtr(true);
+}, true);
+syncMtr();
 $("#fPlay").addEventListener("click", togglePlay);
 $("#fPrev").addEventListener("click", () => { stop(); setFrame(doc.frame - 1); });
 $("#fNext").addEventListener("click", () => { stop(); setFrame(doc.frame + 1); });
@@ -3018,7 +3068,7 @@ $(".tlh .tc").addEventListener("click", () => {
   const hide = () => { clearTimeout(lpT); tip.classList.remove("on"); };
   document.addEventListener("pointerdown", e => {
     lpShown = false;
-    const b = e.target.closest(".top button, .tlh button, #side button, .lhead button, #pMore button"); if (!b) return;
+    const b = e.target.closest(".top button, .tlh button, #side button, .lhead button, #pMore button, #mtr button"); if (!b) return;
     const label = b.getAttribute("aria-label") || b.title; if (!label) return;
     clearTimeout(lpT);
     lpT = setTimeout(() => {
@@ -3031,7 +3081,7 @@ $(".tlh .tc").addEventListener("click", () => {
   }, true);
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) document.addEventListener(ev, () => { clearTimeout(lpT); if (lpShown) setTimeout(hide, 700); }, true);
   // a long press only shows the name; it doesn't also press the button
-  document.addEventListener("click", e => { if (lpShown && e.target.closest(".top button, .tlh button, #side button, .lhead button, #pMore button")) { e.stopPropagation(); e.preventDefault(); lpShown = false; } }, true);
+  document.addEventListener("click", e => { if (lpShown && e.target.closest(".top button, .tlh button, #side button, .lhead button, #pMore button, #mtr button")) { e.stopPropagation(); e.preventDefault(); lpShown = false; } }, true);
   document.addEventListener("contextmenu", e => { if (e.target.closest(".top, .tlh, #side, .lhead, #pMore")) e.preventDefault(); }, true);
 }
 applyTheme(); applyFocus();
