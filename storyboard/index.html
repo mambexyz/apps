@@ -253,8 +253,18 @@ body.home .kbar,body.clean .kbar{display:none}
 #pExport .row{grid-template-columns:64px minmax(0,1fr) 0}
 .xprog{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin:12px 0 4px;overflow:hidden}
 .xprog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
-#lPcBox .row{grid-template-columns:76px minmax(0,1fr) 56px}
-#pCam .row{grid-template-columns:64px minmax(0,1fr) 56px}
+#lPcBox .row,#lWgBox .row{grid-template-columns:76px minmax(0,1fr) 56px}
+#pLayer{max-height:calc(100vh - var(--tlh,0px) - 90px);overflow-y:auto}
+#lClip.on,#lMk.on,#lMki.on{background:var(--acc);color:#fff}
+.lr .ln.clipd{padding-left:14px}
+#pCam .row{grid-template-columns:76px minmax(0,1fr) 56px}
+#pCam{max-height:calc(100vh - var(--tlh,0px) - 90px);overflow-y:auto}
+#cfCol{width:44px;height:28px;padding:0;border:0;background:none}
+#camHud{position:fixed;left:50%;top:78px;transform:translateX(-50%);display:none;align-items:center;gap:4px;padding:5px 6px 5px 12px;background:#a970ff;color:#fff;border-radius:14px;z-index:6;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:13px;white-space:nowrap}
+#camHud.on{display:flex}
+#camHud .tb{background:rgba(255,255,255,.18);color:#fff}
+#camHud #chTxt{margin-right:6px;font-variant-numeric:tabular-nums}
+body.clean #camHud{display:none}
 #pVClip,#pScenes{width:350px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
 #pVClip .row{grid-template-columns:84px minmax(0,1fr) 56px}
 #pVClip .btnrow .tb{height:34px;font-size:12px}
@@ -406,6 +416,18 @@ body.home .kbar,body.clean .kbar{display:none}
   <div class="row" id="lDpRow" title="Parallax con la cámara: 0 se queda fija al cuadro, menos de 100 % es fondo lejano, más de 100 % es primer plano"><span>Profundidad</span><input type="range" id="lDp" min="0" max="2" step="0.05"><output id="oLDp"></output></div>
   <div class="btnrow"><button class="tb" id="lUp">Subir</button><button class="tb" id="lDown">Bajar</button><button class="tb danger" id="lDel">Borrar capa</button></div>
   <div class="btnrow"><button class="tb" id="lXf">Movimiento…</button><button class="tb" id="lUngroup">Desagrupar</button></div>
+  <div id="lMaskBox">
+    <h3 style="margin-top:14px">Recorte y máscara</h3>
+    <div class="btnrow"><button class="tb" id="lClip" title="Esta capa solo se ve donde hay dibujo en la capa de abajo">↳ Recortar a la de abajo</button></div>
+    <div class="btnrow"><button class="tb" id="lMk" title="Esta capa no se ve: solo decide dónde se ven las capas recortadas a ella">◐ Usar como máscara</button><button class="tb" id="lMki" title="Las capas recortadas se ven fuera del dibujo de la máscara en vez de dentro">Invertir</button></div>
+    <p class="note" id="lMaskNote"></p>
+  </div>
+  <div id="lWgBox">
+    <h3 style="margin-top:14px">Línea temblorosa</h3>
+    <div class="row"><span>Intensidad</span><input type="range" id="lWgA" min="0" max="20" step="0.5"><output id="oLWgA"></output></div>
+    <div class="row"><span>Cambia cada</span><select id="lWgN"><option value="1">1 frame</option><option value="2">2 frames</option><option value="3">3 frames</option><option value="4">4 frames</option><option value="6">6 frames</option><option value="8">8 frames</option></select><output></output></div>
+    <div class="row"><span>Ondulación</span><input type="range" id="lWgW" min="10" max="300" step="5"><output id="oLWgW"></output></div>
+  </div>
   <div id="lPcBox">
     <h3 style="margin-top:14px">Elemento animado</h3>
     <div class="row"><span>Empieza</span><input type="range" id="lPcOff" min="0" step="1"><output id="oLPcOff"></output></div>
@@ -453,15 +475,23 @@ body.home .kbar,body.clean .kbar{display:none}
 
 <div class="pop low" id="pCam">
   <h3>Cámara</h3>
-  <div class="btnrow"><button class="tb" id="cLook">Ver por la cámara</button></div>
+  <div class="btnrow"><button class="tb" id="cLook" title="Ves la escena a través de la cámara, a pantalla completa, y la manejas con los dedos">Visor de cámara</button></div>
   <div class="row"><span>X</span><input type="range" id="cX" step="1"><output id="oCX"></output></div>
   <div class="row"><span>Y</span><input type="range" id="cY" step="1"><output id="oCY"></output></div>
   <div class="row"><span>Zoom</span><input type="range" id="cZ" min="10" max="800" step="1"><output id="oCZ"></output></div>
   <div class="row"><span>Giro</span><input type="range" id="cR" min="-180" max="180" step="1"><output id="oCR"></output></div>
+  <div class="row" title="Mueve la cámara hacia dentro de la escena: lo cercano crece más rápido que el fondo, y lo que la cámara atraviesa desaparece"><span>Avanzar</span><input type="range" id="cD" min="-200" max="90" step="1"><output id="oCD"></output></div>
   <div class="row"><span>Curva</span><select id="cE"></select><output></output></div>
+  <h3 style="margin-top:14px">Foco y profundidad</h3>
+  <div class="row" title="Qué profundidad queda nítida. Anímalo con keyframes para cambiar el foco de un plano a otro"><span>Foco</span><input type="range" id="cF" min="5" max="300" step="5"><output id="oCF"></output></div>
+  <div class="row"><span>Desenfoque</span><input type="range" id="cfBl" min="0" max="40" step="1"><output id="oCfBl"></output></div>
+  <div class="row"><span>Saturación</span><input type="range" id="cfSa" min="0" max="1" step="0.05"><output id="oCfSa"></output></div>
+  <div class="row"><span>Bruma</span><input type="range" id="cfVa" min="0" max="1" step="0.05"><input type="color" id="cfCol" title="Color del aire"></div>
+  <div class="row"><span>Opacidad</span><input type="range" id="cfOp" min="0" max="1" step="0.05"><output id="oCfOp"></output></div>
   <div class="btnrow"><button class="tb" id="cKey">◆ Keyframe aquí</button><button class="tb" id="cDelKey">Quitar keyframe</button><button class="tb danger" id="cReset">Quitar cámara</button></div>
   <p class="note" id="cNote"></p>
 </div>
+<div id="camHud"><span id="chTxt"></span><button class="tb" id="chKey" title="Keyframe de cámara en este fotograma">◆ Keyframe</button><button class="tb" id="chSet" title="Ajustes de cámara">Ajustes</button><button class="tb" id="chExit">Salir del visor</button></div>
 <div class="pop low" id="pScenes">
   <h3>Escenas del proyecto</h3>
   <div class="rgrid" id="sceneList"></div>
@@ -500,6 +530,7 @@ body.home .kbar,body.clean .kbar{display:none}
   <div class="row"><span>Opacidad</span><input type="range" id="fO" min="0" max="100" step="1"><output id="oFO"></output></div>
   <div class="row"><span>Tinte</span><input type="range" id="fTA" min="0" max="100" step="1"><output id="oFTA"></output></div>
   <div class="btnrow"><button class="tb" id="fTC"><span class="dot" id="fDot"></span>Tinte = color actual</button></div>
+  <div class="btnrow"><button class="tb" id="fPath" title="Dibuja una línea: la capa la recorrerá entre sus keyframes">〰 Dibujar trayectoria</button><button class="tb" id="fPathOr" title="La capa gira siguiendo la dirección de la trayectoria">Orientar</button><button class="tb" id="fPathDel">Quitar</button></div>
   <div class="row"><span>Curva hacia el siguiente</span><select id="fE"></select><output></output></div>
   <div class="curve" id="fCurveBox"><canvas id="fCurve"></canvas></div>
   <div class="btnrow"><button class="tb" id="fSaveCurve">Guardar curva</button><button class="tb" id="fDelCurve">Borrar curva guardada</button></div>
@@ -571,7 +602,7 @@ body.home .kbar,body.clean .kbar{display:none}
   <details class="ghhelp"><summary>¿Cómo consigo el token?</summary><p class="note">En GitHub: Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token. En «Repository access» elige solo tu repo de proyectos y en «Permissions → Contents» pon <b>Read and write</b>. Copia el token y pégalo aquí una vez en cada iPad. Si el repo aún no existe, créalo privado en github.com/new (o con el botón de arriba, si el token tiene permiso para crear repos).</p></details>
   <div id="ghBody"></div>
 </div></div>
-<input type="file" id="hFile" accept=".json,application/json" hidden>
+<input type="file" id="hFile" accept=".zip,.json,application/zip,application/json" hidden>
 <input type="file" id="hImg" accept="image/*" multiple hidden>
 
 <script>
@@ -679,8 +710,18 @@ function xfFrom(X) {
     sx: clampv(n(k.sx, 1), -20, 20), sy: clampv(n(k.sy, 1), -20, 20), o: clampv(n(k.o, 1), 0, 1),
     tc: /^#[0-9a-f]{6}$/i.test(k.tc) ? k.tc : "#ff9500", ta: clampv(n(k.ta, 0), 0, 1), e: eases.includes(k.e) && (k.e !== "custom" || cbOk(k.cb)) ? k.e : "io",
     ...(k.e === "custom" && cbOk(k.cb) ? { cb: [clampv(+k.cb[0], 0, 1), clampv(+k.cb[1], -1, 2), clampv(+k.cb[2], 0, 1), clampv(+k.cb[3], -1, 2)] } : {}),
+    ...(k.z != null && Number.isFinite(+k.z) && +k.z ? { z: clampv(+k.z, -5, .95) } : {}),
+    ...(k.fd != null && Number.isFinite(+k.fd) ? { fd: clampv(+k.fd, .05, 3) } : {}),
+    ...(k.u != null && Number.isFinite(+k.u) ? { u: clampv(+k.u, 0, 1) } : {}),
   })).sort((a, b) => a.f - b.f);
-  return { px: n(X.px, 0), py: n(X.py, 0), keys: keys.filter((k, i) => !i || k.f !== keys[i - 1].f) };
+  const pp = X.path && Array.isArray(X.path.pts) ? X.path.pts.map(Number) : null;
+  const path = pp && pp.length >= 4 && pp.length % 2 === 0 && pp.every(Number.isFinite) ? { pts: pp.map(v => Math.round(v * 10) / 10), ...(X.path.or ? { or: true } : {}) } : null;
+  return { px: n(X.px, 0), py: n(X.py, 0), keys: keys.filter((k, i) => !i || k.f !== keys[i - 1].f), ...(path ? { path } : {}) };
+}
+// depth look of the camera: blur, desaturation, haze toward the air color and fading, growing with distance from the focus
+function fxFrom(F) {
+  const n = (v, d, a, b) => clampv(Number.isFinite(+v) ? +v : d, a, b);
+  return { bl: n(F.bl, 0, 0, 40), sa: n(F.sa, 0, 0, 1), va: n(F.va, 0, 0, 1), op: n(F.op, 0, 0, 1), col: /^#[0-9a-f]{6}$/i.test(F.col) ? F.col : "#c9d6e3" };
 }
 function docFrom(D) {
     const num = (v, def) => Number.isFinite(+v) ? +v : def;
@@ -696,6 +737,8 @@ function docFrom(D) {
         ...(l.xf && typeof l.xf === "object" ? { xf: xfFrom(l.xf) } : {}),
         ...(l.grp ? { grp: true } : {}),
         ...(l.dp != null && Number.isFinite(+l.dp) && +l.dp !== 1 ? { dp: clampv(+l.dp, 0, 3) } : {}),
+        ...(l.wg && typeof l.wg === "object" && +l.wg.a > 0 ? { wg: { a: clampv(num(l.wg.a, 3), 0, 40), n: clampv(Math.round(num(l.wg.n, 2)), 1, 12), w: clampv(num(l.wg.w, 60), 5, 600) } } : {}),
+        ...(l.clip ? { clip: true } : {}), ...(l.mk ? { mk: true } : {}), ...(l.mki ? { mki: true } : {}),
         ...(l.vt ? { vt: true, clips: vclipsFrom(l.clips) } : {}),
         ...(l.pc && typeof l.pc === "object" && l.pc.src ? { pc: pcFrom(l.pc) } : {}),
         keys: (Array.isArray(l.keys) ? l.keys : []).filter(k => k && Number.isFinite(k.f)).map(k => ({ f: Math.max(0, Math.round(k.f)), strokes: (Array.isArray(k.strokes) ? k.strokes : []).filter(okStroke) })).sort((a, b) => a.f - b.f),
@@ -710,6 +753,7 @@ function docFrom(D) {
     doc.id = typeof D.id === "string" && D.id ? D.id : uid();
     doc.kind = ["frame", "film", "elem"].includes(D.kind) ? D.kind : "scene";
     doc.cam = xfFrom(D.cam && typeof D.cam === "object" ? D.cam : {});
+    if (D.cam && D.cam.fx && typeof D.cam.fx === "object") doc.cam.fx = fxFrom(D.cam.fx);
     doc.w = clampv(Math.round(num(D.w, 1920)), 64, 4096); doc.h = clampv(Math.round(num(D.h, 1080)), 64, 4096);
     doc.paper = ["smooth", "drawing", "water", "kraft", "recyc", "grey", "black", "blue", "grid"].includes(D.paper) ? D.paper : S.paper;
     if (doc.kind === "frame") { doc.len = 1; doc.frame = 0; doc.range = { on: false, a: 0, b: 0 }; }
@@ -938,7 +982,27 @@ function drawTilt(c, st, col) {
   }
   c.globalAlpha = 1;
 }
+// wiggle ("boil"): set while one layer draws; the stored strokes never change
+let wigNow = null, maskPass = false;
+const wigCache = new WeakMap();
+const vnoise = x => { const i = Math.floor(x), t = x - i, u = t * t * (3 - 2 * t); return (hash(i) * (1 - u) + hash(i + 1) * u) * 2 - 1; };
+function wiggled(st) {
+  const W = wigNow, e = wigCache.get(st);
+  if (e && e.k === W.k) return e.st;
+  const P = st.pts, out = P.slice(), sd = ((st.seed || 0) % 997) * 7.13 + W.b * 31.7 + W.id * 13.1;
+  let len = 0;
+  for (let i = 0; i < P.length; i += 3) {
+    if (i) len += Math.hypot(P[i] - P[i - 3], P[i + 1] - P[i - 2]);
+    const u = len / W.w;
+    out[i] = P[i] + W.a * vnoise(u + sd); out[i + 1] = P[i + 1] + W.a * vnoise(u + sd + 101.3);
+  }
+  const ns = { ...st, pts: out };
+  wigCache.set(st, { k: W.k, st: ns });
+  return ns;
+}
+const wigOf = (l, f) => l.wg && l.wg.a > 0 ? { ...l.wg, b: Math.floor(f / l.wg.n), id: l.id, k: `${Math.floor(f / l.wg.n)}:${l.wg.a}:${l.wg.w}:${l.id}` } : null;
 function drawStroke(c, st, col) {
+  if (wigNow) st = wiggled(st);
   const b = BR[st.b];
   if (b.kind === "air") return drawAir(c, st, col);
   if (b.kind === "tilt") return drawTilt(c, st, col);
@@ -956,15 +1020,17 @@ function drawKey(c, k, col) { for (const s of k.strokes) drawStroke(c, s, col); 
 // draw into a scratch canvas, then lay it down at one opacity (layer opacity, onion skin)
 const tmps = [tmp];
 let compDepth = 0;
-function composite(c, alpha, fn) {
+function composite(c, alpha, fn, post) {
   const cw = c.canvas.width, ch = c.canvas.height, t = tmps[compDepth] || (tmps[compDepth] = document.createElement("canvas"));
   if (t.width !== cw || t.height !== ch) { t.width = cw; t.height = ch; }
   const x = t.getContext("2d");
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch); x.globalAlpha = 1; x.globalCompositeOperation = "source-over";
   const m = c.getTransform(); x.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
   compDepth++;
-  try { fn(x); } finally { compDepth--; }
-  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = alpha; c.drawImage(t, 0, 0); c.restore();
+  let out = { img: t, filter: "none", alpha: 1 };
+  try { fn(x); if (post) out = post(t); } finally { compDepth--; }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = alpha * out.alpha; if (out.filter !== "none") c.filter = out.filter;
+  c.drawImage(out.img, 0, 0, cw, ch); c.restore();
 }
 function onion(c, l, f) {
   const ks = l.keys;
@@ -1057,25 +1123,54 @@ function drawText(c, l, f) {
   });
   c.restore();
 }
+const clipOk = l => !l.ref && !l.vt;
+// is this layer clipped to the layer under it?
+const clipped = (l, L = doc.layers) => { const i = L.indexOf(l); return i > 0 && !!l.clip && clipOk(l) && clipOk(L[i - 1]); };
+function drawL(c, l, cam, fx) {
+  const d = l.dp ?? 1, cm = cam && camMatD(cam, d);
+  if (cm === false) return;
+  const a = fx && !l.ref && !l.vt ? fxAmount(fx.v, d) : null;
+  if (a && (a.e > .001 || a.far > .001) && (fx.F.bl * a.e > .05 || a.far > .001 && (fx.F.sa || fx.F.va || fx.F.op))) {
+    const px = Math.sqrt(Math.abs(c.getTransform().a * c.getTransform().d - c.getTransform().b * c.getTransform().c));
+    return composite(c, 1, x => drawL(x, l, cam), t => applyFx(t, fx.F, a, px));
+  }
+  if (cm) { c.save(); c.transform(cm.a, cm.b, cm.c, cm.d, cm.e, cm.f); }
+  try { renderLayer(c, l); } finally { if (cm) c.restore(); }
+}
+// the depth look shows wherever the picture is seen through the camera
+const fxOn = () => { const F = doc.cam && doc.cam.fx; return !!F && doc.kind !== "frame" && (F.bl > 0 || F.sa > 0 || F.va > 0 || F.op > 0) && (offscreen || playing || camLook); };
 function renderScene(c) {
-  const cam = camUse() ? camAt(doc.frame) : null;
-  for (const l of doc.layers) {
-    if (!l.vis) continue;
-    if (l.ref) { if (!offscreen) drawRef(c, l); continue; }
-    const cm = cam && camMatD(cam, l.dp ?? 1);
-    if (cm) { c.save(); c.transform(cm.a, cm.b, cm.c, cm.d, cm.e, cm.f); }
-    try { renderLayer(c, l); } finally { if (cm) c.restore(); }
+  const cam = camUse() ? camAt(doc.frame) : null, L = doc.layers, fx = fxOn() ? { F: doc.cam.fx, v: cam || camAt(doc.frame) || CAM_REST() } : null;
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i];
+    if (l.ref) { if (l.vis && !offscreen) drawRef(c, l); continue; }
+    // the layers clipped to this one sit right above it
+    let j = i + 1;
+    while (j < L.length && clipped(L[j], L)) j++;
+    const kids = L.slice(i + 1, j).filter(q => q.vis);
+    i = j - 1;
+    if (!l.vis) continue; // hiding the base hides what is clipped to it
+    if (!l.mk) drawL(c, l, cam, fx);
+    else if (!offscreen && !playing && l.id === doc.active) { maskPass = true; try { composite(c, .3, x => drawL(x, l, cam)); } finally { maskPass = false; } }
+    if (!kids.length) continue;
+    composite(c, 1, x => {
+      for (const q of kids) drawL(x, q, cam, fx);
+      x.save(); x.globalCompositeOperation = l.mk && l.mki ? "destination-out" : "destination-in";
+      maskPass = true;
+      try { composite(x, 1, y => drawL(y, l, cam, fx)); } finally { maskPass = false; x.restore(); }
+    });
   }
 }
 function renderLayer(c, l) {
   if (l.vt) return drawVTrack(c, l);
   const v = xfAt(l, doc.frame), m = v && xfMat(l, v);
-  if (l.pc) return paintLayer(c, l, v, m, x => drawPc(x, l));
+  if (l.pc) { const pw = wigNow; wigNow = wigOf(l, doc.frame) || pw; try { return paintLayer(c, l, v, m, x => drawPc(x, l)); } finally { wigNow = pw; } }
   if (l.text) return paintLayer(c, l, v, m, x => drawText(x, l, doc.frame), true);
-  if (!offscreen && !playing && S.onion.on && l.id === doc.active) { c.save(); if (m) c.transform(m.a, m.b, m.c, m.d, m.e, m.f); onion(c, l, doc.frame); c.restore(); }
+  if (!offscreen && !playing && !maskPass && S.onion.on && l.id === doc.active) { c.save(); if (m) c.transform(m.a, m.b, m.c, m.d, m.e, m.f); onion(c, l, doc.frame); c.restore(); }
   const k = heldKey(l, doc.frame);
   if (!k || !k.strokes.length) return;
-  paintLayer(c, l, v, m, x => drawSelKey(x, k));
+  const pw = wigNow; wigNow = wigOf(l, doc.frame) || pw;
+  try { paintLayer(c, l, v, m, x => drawSelKey(x, k)); } finally { wigNow = pw; }
 }
 // ---------- the camera: an animatable frame over the drawing, with parallax per layer depth ----------
 let camLook = false, camDrag = null, camHandles = null;
@@ -1083,9 +1178,64 @@ const CAM_REST = () => ({ x: doc.w / 2, y: doc.h / 2, r: 0, sx: 1, sy: 1, o: 1, 
 const camAt = f => doc.cam && doc.cam.keys.length ? xfAt({ xf: doc.cam }, f) : null;
 const camUse = () => !!(doc.cam && doc.cam.keys.length && doc.kind !== "frame" && (offscreen || playing || camLook));
 // world -> picture for a layer at depth d: 1 moves with the camera, 0 stays glued to the frame, <1 is far away, >1 is close
+// d = 1 is the drawing plane, d < 1 farther (moves less), d > 1 closer; d = 0 is glued to the frame.
+// A layer at d is 1/d away; the dolly z moves the camera forward by z: what it passes is not drawn (false).
 function camMatD(v, d) {
-  const W = doc.w, H = doc.h, z = Math.pow(Math.max(.01, v.sx), d), cx = W / 2 + (v.x - W / 2) * d, cy = H / 2 + (v.y - H / 2) * d;
-  return new DOMMatrix().translate(W / 2, H / 2).rotate(d > 0 ? -v.r : 0).scale(z).translate(-cx, -cy);
+  const W = doc.w, H = doc.h;
+  if (d <= 0) return new DOMMatrix();
+  const zoom = Math.max(.01, v.sx), k = 1 - (v.z || 0) * d;
+  if (k < .04) return false;
+  const sc = zoom / k, t = zoom * d / k;
+  return new DOMMatrix().translate(W / 2, H / 2).rotate(-v.r).translate(t * (W / 2 - v.x), t * (H / 2 - v.y)).scale(sc).translate(-W / 2, -H / 2);
+}
+// how much of the camera look a layer gets: e for blur (both sides of the focus), far for the rest (only behind it)
+function fxAmount(v, d) {
+  if (d <= 0) return null;
+  const fd = v.fd ?? 1, dd = 1 / d - 1 / fd;
+  return { e: clamp(Math.abs(dd) / 2, 0, 1), far: clamp(dd / 2, 0, 1) };
+}
+let FILTER_OK = null;
+function filterOk() {
+  if (FILTER_OK !== null) return FILTER_OK;
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 9;
+    const x = c.getContext("2d");
+    if (typeof x.filter !== "string") return FILTER_OK = false;
+    x.filter = "blur(2px)"; x.fillStyle = "#000"; x.fillRect(4, 4, 1, 1);
+    FILTER_OK = x.getImageData(2, 4, 1, 1).data[3] > 0;
+  } catch (e) { FILTER_OK = false; }
+  return FILTER_OK;
+}
+const fxScratch = [];
+function fxCanvas(i, w, h) { const c = fxScratch[i] || (fxScratch[i] = document.createElement("canvas")); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.filter = "none"; x.clearRect(0, 0, w, h); return c; }
+// works on the layer's own scratch canvas t (device pixels); returns what to draw and how
+function applyFx(t, F, a, px) {
+  const x = t.getContext("2d"), w = t.width, h = t.height;
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  const sat = F.sa * a.far, haze = F.va * a.far, R = F.bl * a.e * px;
+  if (haze > .001) { x.save(); x.globalCompositeOperation = "source-atop"; x.globalAlpha = haze; x.fillStyle = F.col; x.fillRect(0, 0, w, h); x.restore(); }
+  let filter = "", img = t;
+  if (filterOk()) {
+    if (sat > .001) filter += `saturate(${(1 - sat).toFixed(3)}) `;
+    if (R > .3) filter += `blur(${R.toFixed(2)}px)`;
+  } else {
+    if (sat > .001) {
+      const keep = fxCanvas(0, w, h); keep.getContext("2d").drawImage(t, 0, 0);
+      x.save(); x.globalCompositeOperation = "saturation"; x.globalAlpha = sat; x.fillStyle = "#808080"; x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = "destination-in"; x.globalAlpha = 1; x.drawImage(keep, 0, 0); x.restore();
+    }
+    if (R > .6) {
+      // no canvas filters here (older Safari): shrink and grow back, twice, for a soft blur
+      // halve step by step (each step averages, so nothing flickers), then grow back through one in-between size
+      const f = Math.min(40, Math.max(1.5, R * 1.2)), tw = Math.max(1, Math.round(w / f)), th = Math.max(1, Math.round(h / f));
+      let src = t, cw = w, ch = h, i = 1;
+      while (cw / 2 > tw && i < 6) { cw = Math.max(tw, Math.round(cw / 2)); ch = Math.max(th, Math.round(ch / 2)); const d = fxCanvas(i++, cw, ch); d.getContext("2d").drawImage(src, 0, 0, cw, ch); src = d; }
+      if (cw !== tw) { const d = fxCanvas(i++, tw, th); d.getContext("2d").drawImage(src, 0, 0, tw, th); src = d; }
+      const up = fxCanvas(i, Math.max(1, tw * 3), Math.max(1, th * 3)); up.getContext("2d").drawImage(src, 0, 0, up.width, up.height);
+      img = up;
+    }
+  }
+  return { img, filter: filter.trim() || "none", alpha: 1 - F.op * a.far };
 }
 function frame() {
   raf = 0;
@@ -1143,7 +1293,7 @@ function frame() {
     ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2 + 1.5, 0, Math.PI * 2); ctx.stroke();
   }
-  if (!playing && !camLook) { drawSelOverlay(); drawMoveOverlay(); }
+  if (!playing && !camLook) { drawSelOverlay(); drawPathOverlay(); drawMoveOverlay(); }
   drawCamRect();
   if (cursor && S.tool === "liquify") {
     const rr = S.set.liquify.size / 2;
@@ -1218,6 +1368,19 @@ function centroid() {
   for (const t of touches.values()) d += Math.hypot(t.x - x, t.y - y);
   return { x, y, d: d / n, n };
 }
+// two fingers in the viewfinder drive the camera: the picture follows the fingers like a photo on a phone
+function twoTouch() { const [a, b] = [...touches.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(b.x - a.x, b.y - a.y) || 1, a: Math.atan2(b.y - a.y, b.x - a.x) }; }
+function camGestStart() { if (touches.size !== 2) return; const g = twoTouch(); gest.cam = { g0: g, v0: { ...(camAt(doc.frame) || CAM_REST()) }, prev: snap(), moved: false }; }
+function camGestMove() {
+  const C = gest.cam; if (touches.size !== 2) return;
+  const g = twoTouch(), v0 = C.v0, z = clampv(v0.sx * g.d / C.g0.d, .1, 8), r = ((v0.r - (g.a - C.g0.a) * 180 / Math.PI + 540) % 360) - 180;
+  const k = v0.sx / camK(v0), a = v0.r * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a);
+  const dx = (g.x - C.g0.x) / view.z, dy = (g.y - C.g0.y) / view.z;
+  gest.moved += 30; C.moved = true;
+  setCamKey({ sx: Math.round(z * 100) / 100, sy: Math.round(z * 100) / 100, r: Math.round(snap15(r) * 10) / 10, x: Math.round(v0.x - (dx * cs - dy * sn) / k), y: Math.round(v0.y - (dx * sn + dy * cs) / k) });
+  syncCamHud(); if ($("#pCam").classList.contains("open")) syncCam();
+}
+function camGestEnd() { const C = gest.cam; gest.cam = null; if (C && C.moved) { pushUndo(C.prev); save(); } }
 function navTouch() {
   const c = centroid(), p = gest.prev;
   if (!p || p.n !== c.n) { gest.prev = c; return; }
@@ -1315,6 +1478,8 @@ function eraseAt(e) {
   if (changed) { erasing.key.strokes = out; erasing.hit = true; dirty = true; }
   req();
 }
+let wheelCamT = 0, wheelCamPrev = null, pathMode = null, pathDraw = null;
+function syncPathMode() { document.body.classList.toggle("pathing", !!pathMode); cv.style.cursor = pathMode ? "crosshair" : ""; if (!pathMode) setTool(S.tool); }
 const navMode = e => S.tool === "hand" || space || e.button === 1 || (e.pointerType === "touch" && (S.penOnly || touches.size > 1));
 
 cv.addEventListener("pointerdown", e => {
@@ -1338,15 +1503,17 @@ cv.addEventListener("pointerdown", e => {
       if (liq && liq.touch) { if (liq.changed) restore(liq.prev); liq = null; }
       if (camDrag && camDrag.touch) { if (camDrag.moved) restore(camDrag.prev); camDrag = null; }
       gest.prev = centroid(); req();
+      if (camLook && S.tool === "cam") camGestStart();
       return;
     }
   }
   if (navMode(e)) {
     if (e.pointerType === "touch") gest.prev = centroid();
-    else panning = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    else { panning = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (space) spaceUsed = true; }
     return;
   }
   if (drawing || erasing) return;
+  if (pathMode) { pathDraw = { id: e.pointerId, pts: [...toWorld(e.clientX, e.clientY)] }; return; }
   if (S.tool === "cam") return camDown(e);
   if (camLook) { toast("Estás viendo por la cámara: quita «Ver por la cámara» para dibujar"); return; }
   const tl = curLayer();
@@ -1378,8 +1545,10 @@ cv.addEventListener("pointermove", e => {
   if (e.pointerType !== "touch") { if (e.buttons || e.pointerType === "pen") meter(e); if (S.tool === "eraser" || S.tool === "liquify") { cursor = { x: e.clientX, y: e.clientY }; req(); } }
   if (e.pointerType === "touch" && touches.has(e.pointerId)) {
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gest && gest.cam) { camGestMove(); return; }
     if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag && !selDrag && !xfDrag && !liq && !camDrag)) { navTouch(); return; }
   }
+  if (pathDraw && pathDraw.id === e.pointerId) { pathDraw.pts.push(...toWorld(e.clientX, e.clientY)); req(); return; }
   if (liq && liq.id === e.pointerId) return liqMove(e);
   if (camDrag && camDrag.id === e.pointerId) return camMove(e);
   if (selDrag && selDrag.id === e.pointerId) return selMove(e);
@@ -1409,6 +1578,13 @@ cv.addEventListener("pointermove", e => {
   }
 });
 function up(e) {
+  if (pathDraw && pathDraw.id === e.pointerId) {
+    const d = pathDraw, l = pathMode; pathDraw = null; pathMode = null; syncPathMode();
+    const pts = e.type === "pointercancel" ? null : pathFromPts(d.pts);
+    if (!pts) toast("Trayectoria cancelada: dibuja una línea más larga");
+    else if (doc.layers.includes(l)) setPath(l, pts);
+    req();
+  }
   if (liq && liq.id === e.pointerId) liqUp(e);
   if (camDrag && camDrag.id === e.pointerId) camUp(e);
   if (selDrag && selDrag.id === e.pointerId) selUp(e);
@@ -1420,6 +1596,7 @@ function up(e) {
   }
   if (e.pointerType === "touch") {
     touches.delete(e.pointerId);
+    if (gest && gest.cam && touches.size < 2) camGestEnd();
     if (gest) {
       if (!touches.size) {
         if (performance.now() - gest.t < 350 && gest.moved < 14) {
@@ -1441,6 +1618,13 @@ cv.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { curs
 for (const t of ["touchstart", "touchmove", "gesturestart", "gesturechange", "contextmenu"]) cv.addEventListener(t, e => e.preventDefault(), { passive: false });
 cv.addEventListener("wheel", e => {
   e.preventDefault();
+  if (camLook && S.tool === "cam" && doc.kind !== "frame") {
+    const v = camAt(doc.frame) || CAM_REST(), prev = snap();
+    setCamKey({ sx: Math.round(clampv(v.sx * Math.exp(-e.deltaY * .004), .1, 8) * 100) / 100, sy: Math.round(clampv(v.sx * Math.exp(-e.deltaY * .004), .1, 8) * 100) / 100 });
+    clearTimeout(wheelCamT); if (!wheelCamPrev) wheelCamPrev = prev; wheelCamT = setTimeout(() => { pushUndo(wheelCamPrev); wheelCamPrev = null; save(); }, 400);
+    syncCamHud(); if ($("#pCam").classList.contains("open")) syncCam();
+    return;
+  }
   if (e.ctrlKey || e.metaKey) {
     const nz = clamp(view.z * Math.exp(-e.deltaY * .01), .05, 8), k = nz / view.z;
     view.x = e.clientX - (e.clientX - view.x) * k; view.y = e.clientY - (e.clientY - view.y) * k; view.z = nz;
@@ -1667,11 +1851,12 @@ addEventListener("keydown", e => {
   if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName) || document.body.classList.contains("home")) return;
   const k = e.key.toLowerCase();
   if ((e.metaKey || e.ctrlKey) && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
-  if (k === " ") { space = true; cv.style.cursor = "grab"; e.preventDefault(); return; }
+  if (k === " ") { e.preventDefault(); if (!e.repeat && !space) { space = true; spaceUsed = false; cv.style.cursor = "grab"; } return; }
   if ((e.metaKey || e.ctrlKey) && ["c", "v", "d", "g"].includes(k)) { e.preventDefault(); ({ c: copySel, v: pasteClip, d: dupSel, g: groupSel })[k](); return; }
   if ((k === "backspace" || k === "delete") && sel) { e.preventDefault(); delSel(); return; }
   if ((k === "backspace" || k === "delete") && vOk()) { e.preventDefault(); delVClip(); return; }
   if ((k === "backspace" || k === "delete") && kSel.size) { e.preventDefault(); kDelete(); return; }
+  if (k === "escape" && pathMode) { pathMode = null; pathDraw = null; syncPathMode(); req(); toast("Trayectoria cancelada"); return; }
   if (k === "escape" && kSel.size) { kSet([]); return; }
   if (k === "escape" && sel) { dropSel(); return; }
   if (k === "b") setTool("brush"); else if (k === "e") setTool("eraser"); else if (k === "h") setTool("hand");
@@ -1689,10 +1874,17 @@ addEventListener("keydown", e => {
   else if (k === "c") cutClip();
   else if (k === "t") { e.preventDefault(); addText(); }
   else if ((k === "backspace" || k === "delete") && selClip) { e.preventDefault(); delClip(); }
+  else if (k === "backspace" || k === "delete") { e.preventDefault(); stop(); delKeyHere(); }
   else if (k === "tab") { e.preventDefault(); toggleUI(); }
   else if (k === "[" || k === "]") { const c = cur(); c.size = clamp(Math.round(c.size * (k === "]" ? 1.15 : .87)), 1, 200); syncSliders(); save(); }
 });
-addEventListener("keyup", e => { if (e.key === " ") { space = false; setTool(S.tool); } });
+addEventListener("keyup", e => {
+  if (e.key !== " " || !space) return;
+  if (!["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) e.preventDefault();
+  space = false; setTool(S.tool);
+  if (!spaceUsed && !["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName) && !document.body.classList.contains("home")) togglePlay();
+});
+let spaceUsed = false;
 addEventListener("resize", () => { resize(); });
 
 // ---------- animation: layers, keyframes, playback ----------
@@ -1729,6 +1921,7 @@ function setFrame(f, fromPlay) {
   if ($("#pXf").classList.contains("open")) syncXf();
   if ($("#pVClip").classList.contains("open")) syncVClip();
   if ($("#pCam").classList.contains("open")) syncCam();
+  if (camLook) syncCamHud();
 }
 function jumpKey(dir) {
   const fs = curLayer().keys.map(k => k.f);
@@ -1759,6 +1952,28 @@ function delKey() {
   pushUndo(prev); dirty = true; req(); save(); tlDirty();
   toast(`Dibujo del fotograma ${doc.frame + 1} borrado · puedes deshacer`);
 }
+// Backspace with nothing selected: the keyframe under the playhead goes (drawing first, then motion, then camera)
+function delKeyHere() {
+  const l = curLayer(), f = doc.frame;
+  if (l.keys.some(x => x.f === f)) return delKey();
+  if (l.xf && l.xf.keys.some(x => x.f === f)) {
+    if (l.lock) return toast("La capa está bloqueada");
+    const prev = snap();
+    l.xf.keys = l.xf.keys.filter(x => x.f !== f);
+    if (!l.xf.keys.length) delete l.xf;
+    pushUndo(prev); dirty = true; req(); save(); tlDirty();
+    if ($("#pXf").classList.contains("open")) syncXf();
+    return toast(`Keyframe de movimiento del fotograma ${f + 1} borrado · puedes deshacer`);
+  }
+  if (doc.cam && doc.cam.keys.some(x => x.f === f) && (S.tool === "cam" || camLook || !l.keys.length)) {
+    const prev = snap();
+    doc.cam.keys = doc.cam.keys.filter(x => x.f !== f);
+    if (!doc.cam.keys.length && camLook) { camLook = false; syncCamHud(); }
+    pushUndo(prev); dirty = true; req(); save(); tlDirty(); syncCam();
+    return toast(`Keyframe de cámara del fotograma ${f + 1} borrado · puedes deshacer`);
+  }
+  toast("No hay un keyframe justo en este fotograma");
+}
 function togglePlay() { playing ? stop() : start(); }
 const bounds = () => doc.range.on ? [doc.range.a, doc.range.b] : [0, doc.len - 1];
 function setRange(which) {
@@ -1777,13 +1992,13 @@ function start() {
   useAC = !!A; playWall = performance.now();
   playT0 = useAC ? (A.currentTime + .06) * 1000 : performance.now();
   audioFrom(playF0, b);
-  $("#fPlay").innerHTML = PAUSE; $("#fPlay").setAttribute("aria-label", "Pausa");
+  $("#fPlay").innerHTML = PAUSE; $("#fPlay").setAttribute("aria-label", "Pausa"); syncCamHud();
   dirty = true; req(); requestAnimationFrame(tick);
 }
 function stop() {
   if (rec) recStop();
   if (!playing) return;
-  playing = false; dirty = true; req(); audioStop(); $("#fPlay").innerHTML = PLAY; $("#fPlay").setAttribute("aria-label", "Reproducir");
+  playing = false; dirty = true; req(); audioStop(); $("#fPlay").innerHTML = PLAY; $("#fPlay").setAttribute("aria-label", "Reproducir"); syncCamHud();
   dirty = true; req(); save();
 }
 function tick() {
@@ -2023,7 +2238,7 @@ function buildLayers() {
     + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
     + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:#ff6b5b">● Grabando…</span></div>` : "");
-  $$("#llist .lr[data-id] .ln").forEach((el, i) => el.textContent = rows[i].text ? `T · ${rows[i].text.s.split("\n")[0] || "Texto"}` : (rows[i].ref ? "▣ " : rows[i].vt ? "▶ " : rows[i].pc ? "✦ " : "") + rows[i].name);
+  $$("#llist .lr[data-id] .ln").forEach((el, i) => { const q = rows[i], cl = clipped(q); el.classList.toggle("clipd", cl); el.textContent = (cl ? "↳ " : "") + (q.mk ? "◐ " : "") + (q.text ? `T · ${q.text.s.split("\n")[0] || "Texto"}` : (q.ref ? "▣ " : q.vt ? "▶ " : q.pc ? "✦ " : "") + q.name); });
   $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
   $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? doc.layers.length : doc.layers.length + 1 + doc.tracks.length + (rec ? 1 : 0), 2, 5) * ROW}px`;
   updVar(); tlDirty();
@@ -2064,6 +2279,7 @@ function openLayerMenu(plain) {
   if (l.text && !plain) return openText();
   $("#lUngroup").style.display = l.grp ? "" : "none"; $("#lXf").disabled = !!l.ref || !!l.vt;
   $("#lName").value = l.name; $("#lOp").value = l.op; $("#oLOp").textContent = `${Math.round(l.op * 100)} %`;
+  syncLayerFx(l);
   $("#lDpRow").style.display = l.ref ? "none" : ""; $("#lPcBox").style.display = l.pc ? "" : "none"; if (l.pc) syncPc(l); $("#lDp").value = l.dp ?? 1; $("#oLDp").textContent = dpLabel(l.dp ?? 1);
   disarmL(); closePops(); $("#pLayer").classList.add("open");
 }
@@ -2169,7 +2385,56 @@ function mixHex(a, b, t) {
   return "#" + ((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0");
 }
 // the layer's values at frame f, tweened between its keyframes (null = not animated)
+// ----- motion paths -----
+const pathGeo = new WeakMap();
+function pathOfXf(pa) {
+  let g = pathGeo.get(pa);
+  if (g) return g;
+  const P = pa.pts, n = P.length / 2, cum = [0];
+  for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(P[i * 2] - P[i * 2 - 2], P[i * 2 + 1] - P[i * 2 - 1]);
+  g = { P, n, cum, L: cum[n - 1] || 1 };
+  pathGeo.set(pa, g); return g;
+}
+// point and direction (degrees) at u along the path
+function pathAt(pa, u) {
+  const g = pathOfXf(pa), P = g.P, s = clamp(u, 0, 1) * g.L;
+  let i = 1; while (i < g.n - 1 && g.cum[i] < s) i++;
+  const s0 = g.cum[i - 1], s1 = g.cum[i], t = s1 > s0 ? (s - s0) / (s1 - s0) : 0;
+  const x0 = P[i * 2 - 2], y0 = P[i * 2 - 1], x1 = P[i * 2], y1 = P[i * 2 + 1];
+  return { x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t, a: Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI };
+}
+// where along the path a point is closest
+function pathNearest(pa, x, y) {
+  const g = pathOfXf(pa), P = g.P;
+  let best = Infinity, bu = 0;
+  for (let i = 1; i < g.n; i++) {
+    const x0 = P[i * 2 - 2], y0 = P[i * 2 - 1], dx = P[i * 2] - x0, dy = P[i * 2 + 1] - y0, L2 = dx * dx + dy * dy;
+    const t = L2 ? clamp(((x - x0) * dx + (y - y0) * dy) / L2, 0, 1) : 0, qx = x0 + dx * t, qy = y0 + dy * t, d = (x - qx) ** 2 + (y - qy) ** 2;
+    if (d < best) { best = d; bu = (g.cum[i - 1] + (g.cum[i] - g.cum[i - 1]) * t) / g.L; }
+  }
+  return bu;
+}
+// a drawn line becomes a smooth path: thinned, then rounded off twice
+function pathFromPts(raw) {
+  let p = [];
+  for (let i = 0; i < raw.length; i += 2) { const n = p.length; if (!n || Math.hypot(raw[i] - p[n - 2], raw[i + 1] - p[n - 1]) > 6) p.push(raw[i], raw[i + 1]); }
+  if (p.length < 4) return null;
+  for (let it = 0; it < 2; it++) {
+    const q = [p[0], p[1]];
+    for (let i = 0; i < p.length - 2; i += 2) q.push(p[i] * .75 + p[i + 2] * .25, p[i + 1] * .75 + p[i + 3] * .25, p[i] * .25 + p[i + 2] * .75, p[i + 1] * .25 + p[i + 3] * .75);
+    q.push(p[p.length - 2], p[p.length - 1]); p = q;
+  }
+  return p.map(v => Math.round(v * 10) / 10);
+}
 function xfAt(l, f) {
+  const v = xfAt0(l, f), pa = l.xf && l.xf.path;
+  if (!v || !pa) return v;
+  const q = pathAt(pa, v.u ?? 0);
+  v.x = q.x; v.y = q.y;
+  if (pa.or) v.r += q.a - pathAt(pa, 0).a;
+  return v;
+}
+function xfAt0(l, f) {
   const X = l.xf;
   if (!X || !X.keys.length) return null;
   const ks = X.keys; let i = -1;
@@ -2178,7 +2443,9 @@ function xfAt(l, f) {
   const a = ks[i], b = ks[i + 1];
   if (!b || a.f === f) return { ...a };
   const t = easeK(a, (f - a.f) / (b.f - a.f)), L = (p, q) => p + (q - p) * t;
-  return { x: L(a.x, b.x), y: L(a.y, b.y), r: L(a.r, b.r), sx: L(a.sx, b.sx), sy: L(a.sy, b.sy), o: clamp(L(a.o, b.o), 0, 1), ta: clamp(L(a.ta, b.ta), 0, 1), tc: mixHex(a.tc, b.tc, clamp(t, 0, 1)), e: a.e, ...(a.cb ? { cb: [...a.cb] } : {}) };
+  return { x: L(a.x, b.x), y: L(a.y, b.y), r: L(a.r, b.r), sx: L(a.sx, b.sx), sy: L(a.sy, b.sy), o: clamp(L(a.o, b.o), 0, 1), ta: clamp(L(a.ta, b.ta), 0, 1), tc: mixHex(a.tc, b.tc, clamp(t, 0, 1)), e: a.e, ...(a.cb ? { cb: [...a.cb] } : {}),
+    ...(a.z || b.z ? { z: L(a.z || 0, b.z || 0) } : {}), ...(a.fd != null || b.fd != null ? { fd: Math.max(.05, L(a.fd ?? 1, b.fd ?? 1)) } : {}),
+    ...(a.u != null || b.u != null ? { u: L(a.u ?? 0, b.u ?? 0) } : {}) };
 }
 const xfMat = (l, v) => new DOMMatrix().translate(v.x, v.y).rotate(v.r).scale(v.sx, v.sy).translate(-l.xf.px, -l.xf.py);
 const layerMat = (l, f = doc.frame) => { const v = xfAt(l, f); return v ? xfMat(l, v) : null; };
@@ -2465,8 +2732,35 @@ const curXf = l => xfAt(l, doc.frame) || XF_REST(ensureXf(l));
 function setXfKey(l, vals) {
   const X = ensureXf(l);
   let k = X.keys.find(k => k.f === doc.frame);
-  if (!k) { k = { ...curXf(l), f: doc.frame }; X.keys.push(k); X.keys.sort((a, b) => a.f - b.f); }
-  Object.assign(k, vals); dirty = true; req(); tlDirty();
+  if (!k) {
+    k = { ...curXf(l), f: doc.frame };
+    if (X.path) { const v0 = xfAt0(l, doc.frame); if (v0) k.r = v0.r; } // keep the key's own turn, not the path's
+    X.keys.push(k); X.keys.sort((a, b) => a.f - b.f);
+  }
+  Object.assign(k, vals);
+  if (X.path && ("x" in vals || "y" in vals || "u" in vals)) {
+    if (!("u" in vals)) k.u = Math.round(pathNearest(X.path, k.x, k.y) * 10000) / 10000;
+    const q = pathAt(X.path, k.u); k.x = Math.round(q.x * 10) / 10; k.y = Math.round(q.y * 10) / 10;
+  }
+  // a turn given on screen includes the path's own direction: store only the layer's part
+  if (X.path && X.path.or && "r" in vals) k.r = Math.round((k.r - (pathAt(X.path, k.u ?? 0).a - pathAt(X.path, 0).a)) * 10) / 10;
+  dirty = true; req(); tlDirty();
+}
+// a new path: keys spread along it by time; with fewer than two keys, a two-second move from here
+function setPath(l, pts) {
+  const X = ensureXf(l), prev = snap();
+  X.path = { pts, ...(X.path && X.path.or ? { or: true } : {}) };
+  if (X.keys.length < 2) {
+    const f0 = X.keys.length ? X.keys[0].f : doc.frame, f1 = Math.min(doc.len - 1, Math.max(f0 + 1, f0 + doc.fps * 2));
+    const base = X.keys[0] || { ...XF_REST(X), f: f0 };
+    if (f1 <= f0) { delete X.path; return toast("La escena es muy corta para animar sobre una trayectoria"); }
+    X.keys = [{ ...base, f: f0 }, { ...base, f: f1 }];
+  }
+  const f0 = X.keys[0].f, f1 = X.keys[X.keys.length - 1].f;
+  for (const k of X.keys) { k.u = Math.round((k.f - f0) / (f1 - f0) * 10000) / 10000; const q = pathAt(X.path, k.u); k.x = Math.round(q.x * 10) / 10; k.y = Math.round(q.y * 10) / 10; }
+  pushUndo(prev); dirty = true; req(); tlDirty(); save();
+  if ($("#pXf").classList.contains("open")) syncXf();
+  toast(`Recorre la trayectoria del fotograma ${f0 + 1} al ${f1 + 1}. Mueve sus keyframes para cambiar el tiempo`);
 }
 function moveHandles(l) {
   const b = layerBounds(l);
@@ -2474,6 +2768,26 @@ function moveHandles(l) {
   const H = handlesOf(b, layerMat(l)), v = xfAt(l, doc.frame);
   H.pivot = v ? [view.x + v.x * view.z, view.y + v.y * view.z] : H.c;
   return H;
+}
+function drawPathOverlay() {
+  const S2 = (x, y) => [view.x + x * view.z, view.y + y * view.z];
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = ctx.lineJoin = "round";
+  if (pathDraw) {
+    const P = pathDraw.pts; ctx.strokeStyle = "#ff9500"; ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i < P.length; i += 2) { const [x, y] = S2(P[i], P[i + 1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  const l = curLayer(), pa = l && l.xf && l.xf.path;
+  if (pa && l.vis && (S.tool === "move" || $("#pXf").classList.contains("open") || pathMode)) {
+    const P = pa.pts; ctx.strokeStyle = "rgba(255,149,0,.85)"; ctx.lineWidth = 2; ctx.setLineDash([7, 6]); ctx.beginPath();
+    for (let i = 0; i < P.length; i += 2) { const [x, y] = S2(P[i], P[i + 1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#2f7cf6"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+    for (const k of l.xf.keys) { const q = pathAt(pa, k.u ?? 0), [x, y] = S2(q.x, q.y); ctx.beginPath(); ctx.arc(x, y, k.f === doc.frame ? 7 : 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    const v = xfAt(l, doc.frame);
+    if (v) { const [x, y] = S2(v.x, v.y); ctx.fillStyle = "#ff9500"; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.restore();
 }
 function drawMoveOverlay() {
   if (S.tool !== "move") return;
@@ -3501,8 +3815,45 @@ $("#kbEase").addEventListener("change", e => {
   toast(`Curva cambiada en ${list.length} keyframe(s)`);
 });
 
+// ----- wiggle, clipping and masks in the layer menu -----
+function syncLayerFx(l) {
+  const i = doc.layers.indexOf(l), below = doc.layers[i - 1];
+  $("#lMaskBox").style.display = clipOk(l) ? "" : "none";
+  $("#lClip").classList.toggle("on", !!l.clip); $("#lClip").disabled = !below || !clipOk(below);
+  $("#lMk").classList.toggle("on", !!l.mk); $("#lMki").classList.toggle("on", !!l.mki); $("#lMki").style.display = l.mk ? "" : "none";
+  let n = 0; for (let j = i + 1; j < doc.layers.length && clipped(doc.layers[j]); j++) n++;
+  $("#lMaskNote").textContent = l.mk
+    ? (n ? `Muestra ${n === 1 ? "la capa recortada" : `las ${n} capas recortadas`} ${l.mki ? "fuera" : "dentro"} de su dibujo. Mientras la editas se ve tenue.` : "Pon encima una capa con «Recortar a la de abajo» para que esta la enmascare. Mientras la editas se ve tenue.")
+    : l.clip && clipped(l) ? "Solo se ve donde hay dibujo en la capa de abajo." : n ? `${n === 1 ? "Una capa se recorta" : `${n} capas se recortan`} a esta.` : "";
+  const W = l.wg || { a: 0, n: 2, w: 60 };
+  $("#lWgBox").style.display = l.vt || l.ref || l.text ? "none" : "";
+  $("#lWgA").value = W.a; $("#oLWgA").textContent = W.a ? `${W.a} px` : "no";
+  $("#lWgN").value = W.n; $("#lWgW").value = W.w; $("#oLWgW").textContent = `${W.w} px`;
+}
+const fxToggle = (key, msg) => () => {
+  const l = curLayer(), prev = snap();
+  if (l[key]) delete l[key]; else l[key] = true;
+  if (key === "mk" && !l.mk) delete l.mki;
+  pushUndo(prev); syncLayerFx(l); buildLayers(); dirty = true; req(); save();
+  if (msg && l[key]) toast(msg);
+};
+$("#lClip").addEventListener("click", fxToggle("clip", "Recortada a la capa de abajo"));
+$("#lMk").addEventListener("click", fxToggle("mk", "Máscara: recorta encima las capas que quieras enmascarar"));
+$("#lMki").addEventListener("click", fxToggle("mki"));
+const wgEdit = (fn, done) => e => {
+  const l = curLayer(); editStart();
+  const W = { a: 0, n: 2, w: 60, ...(l.wg || {}), ...fn(e) };
+  if (W.a > 0) l.wg = W; else delete l.wg;
+  syncLayerFx(l); dirty = true; req(); if (done) editEnd(); else save();
+};
+$("#lWgA").addEventListener("input", wgEdit(e => ({ a: +e.target.value })));
+$("#lWgA").addEventListener("change", wgEdit(e => ({ a: +e.target.value }), true));
+$("#lWgW").addEventListener("input", wgEdit(e => ({ w: +e.target.value })));
+$("#lWgW").addEventListener("change", wgEdit(e => ({ w: +e.target.value }), true));
+$("#lWgN").addEventListener("change", wgEdit(e => ({ n: +e.target.value, ...(curLayer().wg ? {} : { a: 3 }) }), true));
+
 // ----- camera editing -----
-const dpLabel = d => d === 0 ? "fija" : `${Math.round(d * 100)} %`;
+const dpLabel = d => d === 0 ? "fija" : Math.abs(d - 1) < .001 ? "100 %" : `${Math.round(d * 100)} % · ${d < 1 ? "lejos" : "cerca"}`;
 $("#lDp").addEventListener("input", e => {
   const l = curLayer(), v = +e.target.value; editStart();
   if (Math.abs(v - 1) < .001) delete l.dp; else l.dp = v;
@@ -3517,11 +3868,14 @@ function setCamKey(vals) {
   Object.assign(k, vals);
   dirty = true; req(); tlDirty();
 }
+const camK = v => Math.max(.04, 1 - (v.z || 0));
 function camScreen() {
-  const v = camAt(doc.frame) || CAM_REST(), a = v.r * Math.PI / 180, hw = doc.w / 2 / v.sx, hh = doc.h / 2 / v.sx, cs = Math.cos(a), sn = Math.sin(a);
+  const v = camAt(doc.frame) || CAM_REST(), a = v.r * Math.PI / 180, k = camK(v), hw = doc.w / 2 / v.sx * k, hh = doc.h / 2 / v.sx * k, cs = Math.cos(a), sn = Math.sin(a);
   const S2 = (wx, wy) => [view.x + wx * view.z, view.y + wy * view.z];
-  const corners = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([px, py]) => S2(v.x + px * cs - py * sn, v.y + px * sn + py * cs));
-  return { v, corners, center: S2(v.x, v.y) };
+  const W2 = (px, py) => S2(v.x + px * cs - py * sn, v.y + px * sn + py * cs);
+  const corners = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([px, py]) => W2(px, py));
+  const top = W2(0, -hh), c = S2(v.x, v.y), dx = top[0] - c[0], dy = top[1] - c[1], L = Math.hypot(dx, dy) || 1;
+  return { v, corners, center: c, top, rot: [top[0] + dx / L * 34, top[1] + dy / L * 34] };
 }
 function drawCamRect() {
   camHandles = null;
@@ -3531,9 +3885,14 @@ function drawCamRect() {
   ctx.strokeStyle = "#a970ff"; ctx.lineWidth = on ? 2.5 : 1.5; ctx.setLineDash(on ? [] : [8, 6]);
   ctx.beginPath(); H.corners.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
   const [cx, cy] = H.center; ctx.beginPath(); ctx.moveTo(cx - 9, cy); ctx.lineTo(cx + 9, cy); ctx.moveTo(cx, cy - 9); ctx.lineTo(cx, cy + 9); ctx.stroke();
-  if (on) { ctx.fillStyle = "#fff"; for (const [x, y] of H.corners) { ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } }
+  if (on) {
+    ctx.fillStyle = "#fff"; for (const [x, y] of H.corners) { ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(H.top[0], H.top[1]); ctx.lineTo(H.rot[0], H.rot[1]); ctx.stroke();
+    ctx.beginPath(); ctx.arc(H.rot[0], H.rot[1], 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(H.rot[0], H.rot[1], 4.5, -Math.PI * .9, Math.PI * .55); ctx.stroke();
+  }
   const [lx, ly] = H.corners[0];
-  ctx.font = "600 12px -apple-system, system-ui, sans-serif"; const t = `Cámara · ${Math.round(H.v.sx * 100)} %`, tw = ctx.measureText(t).width + 14;
+  ctx.font = "600 12px -apple-system, system-ui, sans-serif"; const t = `Cámara · ${Math.round(H.v.sx * 100)} %${H.v.z ? ` · avance ${Math.round(H.v.z * 100)} %` : ""}${H.v.r ? ` · ${Math.round(H.v.r)}°` : ""}`, tw = ctx.measureText(t).width + 14;
   ctx.fillStyle = "#a970ff"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly - 26, tw, 20, 5) : ctx.rect(lx, ly - 26, tw, 20); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.fillText(t, lx + 7, ly - 12);
   ctx.restore();
@@ -3541,8 +3900,9 @@ function drawCamRect() {
 function camDown(e) {
   if (doc.kind === "frame") return toast("Un styleframe no tiene cámara");
   const H = camScreen(), v = H.v, near = H.corners.findIndex(([x, y]) => Math.hypot(e.clientX - x, e.clientY - y) < 18);
-  camDrag = { id: e.pointerId, touch: e.pointerType === "touch", mode: near >= 0 && !camLook ? "zoom" : "pan", v0: { ...v }, sx: e.clientX, sy: e.clientY,
-    d0: Math.hypot(e.clientX - H.center[0], e.clientY - H.center[1]) || 1, c: H.center, prev: snap(), moved: false };
+  const onRot = !camLook && Math.hypot(e.clientX - H.rot[0], e.clientY - H.rot[1]) < 22;
+  camDrag = { id: e.pointerId, touch: e.pointerType === "touch", mode: onRot ? "rot" : near >= 0 && !camLook ? "zoom" : "pan", v0: { ...v }, sx: e.clientX, sy: e.clientY,
+    d0: Math.hypot(e.clientX - H.center[0], e.clientY - H.center[1]) || 1, a0: Math.atan2(e.clientY - H.center[1], e.clientX - H.center[0]), c: H.center, prev: snap(), moved: false };
   try { cv.setPointerCapture(e.pointerId); } catch (err) {}
 }
 function camMove(e) {
@@ -3552,36 +3912,57 @@ function camMove(e) {
   if (d.mode === "zoom") {
     const k = d.d0 / (Math.hypot(e.clientX - d.c[0], e.clientY - d.c[1]) || 1), z = clampv(d.v0.sx * k, .1, 8);
     setCamKey({ sx: Math.round(z * 100) / 100, sy: Math.round(z * 100) / 100 });
+  } else if (d.mode === "rot") {
+    let r = d.v0.r + (Math.atan2(e.clientY - d.c[1], e.clientX - d.c[0]) - d.a0) * 180 / Math.PI;
+    r = ((r + 540) % 360) - 180;
+    setCamKey({ r: Math.round(snap15(r)) });
   } else {
     let dx = (e.clientX - d.sx) / view.z, dy = (e.clientY - d.sy) / view.z;
-    if (camLook) { const a = d.v0.r * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), z = d.v0.sx; [dx, dy] = [-(dx * cs - dy * sn) / z, -(dx * sn + dy * cs) / z]; }
+    if (camLook) { const a = d.v0.r * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), z = d.v0.sx / camK(d.v0); [dx, dy] = [-(dx * cs - dy * sn) / z, -(dx * sn + dy * cs) / z]; }
     setCamKey({ x: Math.round(d.v0.x + dx), y: Math.round(d.v0.y + dy) });
   }
+  syncCamHud();
   if ($("#pCam").classList.contains("open")) syncCam();
 }
 function camUp() {
-  const d = camDrag; camDrag = null;
+  const d = camDrag; camDrag = null; syncCamHud();
   if (d.moved) { pushUndo(d.prev); save(); }
 }
 function syncCam() {
   const v = camAt(doc.frame) || CAM_REST(), keys = doc.cam ? doc.cam.keys : [], here = keys.find(k => k.f === doc.frame);
-  $("#cLook").classList.toggle("on", camLook); $("#cLook").textContent = camLook ? "Viendo por la cámara ✓" : "Ver por la cámara";
+  $("#cLook").classList.toggle("on", camLook); $("#cLook").textContent = camLook ? "Visor de cámara ✓" : "Visor de cámara";
   $("#cX").min = -doc.w; $("#cX").max = doc.w * 2; $("#cY").min = -doc.h; $("#cY").max = doc.h * 2;
   $("#cX").value = v.x; $("#oCX").textContent = Math.round(v.x); $("#cY").value = v.y; $("#oCY").textContent = Math.round(v.y);
   $("#cZ").value = v.sx * 100; $("#oCZ").textContent = `${Math.round(v.sx * 100)} %`; $("#cR").value = v.r; $("#oCR").textContent = `${Math.round(v.r)}°`;
+  $("#cD").value = Math.round((v.z || 0) * 100); $("#oCD").textContent = v.z ? `${Math.round(v.z * 100)} %` : "0";
+  const fd = v.fd ?? 1; $("#cF").value = Math.round(fd * 100); $("#oCF").textContent = `${Math.round(fd * 100)} %`;
+  const F = (doc.cam && doc.cam.fx) || fxFrom({});
+  $("#cfBl").value = F.bl; $("#oCfBl").textContent = F.bl ? `${F.bl} px` : "no"; $("#cfSa").value = F.sa; $("#oCfSa").textContent = F.sa ? `−${Math.round(F.sa * 100)} %` : "no";
+  $("#cfVa").value = F.va; $("#cfCol").value = F.col; $("#cfOp").value = F.op; $("#oCfOp").textContent = F.op ? `−${Math.round(F.op * 100)} %` : "no";
+  syncCamHud();
   fillEaseSelect($("#cE"));
   const seg = [...keys].reverse().find(k => k.f <= doc.frame), last = keys[keys.length - 1];
   $("#cE").value = seg ? easeValue(seg) : "io"; $("#cE").disabled = !seg || seg === last;
   $("#cDelKey").disabled = !here; $("#cReset").disabled = !keys.length;
   $("#cNote").textContent = (keys.length ? `${keys.length} keyframe(s) de cámara (los rombos morados de la regla). ` : "Sin cámara todavía: el primer cambio crea un keyframe. ")
-    + "Arrastra el recuadro morado para encuadrar; sus esquinas acercan o alejan. La profundidad de cada capa (su menú) da el parallax: 0 % fija al cuadro, menos de 100 % fondo lejano, más de 100 % primer plano. Al reproducir y al exportar se ve por la cámara.";
+    + "Arrastra el recuadro morado para encuadrar; sus esquinas acercan o alejan y el círculo de arriba gira. En el visor: un dedo o el Pencil mueve, dos dedos pellizcan y giran. La profundidad de cada capa (su menú) da el parallax: 0 % fija al cuadro, menos de 100 % fondo lejano, más de 100 % primer plano. «Avanzar» mete la cámara entre las capas. Foco y profundidad se ven en el visor, al reproducir y al exportar.";
 }
 const cEdit = fn => e => { editStart(); fn(e); syncCam(); save(); };
 $("#cX").addEventListener("input", cEdit(e => setCamKey({ x: +e.target.value })));
 $("#cY").addEventListener("input", cEdit(e => setCamKey({ y: +e.target.value })));
 $("#cZ").addEventListener("input", cEdit(e => setCamKey({ sx: +e.target.value / 100, sy: +e.target.value / 100 })));
 $("#cR").addEventListener("input", cEdit(e => setCamKey({ r: snap15(+e.target.value) })));
-for (const id of ["#cX", "#cY", "#cZ", "#cR"]) $(id).addEventListener("change", () => editEnd());
+$("#cD").addEventListener("input", cEdit(e => setCamKey({ z: +e.target.value / 100 })));
+$("#cF").addEventListener("input", cEdit(e => setCamKey({ fd: +e.target.value / 100 })));
+const fxEdit = fn => e => { editStart(); if (!doc.cam) doc.cam = xfFrom({}); doc.cam.fx = { ...(doc.cam.fx || fxFrom({})), ...fn(e) }; dirty = true; req(); syncCam(); save();
+  if (!camLook && !playing && !fxTold) { fxTold = true; toast("El foco y la profundidad se ven en el visor, al reproducir y al exportar"); } };
+let fxTold = false;
+$("#cfBl").addEventListener("input", fxEdit(e => ({ bl: +e.target.value })));
+$("#cfSa").addEventListener("input", fxEdit(e => ({ sa: +e.target.value })));
+$("#cfVa").addEventListener("input", fxEdit(e => ({ va: +e.target.value })));
+$("#cfOp").addEventListener("input", fxEdit(e => ({ op: +e.target.value })));
+$("#cfCol").addEventListener("input", fxEdit(e => ({ col: e.target.value })));
+for (const id of ["#cX", "#cY", "#cZ", "#cR", "#cD", "#cF", "#cfBl", "#cfSa", "#cfVa", "#cfOp", "#cfCol"]) $(id).addEventListener("change", () => editEnd());
 $("#cE").addEventListener("change", e => {
   const keys = doc.cam ? doc.cam.keys : [], seg = [...keys].reverse().find(k => k.f <= doc.frame), v = e.target.value;
   if (!seg) return;
@@ -3591,13 +3972,29 @@ $("#cE").addEventListener("change", e => {
 });
 $("#cKey").addEventListener("click", () => { const prev = snap(); setCamKey({}); pushUndo(prev); syncCam(); save(); });
 $("#cDelKey").addEventListener("click", () => { if (!doc.cam) return; const prev = snap(); doc.cam.keys = doc.cam.keys.filter(k => k.f !== doc.frame); pushUndo(prev); dirty = true; req(); tlDirty(); syncCam(); save(); });
-$("#cReset").addEventListener("click", () => { const prev = snap(); doc.cam = xfFrom({}); camLook = false; pushUndo(prev); dirty = true; req(); tlDirty(); syncCam(); save(); toast("Cámara quitada"); });
-$("#cLook").addEventListener("click", () => {
-  camLook = !camLook;
-  if (camLook && !(doc.cam && doc.cam.keys.length)) { camLook = false; toast("Primero mueve la cámara (arrastra el recuadro morado) para tener algo que ver"); }
-  if (camLook && sel) sel = null;
-  dirty = true; req(); syncCam();
-});
+$("#cReset").addEventListener("click", () => { const prev = snap(); doc.cam = xfFrom({}); camLook = false; syncCamHud(); pushUndo(prev); dirty = true; req(); tlDirty(); syncCam(); save(); toast("Cámara quitada"); });
+function setLook(on) {
+  camLook = on && doc.kind !== "frame";
+  if (camLook) {
+    if (!(doc.cam && doc.cam.keys.length)) { const prev = snap(); setCamKey({}); pushUndo(prev); save(); }
+    if (sel) sel = null;
+    if (S.tool !== "cam") setTool("cam");
+    fitView();
+  }
+  dirty = true; req(); syncCam(); syncCamHud();
+}
+function syncCamHud() {
+  const on = camLook && !playing && doc.kind !== "frame";
+  $("#camHud").classList.toggle("on", on);
+  if (!on) return;
+  const v = camAt(doc.frame) || CAM_REST(), here = doc.cam && doc.cam.keys.some(k => k.f === doc.frame);
+  $("#chTxt").textContent = `Visor · zoom ${Math.round(v.sx * 100)} % · ${Math.round(v.r)}°${v.z ? ` · avance ${Math.round(v.z * 100)} %` : ""}`;
+  $("#chKey").classList.toggle("on", !!here);
+}
+$("#cLook").addEventListener("click", () => setLook(!camLook));
+$("#chExit").addEventListener("click", () => setLook(false));
+$("#chSet").addEventListener("click", () => { syncCam(); togglePop("#pCam"); });
+$("#chKey").addEventListener("click", () => { const prev = snap(); setCamKey({}); pushUndo(prev); syncCam(); save(); toast("Keyframe de cámara"); });
 
 // ----- the motion panel -----
 // the easing menu: presets, the user's saved curves, and "custom" when the handles were moved
@@ -3713,11 +4110,14 @@ function syncXf() {
   $("#fE").value = seg ? easeValue(seg) : "io"; $("#fE").disabled = !segOk(l, seg);
   $("#fSaveCurve").disabled = !segOk(l, seg) || seg.e === "hold"; $("#fDelCurve").disabled = !(S.easeUser || []).length;
   requestAnimationFrame(drawCurve);
-  $("#fDelKey").disabled = !here; $("#fClear").disabled = !keys.length;
+  $("#fDelKey").disabled = !here; $("#fClear").disabled = !keys.length && !(X && X.path);
+  const pa = X && X.path; $("#fPath").textContent = pa ? "〰 Redibujar trayectoria" : "〰 Dibujar trayectoria";
+  $("#fPathOr").style.display = $("#fPathDel").style.display = pa ? "" : "none"; $("#fPathOr").classList.toggle("on", !!(pa && pa.or));
   $("#fNote").textContent = !keys.length ? "Sin animación todavía. Pon un keyframe aquí, ve a otro fotograma y cambia la posición, el giro o el tamaño: el movimiento entre los dos se calcula solo."
     : here ? `Keyframe en el fotograma ${doc.frame + 1}. Los puntos azules de la línea de tiempo son los keyframes de movimiento: arrástralos para cambiar el tiempo.`
     : "Entre keyframes: lo que ves está calculado. Si cambias algo aquí se crea un keyframe nuevo en este fotograma.";
   $("#fNote").textContent += " El círculo con cruz es el pivote: arrástralo para girar y escalar desde otro punto.";
+  if (X && X.path) $("#fNote").textContent += " Con trayectoria, el pivote recorre la línea punteada: al arrastrar la capa se desliza por ella, y la curva de cada keyframe da el ritmo.";
 }
 const xfEdit = fn => e => { const l = curLayer(); if (!l || l.ref) return; editStart(); fn(l, e); syncXf(); save(); };
 $("#fX").addEventListener("input", xfEdit((l, e) => setXfKey(l, { x: +e.target.value })));
@@ -3745,10 +4145,27 @@ $("#fDelKey").addEventListener("click", () => {
   const l = curLayer(); if (!l.xf) return;
   const prev = snap(); l.xf.keys = l.xf.keys.filter(k => k.f !== doc.frame); pushUndo(prev); dirty = true; req(); tlDirty(); syncXf(); save();
 });
+$("#fPath").addEventListener("click", () => {
+  const l = curLayer(); if (!l || l.ref || l.vt) return;
+  if (camLook) setLook(false);
+  closePops(); pathMode = l; syncPathMode(); dirty = true; req();
+  toast("Dibuja la trayectoria en el lienzo · Esc para cancelar");
+});
+$("#fPathOr").addEventListener("click", () => {
+  const l = curLayer(); if (!l.xf || !l.xf.path) return;
+  const prev = snap(); l.xf.path = { ...l.xf.path }; if (l.xf.path.or) delete l.xf.path.or; else l.xf.path.or = true;
+  pushUndo(prev); dirty = true; req(); syncXf(); save();
+});
+$("#fPathDel").addEventListener("click", () => {
+  const l = curLayer(); if (!l.xf || !l.xf.path) return;
+  const prev = snap();
+  for (const k of l.xf.keys) { const v = xfAt(l, k.f); k.x = Math.round(v.x * 10) / 10; k.y = Math.round(v.y * 10) / 10; delete k.u; }
+  delete l.xf.path; pushUndo(prev); dirty = true; req(); syncXf(); save(); toast("Trayectoria quitada: queda el movimiento recto entre keyframes");
+});
 $("#fClear").addEventListener("click", () => {
-  const l = curLayer(); if (!l.xf || !l.xf.keys.length) return;
+  const l = curLayer(); if (!l.xf || (!l.xf.keys.length && !l.xf.path)) return;
   if (!confirm("¿Quitar toda la animación de movimiento de esta capa? Vuelve a su posición original.")) return;
-  const prev = snap(); l.xf.keys = []; pushUndo(prev); dirty = true; req(); tlDirty(); syncXf(); save();
+  const prev = snap(); l.xf.keys = []; delete l.xf.path; pushUndo(prev); dirty = true; req(); tlDirty(); syncXf(); save();
 });
 $("#lXf").addEventListener("click", () => openXf());
 $("#fPivot").addEventListener("click", () => centerPivot());
@@ -4301,7 +4718,7 @@ async function openItem(p, it) {
   for (const k of [...media.keys()]) if (!used.has(k)) media.delete(k);
   inEditor = true;
   document.body.classList.remove("home"); document.body.classList.toggle("sf", doc.kind === "frame"); document.body.classList.toggle("film", doc.kind === "film");
-  selV = null; camLook = false; kSet([]); kSelMode = false; $("#kSelB").classList.remove("on");
+  selV = null; camLook = false; syncCamHud(); kSet([]); kSelMode = false; $("#kSelB").classList.remove("on");
   afterLoad(); fitView(); requestAnimationFrame(fitView);
   if (doc.layers.every(l => l.keys.every(k => !k.strokes.length)))
     setTimeout(() => toast(doc.kind === "frame" ? "Styleframe: un solo cuadro, con capas" : "Dibuja con el Pencil · en otro fotograma se crea el siguiente dibujo"), 300);
@@ -4389,7 +4806,7 @@ function renderHome() {
   const ready = exportReady && exportReady.p === p;
   $("#hMain").innerHTML = `
   <div class="htop"><h1 id="hName" title="Renombrar">${esc(p.name)}</h1><span class="sp"></span>
-    <button class="tb" id="hExp">${ready ? `Descargar archivo (${(exportReady.blob.size / 1048576).toFixed(1)} MB)` : "Guardar archivo…"}</button>
+    <button class="tb" id="hExp">${ready ? `Descargar .zip (${exportReady.blob.size < 1048576 ? Math.max(1, Math.round(exportReady.blob.size / 1024)) + " KB" : (exportReady.blob.size / 1048576).toFixed(1) + " MB"})` : "Guardar archivo…"}</button>
     ${isLib ? "" : `<button class="tb danger" id="hDelP">Borrar proyecto</button>`}</div>
   ${isLib ? `<p class="hnote">Styleframes e imágenes sueltos, para usar como referencia en cualquier proyecto (botón «＋ Ref» en las capas).</p>` : `
   <div class="hpan"><div class="hsec"><b>Película</b><span>cortes · cada uno con su formato y fps · las escenas se montan en pistas de video</span></div><div class="hgrid">${p.items.filter(i => i.type === "film").map(card).join("")}<button class="hnew" data-new="film">＋ Corte</button></div></div>
@@ -4488,7 +4905,7 @@ $("#hMain").addEventListener("click", async e => {
   }
   if (t.closest("#hExp")) {
     if (exportReady && exportReady.p === p) {
-      download(exportReady.blob, `${safeName(p.name)}.storyboard.json`);
+      download(exportReady.blob, `${safeName(p.name)}.storyboard.${exportReady.zip ? "zip" : "json"}`);
       exportReady = null; renderHome(); toast("Archivo guardado");
     } else prepExport(p);
   }
@@ -4696,9 +5113,60 @@ function download(blob, name) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+// ----- zip -----
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u) { let c = 0xffffffff; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+async function deflateRaw(u) {
+  if (typeof CompressionStream === "undefined") return null;
+  try { return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); } catch (e) { return null; }
+}
+async function inflateRaw(u) {
+  if (typeof DecompressionStream === "undefined") throw new Error("no inflate");
+  return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+}
+// files: [{ name, data: Uint8Array, pack: true to deflate }]
+async function zipMake(files) {
+  const parts = [], central = [], enc = new TextEncoder(), now = new Date();
+  const dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff, dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+  let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), z = f.pack ? await deflateRaw(f.data) : null, body = z && z.length < f.data.length ? z : f.data, method = body === f.data ? 0 : 8;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+    h.setUint32(14, crc, true); h.setUint32(18, body.length, true); h.setUint32(22, f.data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, name, body);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, method, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true);
+    c.setUint32(16, crc, true); c.setUint32(20, body.length, true); c.setUint32(24, f.data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(c.buffer, name);
+    off += 30 + name.length + body.length;
+  }
+  const csize = central.reduce((a, b) => a + b.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e.buffer], { type: "application/zip" });
+}
+// -> Map name -> Uint8Array
+async function zipRead(buf) {
+  const u = new Uint8Array(buf), v = new DataView(buf), out = new Map(), dec = new TextDecoder();
+  let e = -1;
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error("not a zip");
+  const n = v.getUint16(e + 10, true);
+  let p = v.getUint32(e + 16, true);
+  for (let i = 0; i < n; i++) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error("bad zip");
+    const method = v.getUint16(p + 10, true), csz = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const name = dec.decode(u.subarray(p + 46, p + 46 + nl));
+    p += 46 + nl + xl + cl;
+    if (name.endsWith("/") || name.startsWith("__MACOSX/")) continue;
+    const start = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), body = u.subarray(start, start + csz);
+    out.set(name.replace(/^.*?\/(?=project\.json$|media\.json$|media\/)/, ""), method === 8 ? await inflateRaw(body) : method === 0 ? body.slice() : null);
+  }
+  return out;
+}
 // Building the file takes a moment, and Safari only downloads straight from a tap: so prepare, then a second tap downloads.
 // everything a project needs: its documents and the media they use (base64)
-async function packProject(p) {
+async function packProject(p, raw = false) {
   const docs = {}, mf = {}, srcs = new Set(p.images.map(i => i.src));
   for (const it of p.items) {
     const d = await idb.get("docs", it.id);
@@ -4707,14 +5175,22 @@ async function packProject(p) {
     for (const t of d.tracks || []) for (const c of t.clips || []) srcs.add(c.src);
     for (const l of d.layers || []) if (l.ref) srcs.add(l.ref);
   }
-  for (const src of srcs) { const r = await idb.get("media", src); if (r && r.data) mf[src] = { type: r.type || "", name: r.name || "", data: b64(r.data) }; }
+  for (const src of srcs) { const r = await idb.get("media", src); if (r && r.data) mf[src] = { type: r.type || "", name: r.name || "", data: raw ? r.data : b64(r.data) }; }
   return { docs, mf };
 }
 async function prepExport(p) {
   toast("Preparando el archivo…");
   try {
-    const { docs, mf } = await packProject(p);
-    exportReady = { p, blob: new Blob([JSON.stringify({ app: "storyboard", v: 4, project: p, docs, media: mf })], { type: "application/json" }) };
+    const { docs, mf } = await packProject(p, true), enc = new TextEncoder(), meta = {}, files = [];
+    files.push({ name: "project.json", data: enc.encode(JSON.stringify({ app: "storyboard", v: 5, project: p, docs })), pack: true });
+    for (const [src, m] of Object.entries(mf)) {
+      const ext = (m.name.match(/\.([a-z0-9]{1,5})$/i) || [])[1] || (m.type.split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5);
+      const path = `media/${src}.${ext.toLowerCase()}`;
+      meta[src] = { type: m.type, name: m.name, file: path };
+      files.push({ name: path, data: new Uint8Array(m.data), pack: !/^(audio|image|video)\//.test(m.type) || /wav|aiff|bmp|svg/.test(m.type) });
+    }
+    files.push({ name: "media.json", data: enc.encode(JSON.stringify(meta)), pack: true });
+    exportReady = { p, blob: await zipMake(files), zip: true };
     renderHome(); toast("Listo · pulsa «Descargar archivo»");
   } catch (e) { toast("No se pudo preparar el archivo"); }
 }
@@ -4724,7 +5200,16 @@ $("#hFile").addEventListener("change", async e => {
   e.target.value = "";
   if (!f) return;
   try {
-    const d = JSON.parse(await f.text());
+    let d, rawMedia = null;
+    const buf = await f.arrayBuffer(), head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+    if (head[0] === 0x50 && head[1] === 0x4b) {
+      const Z = await zipRead(buf), dec = new TextDecoder(), pj = Z.get("project.json");
+      if (!pj) throw new Error("no project.json");
+      d = JSON.parse(dec.decode(pj));
+      const meta = Z.get("media.json") ? JSON.parse(dec.decode(Z.get("media.json"))) : {};
+      rawMedia = {};
+      for (const [src, m] of Object.entries(meta)) { const b = m && Z.get(String(m.file || "")); if (b) rawMedia[src] = { type: String(m.type || ""), name: String(m.name || ""), buf: b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }; }
+    } else d = JSON.parse(new TextDecoder().decode(buf));
     let P, docs;
     if (d && d.project && d.docs) { P = projFrom(d.project); docs = d.docs; }
     else {
@@ -4738,9 +5223,9 @@ $("#hFile").addEventListener("change", async e => {
     if (old && !confirm(`Ya tienes «${old.name}». ¿Reemplazarlo con la versión del archivo?`)) return;
     if (!old && P.kind === "lib" && projs.some(x => x.kind === "lib")) P.kind = "proj";
     toast("Abriendo…");
-    for (const [src, m] of Object.entries(d.media || {})) {
-      if (!m || typeof m.data !== "string" || !cleanId(src)) continue;
-      await idb.put("media", cleanId(src), { data: unb64(m.data), type: m.type, name: m.name });
+    for (const [src, m] of Object.entries(rawMedia || d.media || {})) {
+      if (!m || (rawMedia ? !m.buf : typeof m.data !== "string") || !cleanId(src)) continue;
+      await idb.put("media", cleanId(src), { data: rawMedia ? m.buf : unb64(m.data), type: m.type, name: m.name });
       media.delete(src); refImgs.delete(src);
     }
     P.items = P.items.filter(it => { const D = docs[it.id]; return D && Array.isArray(D.layers) && D.layers.length; });
