@@ -173,7 +173,8 @@ body.sf .xanim{display:none}
 .txt{width:100%;font:16px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--p2);border:1px solid var(--line);border-radius:10px;height:40px;padding:0 12px;-webkit-user-select:text;user-select:text}
 .btnrow{display:flex;gap:8px;margin-top:12px}
 .btnrow .tb{flex:1;padding:0 6px}
-body.clean #show{display:grid}
+body.clean #show,body.clean #fit2{display:grid}
+#fit2{position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 52px);z-index:7;display:none;background:rgba(34,34,34,.7);border-radius:12px}
 #toast{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 8px);transform:translate(-50%,20px);background:#000;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast{z-index:80}
@@ -223,6 +224,8 @@ body.sf .tlw{display:none}
 .rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
 .rgrid button{border-radius:8px;overflow:hidden;background:#2a2a2a;border:1px solid #3a3a3a;padding:0;font-size:11px;color:var(--dim)}
 .rgrid button i{display:block;aspect-ratio:16/10;background:#f4f1ea center/contain no-repeat}
+.rgrid button i.vd,.hcard .th.vd{background-color:#111;position:relative}
+.rgrid button i.vd::after,.hcard .th.vd::after{content:"▶";position:absolute;right:6px;bottom:4px;color:#fff;font-size:12px;text-shadow:0 1px 3px #000}
 .rgrid button span{display:block;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lhead .lbtns{display:flex;gap:0}
 .lhead .lbtns button{white-space:nowrap;padding:0 5px}
@@ -230,9 +233,10 @@ body.sf .tlw{display:none}
 body.film .nofilm{display:none}
 #mvBox{position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1}
 body.film .fonly{display:inline-flex;align-items:center}
-body.film #addR,body.film .lhead .lt{display:none}
-body.film .lhead{padding-left:2px}
-body.film .lhead .lbtns button{padding:0 4px}
+body.film #addR{display:none}
+.lhead .lt{display:none}
+.lhead{padding-left:2px}
+.lhead .lbtns button{padding:0 4px}
 #pCam{width:330px}
 #pExport{width:340px}
 .kbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tlh,0px) + 14px);display:none;align-items:center;gap:2px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:6;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100% - 20px);overflow-x:auto;white-space:nowrap}
@@ -360,6 +364,12 @@ body.clean #camHud{display:none}
   <div class="btnrow" id="exOut" hidden><button class="tb on" id="exDl">Descargar</button><button class="tb" id="exShare">Compartir…</button></div>
 </div>
 
+<div class="pop low" id="pVid">
+  <h3>Añadir video</h3>
+  <div id="vidList"></div>
+  <div class="btnrow"><button class="tb" id="vidFile">Desde Fotos o Archivos…</button></div>
+  <p class="note">Entra como capa donde está el cabezal, con su sonido en una pista de audio. Los videos importados quedan en el proyecto (pantalla de inicio) para usarlos en otras escenas o en la película.</p>
+</div>
 <div class="pop low" id="pRef">
   <h3>Añadir referencia o elemento</h3>
   <div id="refList"></div>
@@ -413,7 +423,7 @@ body.clean #camHud{display:none}
     <button class="ib sm" id="zIn" title="Acercar la línea de tiempo" aria-label="Acercar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
   </div>
   <div class="tlb" id="tlb">
-    <div class="lcol"><div class="lhead"><span class="lt">Capas</span><span class="lbtns"><button id="addT" title="Añadir una capa de texto (T)">＋T</button><button id="addS" class="fonly" title="Añadir una escena del proyecto a la pista de video">＋Esc</button><button id="addV" class="fonly" title="Nueva pista de video">＋Pista</button><button id="addR" title="Añadir una imagen o styleframe de referencia">＋Ref</button><button id="addM" class="nofilm" title="Importar un video como capa (entra donde está el cabezal)">＋Video</button><button id="addL">＋Capa</button></span></div><div class="llist" id="llist"></div></div>
+    <div class="lcol"><div class="lhead"><span class="lt">Capas</span><span class="lbtns"><button id="addT" title="Añadir una capa de texto (T)">＋T</button><button id="addS" class="fonly" title="Añadir una escena del proyecto a la pista de video">＋Esc</button><button id="addV" class="fonly" title="Nueva pista de video">＋Pista</button><button id="addR" title="Añadir una imagen o styleframe de referencia">＋Ref</button><button id="addM" title="Añadir un video como capa (entra donde está el cabezal)">＋Video</button><button id="addL">＋Capa</button></span></div><div class="llist" id="llist"></div></div>
     <div class="tlw"><canvas id="tlc"></canvas></div>
   </div>
 </div>
@@ -433,9 +443,10 @@ body.clean #camHud{display:none}
   </div>
   <div id="lWgBox">
     <h3 style="margin-top:14px">Línea temblorosa</h3>
-    <div class="row"><span>Intensidad</span><input type="range" id="lWgA" min="0" max="20" step="0.5"><output id="oLWgA"></output></div>
+    <div class="row"><span>Estilo</span><select id="lWgT"><option value="">Ondulado</option><option value="r">Redibujado (fino)</option></select><output></output></div>
+    <div class="row"><span>Intensidad</span><input type="range" id="lWgA" min="0" max="20" step="0.25"><output id="oLWgA"></output></div>
     <div class="row"><span>Cambia cada</span><select id="lWgN"><option value="1">1 frame</option><option value="2">2 frames</option><option value="3">3 frames</option><option value="4">4 frames</option><option value="6">6 frames</option><option value="8">8 frames</option></select><output></output></div>
-    <div class="row"><span>Ondulación</span><input type="range" id="lWgW" min="10" max="300" step="5"><output id="oLWgW"></output></div>
+    <div class="row"><span>Ondulación</span><input type="range" id="lWgW" min="4" max="300" step="1"><output id="oLWgW"></output></div>
   </div>
   <div id="lMvBox">
     <h3 style="margin-top:14px">Video</h3>
@@ -590,6 +601,7 @@ body.clean #camHud{display:none}
   <div class="row"><span>Opacidad</span><input type="range" id="oOp" min="0.1" max="0.8" step="0.05"><output id="oOpV"></output></div>
 </div>
 
+<button class="ib" id="fit2" title="Encajar la cámara en pantalla (0)" aria-label="Encajar vista"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
 <button class="ib" id="show" title="Mostrar interfaz" aria-label="Mostrar interfaz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
 <div id="toast"></div>
 
@@ -623,6 +635,7 @@ body.clean #camHud{display:none}
 </div></div>
 <input type="file" id="hFile" accept=".zip,.json,application/zip,application/json" hidden>
 <input type="file" id="hImg" accept="image/*" multiple hidden>
+<input type="file" id="hVid" accept="video/*,.mp4,.mov,.m4v,.webm" multiple hidden>
 
 <script>
 {
@@ -763,7 +776,7 @@ function docFrom(D) {
         ...(l.xf && typeof l.xf === "object" ? { xf: xfFrom(l.xf) } : {}),
         ...(l.grp ? { grp: true } : {}),
         ...(l.dp != null && Number.isFinite(+l.dp) && +l.dp !== 1 ? { dp: clampv(+l.dp, 0, 3) } : {}),
-        ...(l.wg && typeof l.wg === "object" && +l.wg.a > 0 ? { wg: { a: clampv(num(l.wg.a, 3), 0, 40), n: clampv(Math.round(num(l.wg.n, 2)), 1, 12), w: clampv(num(l.wg.w, 60), 5, 600) } } : {}),
+        ...(l.wg && typeof l.wg === "object" && +l.wg.a > 0 ? { wg: { a: clampv(num(l.wg.a, 3), 0, 40), n: clampv(Math.round(num(l.wg.n, 2)), 1, 12), w: clampv(num(l.wg.w, 60), 3, 600), ...(l.wg.t === "r" ? { t: "r" } : {}) } } : {}),
         ...(l.clip ? { clip: true } : {}), ...(l.mk ? { mk: true } : {}), ...(l.mki ? { mki: true } : {}),
         ...(l.vt ? { vt: true, clips: vclipsFrom(l.clips) } : {}),
         ...(l.pc && typeof l.pc === "object" && l.pc.src ? { pc: pcFrom(l.pc) } : {}),
@@ -1019,20 +1032,40 @@ function vnoise2(x, y, s) {
   const top = h(i, j) * (1 - ux) + h(i + 1, j) * ux, bot = h(i, j + 1) * (1 - ux) + h(i + 1, j + 1) * ux;
   return (top * (1 - uy) + bot * uy) * 2 - 1;
 }
+// adds in-between points where a stroke's points are far apart compared with the wave, so a fine shake stays smooth
+function wigDense(st, w) {
+  const P = st.pts, k = BR[st.b] && BR[st.b].kind;
+  if (k === "air" || P.length < 6) return P;
+  const gap = Math.max(1.5, w / 3);
+  let need = 0;
+  for (let i = 3; i < P.length; i += 3) need += Math.floor(Math.hypot(P[i] - P[i - 3], P[i + 1] - P[i - 2]) / gap);
+  if (!need || P.length / 3 + need > 12000) return P;
+  const o = [P[0], P[1], P[2]];
+  for (let i = 3; i < P.length; i += 3) {
+    const x0 = P[i - 3], y0 = P[i - 2], p0 = P[i - 1], x1 = P[i], y1 = P[i + 1], p1 = P[i + 2];
+    const m = Math.floor(Math.hypot(x1 - x0, y1 - y0) / gap);
+    for (let j = 1; j <= m; j++) { const t = j / (m + 1); o.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, p0 + (p1 - p0) * t); }
+    o.push(x1, y1, p1);
+  }
+  return o;
+}
 function wiggled(st) {
   const W = wigNow, e = wigCache.get(st);
   if (e && e.k === W.k) return e.st;
   // the shake depends on where a point is, not on which stroke it belongs to: a fill and the line around it shake together
-  const P = st.pts, out = P.slice(), sd = W.b * 31.7 + W.id * 13.1;
+  const P = wigDense(st, W.w), out = P.slice(), sd = W.b * 31.7 + W.id * 13.1, r = W.t === "r";
   for (let i = 0; i < P.length; i += 3) {
     const u = P[i] / W.w, v = P[i + 1] / W.w;
-    out[i] = P[i] + W.a * vnoise2(u, v, sd); out[i + 1] = P[i + 1] + W.a * vnoise2(u, v, sd + 57.9);
+    let dx = vnoise2(u, v, sd), dy = vnoise2(u, v, sd + 57.9);
+    // redrawn: a small shift of the whole area plus a fine tremble along the line
+    if (r) { dx = dx * .55 + vnoise2(u / 5, v / 5, sd + 9.3) * .6; dy = dy * .55 + vnoise2(u / 5, v / 5, sd + 71.1) * .6; }
+    out[i] = P[i] + W.a * dx; out[i + 1] = P[i + 1] + W.a * dy;
   }
   const ns = { ...st, pts: out };
   wigCache.set(st, { k: W.k, st: ns });
   return ns;
 }
-const wigOf = (l, f) => l.wg && l.wg.a > 0 ? { ...l.wg, b: Math.floor(f / l.wg.n), id: l.id, k: `${Math.floor(f / l.wg.n)}:${l.wg.a}:${l.wg.w}:${l.id}` } : null;
+const wigOf = (l, f) => l.wg && l.wg.a > 0 ? { ...l.wg, b: Math.floor(f / l.wg.n), id: l.id, k: `${Math.floor(f / l.wg.n)}:${l.wg.a}:${l.wg.w}:${l.wg.t || ""}:${l.id}` } : null;
 function drawStroke(c, st, col) {
   if (wigNow) st = wiggled(st);
   const b = BR[st.b];
@@ -2082,6 +2115,7 @@ $("#tColor").addEventListener("click", () => {
 });
 $("#tSide").addEventListener("click", () => { const h = $("#side").classList.toggle("hide"); $("#tSide").classList.toggle("on", !h); });
 $("#fit").addEventListener("click", fitView);
+$("#fit2").addEventListener("click", fitView);
 $("#hideUI").addEventListener("click", toggleUI);
 $("#show").addEventListener("click", toggleUI);
 $("#undo").addEventListener("click", undo);
@@ -3639,6 +3673,7 @@ function autoCross(c, l) {
 function refpsFilm(nf) {
   const k = nf / doc.fps;
   if (k === 1) return;
+  for (const l of doc.layers) if (l.mv) l.mv = { ...l.mv, off: Math.round(l.mv.off * k) };
   for (const l of doc.layers) if (l.vt) for (const c of l.clips) { c.t = Math.round(c.t * k); c.d = Math.max(1, Math.round(c.d * k)); c.fi = Math.round(c.fi * k); c.fo = Math.round(c.fo * k); for (const q of c.xf.keys) q.f = Math.round(q.f * k); }
   doc.len = Math.max(1, Math.round(doc.len * k)); doc.range = { on: false, a: 0, b: doc.len - 1 };
 }
@@ -4080,36 +4115,66 @@ function drawMvBar(c, l, y, act) {
   c.fillText(`🎞 ${l.mv.name}  ${(l.mv.e - l.mv.a).toFixed(1)} s`, Math.max(x0, 0) + 6, top + hh / 2);
   c.restore();
 }
-async function importVideo(f) {
-  if (doc.kind === "film") return toast("En la película se ponen escenas: importa el video dentro de una escena");
-  if (f.size > 400 * 1048576) return toast("Ese video pesa más de 400 MB: acórtalo o expórtalo más liviano antes de importarlo");
-  stop(); toast("Importando video…");
-  const url = URL.createObjectURL(f), probe = document.createElement("video");
-  probe.muted = true; probe.playsInline = true; probe.preload = "metadata";
-  const meta = await new Promise(res => {
-    const tm = setTimeout(() => res(null), 20000);
-    probe.onloadedmetadata = () => { clearTimeout(tm); res({ d: probe.duration, w: probe.videoWidth, h: probe.videoHeight }); };
-    probe.onerror = () => { clearTimeout(tm); res(null); };
-    probe.src = url;
-  });
-  probe.removeAttribute("src"); URL.revokeObjectURL(url);
-  if (!meta || !isFinite(meta.d) || meta.d <= 0 || !meta.w) return toast(`No pude leer «${f.name}» como video · prueba con MP4 o MOV`);
+// reads a video file: length, size and a picture for its card; null if it isn't a video this browser plays
+async function probeVideo(blob) {
+  const url = URL.createObjectURL(blob), v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+  try {
+    const meta = await new Promise(res => {
+      const tm = setTimeout(() => res(null), 20000);
+      v.onloadedmetadata = () => { clearTimeout(tm); res({ dur: v.duration, w: v.videoWidth, h: v.videoHeight }); };
+      v.onerror = () => { clearTimeout(tm); res(null); };
+      v.src = url;
+    });
+    if (!meta || !isFinite(meta.dur) || meta.dur <= 0 || !meta.w) return null;
+    let thumb = "";
+    try {
+      await new Promise(res => { const tm = setTimeout(res, 4000); v.onseeked = () => { clearTimeout(tm); res(); }; v.currentTime = Math.min(meta.dur / 3, 1); });
+      // Safari reports seeked before the frame can be drawn: wait for a painted frame (or a moment)
+      await new Promise(res => { const tm = setTimeout(res, 400); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => { clearTimeout(tm); setTimeout(res, 30); }); });
+      if (v.readyState < 2) await new Promise(res => { const tm = setTimeout(res, 1500); v.oncanplay = () => { clearTimeout(tm); res(); }; });
+      const k = Math.min(1, 360 / meta.w), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(meta.w * k)); c.height = Math.max(1, Math.round(meta.h * k));
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); thumb = c.toDataURL("image/jpeg", .75);
+    } catch (e) {}
+    return { ...meta, thumb };
+  } finally { v.removeAttribute("src"); URL.revokeObjectURL(url); }
+}
+// keeps a video file in the media store; returns its entry for the project's list
+async function storeVideo(f) {
+  if (f.size > 400 * 1048576) { toast(`«${f.name}» pesa más de 400 MB: acórtalo o expórtalo más liviano antes de importarlo`); return null; }
+  const meta = await probeVideo(f);
+  if (!meta) { toast(`No pude leer «${f.name}» como video · prueba con MP4 o MOV`); return null; }
   const data = await f.arrayBuffer(), src = uid(), type = f.type || "video/mp4";
-  try { await dbPut(src, { data, type, name: f.name }); } catch (e) { return toast("No hay espacio para guardar ese video en este iPad"); }
-  const prev = snap(), lid = doc.nextId++, i = doc.layers.indexOf(curLayer()), name = f.name.replace(/\.[^.]+$/, "").slice(0, 40) || "Video";
-  const off = doc.kind === "frame" ? 0 : doc.frame, mv = mvFrom({ src, name, off, a: 0, e: meta.d, dur: meta.d, w: meta.w, h: meta.h });
+  try { await idb.put("media", src, { data, type, name: f.name }); } catch (e) { toast("No hay espacio para guardar ese video en este iPad"); return null; }
+  return { src, name: f.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Video", w: meta.w, h: meta.h, dur: meta.dur, type, thumb: meta.thumb };
+}
+async function importVideo(f) {
+  stop(); toast("Importando video…");
+  const v = await storeVideo(f);
+  if (!v) return;
+  if (curProj) { (curProj.videos = curProj.videos || []).push(v); putProj(curProj); }
+  return addMvLayer(v);
+}
+// a video (already stored) as a new layer at the playhead, with its sound on an audio track
+async function addMvLayer(v) {
+  stop();
+  const prev = snap(), lid = doc.nextId++, i = doc.layers.indexOf(curLayer()), name = v.name.slice(0, 40) || "Video";
+  const off = doc.kind === "frame" ? 0 : doc.frame, mv = mvFrom({ src: v.src, name, off, a: 0, e: v.dur, dur: v.dur, w: v.w, h: v.h });
   const l = { ...newLayer(lid, name, []), mv };
   doc.layers.splice(i + 1, 0, l); doc.active = lid;
   let grew = false, sound = false;
   if (doc.kind !== "frame") {
     grew = fitLen(mvEnd(l) / doc.fps);
-    // its sound, as a clip on an audio track that follows the video (same file, nothing stored twice)
     const A = actx();
     if (A) try {
-      const buf = await decode(A, data.slice(0));
-      if (buf && buf.duration > .05) {
-        media.set(src, { state: "ok", buf, raw: data, type, fname: f.name, ...peaksOf(buf) });
-        const c = { id: uid(), src, name, t: off / doc.fps, a: 0, d: Math.min(buf.duration, meta.d), sl: buf.duration, v: 1, fi: 0, fo: 0 };
+      let m = media.get(v.src);
+      if (!m || !m.buf) {
+        const r = await idb.get("media", v.src), buf = r && r.data ? await decode(A, r.data.slice(0)) : null;
+        if (buf && buf.duration > .05) { m = { state: "ok", buf, raw: r.data, type: r.type, fname: r.name, ...peaksOf(buf) }; media.set(v.src, m); }
+      }
+      if (m && m.buf) {
+        const c = { id: uid(), src: v.src, name, t: off / doc.fps, a: 0, d: Math.min(m.buf.duration, v.dur), sl: m.buf.duration, v: 1, fi: 0, fo: 0 };
         const tr = trackFor(c.t, c.t + c.d); tr.clips.push(c); sortClips(tr); actTrack = tr.id;
         l.mv = { ...l.mv, au: c.id }; sound = true;
       }
@@ -4117,8 +4182,20 @@ async function importVideo(f) {
   }
   pushUndo(prev); buildLayers(); dirty = true; req(); tlDirty(); save();
   setTool("move");
-  toast(`Video «${name}» · ${meta.d.toFixed(1)} s${sound ? " · su sonido está en una pista de audio y se mueve con él" : ""}${grew ? " · alargué la escena para que quepa" : ""}`);
+  toast(`Video «${name}» · ${v.dur.toFixed(1)} s${sound ? " · su sonido está en una pista de audio y se mueve con él" : ""}${grew ? " · alargué la escena para que quepa" : ""}`);
 }
+function openVidPick() {
+  const ps = [curProj, projs.find(p => p.kind === "lib")].filter((p, i, a) => p && a.indexOf(p) === i && (p.videos || []).length);
+  $("#vidList").innerHTML = ps.map(p => `<h3>${esc(p.name)}</h3><div class="rgrid">${p.videos.map(v => `<button data-pv="${p.id}:${v.src}"><i class="vd" style="${bgThumb(v.thumb)}"></i><span>${esc(v.name)} · ${v.dur.toFixed(1)} s</span></button>`).join("")}</div>`).join("")
+    || `<p class="note" style="margin-top:0">Todavía no hay videos en el proyecto.</p>`;
+  closePops(); $("#pVid").classList.add("open");
+}
+$("#vidList").addEventListener("click", e => {
+  const b = e.target.closest("[data-pv]"); if (!b) return;
+  const [pid, src] = b.dataset.pv.split(":"), pr = projs.find(p => p.id === pid), v = pr && (pr.videos || []).find(x => x.src === src);
+  closePops(); if (v) addMvLayer(v);
+});
+$("#vidFile").addEventListener("click", () => { closePops(); $("#mFile").click(); });
 function syncMv(l) {
   const M = l.mv;
   $("#lMvOff").max = Math.max(0, doc.len - 1); $("#lMvOff").value = M.off; $("#oLMvOff").textContent = `f ${M.off + 1}`;
@@ -4136,7 +4213,7 @@ $("#lMvOff").addEventListener("input", mvEdit((l, v) => ({ off: v })));
 $("#lMvA").addEventListener("input", mvEdit((l, v) => ({ a: Math.min(v, l.mv.e - .04) })));
 $("#lMvE").addEventListener("input", mvEdit((l, v) => ({ e: Math.max(v, l.mv.a + .04) })));
 for (const id of ["#lMvOff", "#lMvA", "#lMvE"]) $(id).addEventListener("change", mvEdit((l, v) => ({}), true));
-$("#addM").addEventListener("click", () => { closePops(); $("#mFile").click(); });
+$("#addM").addEventListener("click", () => { const has = [curProj, projs.find(p => p.kind === "lib")].some(p => p && (p.videos || []).length); if (has) openVidPick(); else { closePops(); $("#mFile").click(); } });
 $("#mFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) importVideo(f); });
 
 // ----- animated elements (precomps) -----
@@ -4361,7 +4438,7 @@ function syncLayerFx(l) {
   const W = l.wg || { a: 0, n: 2, w: 60 };
   $("#lWgBox").style.display = l.vt || l.ref || l.text ? "none" : "";
   $("#lWgA").value = W.a; $("#oLWgA").textContent = W.a ? `${W.a} px` : "no";
-  $("#lWgN").value = W.n; $("#lWgW").value = W.w; $("#oLWgW").textContent = `${W.w} px`;
+  $("#lWgN").value = W.n; $("#lWgW").value = W.w; $("#oLWgW").textContent = `${W.w} px`; $("#lWgT").value = W.t || "";
 }
 const fxToggle = (key, msg) => () => {
   const l = curLayer(), prev = snap();
@@ -4376,6 +4453,7 @@ $("#lMki").addEventListener("click", fxToggle("mki"));
 const wgEdit = (fn, done) => e => {
   const l = curLayer(); editStart();
   const W = { a: 0, n: 2, w: 60, ...(l.wg || {}), ...fn(e) };
+  if (!W.t) delete W.t;
   if (W.a > 0) l.wg = W; else delete l.wg;
   syncLayerFx(l); dirty = true; req(); if (done) editEnd(); else save();
 };
@@ -4384,6 +4462,8 @@ $("#lWgA").addEventListener("change", wgEdit(e => ({ a: +e.target.value }), true
 $("#lWgW").addEventListener("input", wgEdit(e => ({ w: +e.target.value })));
 $("#lWgW").addEventListener("change", wgEdit(e => ({ w: +e.target.value }), true));
 $("#lWgN").addEventListener("change", wgEdit(e => ({ n: +e.target.value, ...(curLayer().wg ? {} : { a: 3 }) }), true));
+// each style starts from values that suit it; the sliders still tune it
+$("#lWgT").addEventListener("change", wgEdit(e => e.target.value === "r" ? { t: "r", a: 1.5, w: 14 } : { t: undefined, a: 4, w: 60 }, true));
 
 // ----- camera editing -----
 const dpLabel = d => d === 0 ? "fija" : Math.abs(d - 1) < .001 ? "100 %" : `${Math.round(d * 100)} % · ${d < 1 ? "lejos" : "cerca"}`;
@@ -5214,7 +5294,7 @@ const okThumb = t => typeof t === "string" && /^data:image\/(jpeg|png);base64,[A
 const bgThumb = t => t ? `background-image:url(${t})` : "";
 const safeName = n => (n || "Proyecto").replace(/[\\/:*?"<>|]+/g, "-").trim() || "Proyecto";
 const FORMATS = [[1920, 1080, "16:9 · 1920×1080"], [1080, 1920, "9:16 · 1080×1920"], [1080, 1080, "1:1 · 1080×1080"], [1080, 1350, "4:5 · 1080×1350"], [1440, 1080, "4:3 · 1440×1080"], [2048, 858, "2.39:1 · cine"]];
-const newProj = (name, kind = "proj") => ({ id: uid(), name, kind, t: Date.now(), items: [], images: [], palette: [] });
+const newProj = (name, kind = "proj") => ({ id: uid(), name, kind, t: Date.now(), items: [], images: [], videos: [], palette: [] });
 const putProj = p => { p.t = Date.now(); return idb.put("projs", p.id, p); };
 const itemOf = d => ({ id: d.id, type: d.kind, name: d.name, thumb: "", fps: d.fps, len: d.len, w: d.w, h: d.h });
 const blankDoc = (kind, name) => docFrom({ id: uid(), kind, name, layers: [{ id: 1, name: "Capa 1", keys: [{ f: 0, strokes: [] }] }] });
@@ -5228,6 +5308,9 @@ function projFrom(P) {
     palette: (Array.isArray(P.palette) ? P.palette : []).map(normHex).filter(Boolean).slice(0, 40),
     images: (Array.isArray(P.images) ? P.images : []).filter(i => i && cleanId(i.src)).map(i => ({
       src: cleanId(i.src), name: String(i.name || "Imagen").slice(0, 60), w: +i.w || 0, h: +i.h || 0, thumb: okThumb(i.thumb),
+    })),
+    videos: (Array.isArray(P.videos) ? P.videos : []).filter(i => i && cleanId(i.src)).map(i => ({
+      src: cleanId(i.src), name: String(i.name || "Video").slice(0, 60), w: +i.w || 0, h: +i.h || 0, dur: +i.dur || 0, type: String(i.type || "video/mp4").slice(0, 40), thumb: okThumb(i.thumb),
     })),
   };
 }
@@ -5331,7 +5414,7 @@ function renderHome() {
   const P = projs.filter(p => p.kind === "proj").sort((a, b) => b.t - a.t), lib = projs.find(p => p.kind === "lib");
   if (!curProj || !projs.includes(curProj)) curProj = P[0] || lib || null;
   if (curProj) try { localStorage.setItem("storyboard-last", curProj.id); } catch (e) {}
-  const pBtn = p => `<button class="hit${p.kind === "lib" ? " lib" : ""}${p === curProj ? " on" : ""}" data-p="${p.id}"><i></i><span>${esc(p.name)}</span><em>${p.items.length + p.images.length}</em></button>`;
+  const pBtn = p => `<button class="hit${p.kind === "lib" ? " lib" : ""}${p === curProj ? " on" : ""}" data-p="${p.id}"><i></i><span>${esc(p.name)}</span><em>${p.items.length + p.images.length + (p.videos || []).length}</em></button>`;
   $("#hProjs").innerHTML = P.map(pBtn).join("") || `<p class="hnote">Aún no hay proyectos</p>`;
   $("#hLib").innerHTML = lib ? pBtn(lib) : "";
   const p = curProj;
@@ -5349,7 +5432,8 @@ function renderHome() {
   <div class="hpan"><div class="hsec"><b>Escenas</b><span>${scenes.length}</span></div><div class="hgrid">${scenes.map(card).join("")}<button class="hnew" data-new="scene">＋ Escena</button></div></div>`}
   <div class="hpan"><div class="hsec"><b>Styleframes</b><span>un solo cuadro · se usan como referencia en las escenas</span></div><div class="hgrid">${frames.map(card).join("")}<button class="hnew" data-new="frame">＋ Styleframe</button></div></div>
   <div class="hpan"><div class="hsec"><b>Elementos animados</b><span>animaciones reutilizables sin fondo · se ponen como capa en escenas o como clip en la película</span></div><div class="hgrid">${elems.map(card).join("")}<button class="hnew" data-new="elem">＋ Elemento</button></div></div>
-  <div class="hpan"><div class="hsec"><b>Imágenes</b><span>referencias importadas</span></div><div class="hgrid">${p.images.map(im => `<div class="hcard"><span class="th" style="${bgThumb(im.thumb)};background-color:#2a2a2a"></span><div class="mt"><span>${esc(im.name)}</span><small>${im.w}×${im.h}</small><button class="dots" data-imenu="${im.src}" aria-label="Opciones">⋯</button></div></div>`).join("")}<button class="hnew" data-new="image">＋ Imagen</button></div></div>`;
+  <div class="hpan"><div class="hsec"><b>Imágenes</b><span>referencias importadas</span></div><div class="hgrid">${p.images.map(im => `<div class="hcard"><span class="th" style="${bgThumb(im.thumb)};background-color:#2a2a2a"></span><div class="mt"><span>${esc(im.name)}</span><small>${im.w}×${im.h}</small><button class="dots" data-imenu="${im.src}" aria-label="Opciones">⋯</button></div></div>`).join("")}<button class="hnew" data-new="image">＋ Imagen</button></div></div>
+  <div class="hpan"><div class="hsec"><b>Videos</b><span>se ponen como capa en escenas, elementos o la película (botón «＋Video» en las capas)</span></div><div class="hgrid">${(p.videos || []).map(v => `<div class="hcard"><span class="th vd" style="${bgThumb(v.thumb)}"></span><div class="mt"><span>${esc(v.name)}</span><small>${v.dur.toFixed(1)} s · ${v.w}×${v.h}</small><button class="dots" data-vmenu="${v.src}" aria-label="Opciones">⋯</button></div></div>`).join("")}<button class="hnew" data-new="video">＋ Video</button></div></div>`;
 }
 function selectProj(id) { const p = projs.find(x => x.id === id); if (p) { curProj = p; exportReady = null; renderHome(); $("#hMain").scrollTop = 0; } }
 $("#hProjs").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) selectProj(b.dataset.p); });
@@ -5413,7 +5497,7 @@ $("#hMain").addEventListener("click", async e => {
   const p = curProj, t = e.target;
   let b;
   if ((b = t.closest("[data-open]"))) { const it = p.items.find(i => i.id === b.dataset.open); if (it) openItem(p, it); return; }
-  if ((b = t.closest("[data-new]"))) { if (b.dataset.new === "image") $("#hImg").click(); else newItem(b.dataset.new); return; }
+  if ((b = t.closest("[data-new]"))) { if (b.dataset.new === "image") $("#hImg").click(); else if (b.dataset.new === "video") $("#hVid").click(); else newItem(b.dataset.new); return; }
   if ((b = t.closest("[data-menu]"))) {
     const it = p.items.find(i => i.id === b.dataset.menu);
     if (!it) return;
@@ -5421,6 +5505,12 @@ $("#hMain").addEventListener("click", async e => {
     if (it.type === "frame" && lib && p !== lib) items.push(["Copiar a la biblioteca", () => copyToOther(p, it, lib)]);
     items.push(["Borrar", () => delItem(p, it), true]);
     return showMenu(b, items);
+  }
+  if ((b = t.closest("[data-vmenu]"))) {
+    const v = (p.videos || []).find(i => i.src === b.dataset.vmenu);
+    if (!v) return;
+    return showMenu(b, [["Renombrar", async () => { const n = prompt("Nombre", v.name); if (n === null) return; v.name = n.trim().slice(0, 60) || v.name; await putProj(p); renderHome(); }],
+      ["Quitar del proyecto", async () => { if (!confirm(`¿Quitar «${v.name}» del proyecto? Las capas que ya lo usan se quedan.`)) return; p.videos = p.videos.filter(x => x !== v); await putProj(p); renderHome(); }, true]]);
   }
   if ((b = t.closest("[data-imenu]"))) {
     const im = p.images.find(i => i.src === b.dataset.imenu);
@@ -5622,6 +5712,14 @@ $("#ghCreate").addEventListener("click", async () => {
   } catch (err) { ghSay(`No pude crearlo (${err.message}). Créalo privado en github.com/new y vuelve a comprobar.`); }
 });
 
+// ----- videos imported at home -----
+$("#hVid").addEventListener("change", async e => {
+  const fs = [...e.target.files], p = curProj;
+  e.target.value = "";
+  let n = 0;
+  for (const f of fs) { toast(`Importando «${f.name}»…`); const v = await storeVideo(f); if (v) { (p.videos = p.videos || []).push(v); n++; } }
+  if (n) { await putProj(p); renderHome(); toast(n > 1 ? `${n} videos importados` : "Video importado · úsalo con «＋Video» en las capas"); }
+});
 // ----- images -----
 $("#hImg").addEventListener("change", async e => {
   const fs = [...e.target.files], p = curProj;
@@ -5705,7 +5803,7 @@ async function zipRead(buf) {
 // Building the file takes a moment, and Safari only downloads straight from a tap: so prepare, then a second tap downloads.
 // everything a project needs: its documents and the media they use (base64)
 async function packProject(p, raw = false) {
-  const docs = {}, mf = {}, srcs = new Set(p.images.map(i => i.src));
+  const docs = {}, mf = {}, srcs = new Set([...p.images.map(i => i.src), ...(p.videos || []).map(i => i.src)]);
   for (const it of p.items) {
     const d = await idb.get("docs", it.id);
     if (!d) continue;
@@ -5782,7 +5880,7 @@ $("#hFile").addEventListener("change", async e => {
 async function gcAll() {
   try {
     const docs = await idb.all("docs"), listed = new Set(projs.flatMap(p => p.items.map(i => i.id))), used = new Set();
-    for (const p of projs) for (const i of p.images) used.add(i.src);
+    for (const p of projs) for (const i of [...p.images, ...(p.videos || [])]) used.add(i.src);
     for (const d of docs) {
       if (d && d.id && !listed.has(d.id)) { idb.del("docs", d.id); continue; }
       for (const t of (d && d.tracks) || []) for (const c of t.clips || []) used.add(c.src);
