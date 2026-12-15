@@ -293,7 +293,7 @@ body.clean #camHud{display:none}
   <button class="ib tool" data-tool="move" title="Mover: posición, giro, tamaño y animación de la capa (V)" aria-label="Mover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
   <button class="ib tool" data-tool="bucket" title="Cubeta: rellena un área cerrada con el color (K). Tócala otra vez para opciones" aria-label="Cubeta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-7 7 7-7 7z"/><path d="M5 11h14"/><path d="M20 15s2 2.6 2 4a2 2 0 0 1-4 0c0-1.4 2-4 2-4z"/></svg></button>
   <button class="ib tool" data-tool="liquify" title="Licuar: empuja, infla, encoge o gira el dibujo (L). Tócalo otra vez para el modo" aria-label="Licuar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3 3 0 0 1 10.5 10.5 4.5 4.5 0 0 1 15 6a6 6 0 0 1 6 6 7.5 7.5 0 0 1-7.5 7.5A9 9 0 0 1 4.5 10.5"/></svg></button>
-  <button class="ib tool" data-tool="cam" title="Cámara: ves a través de ella y la mueves, acercas y giras con los dedos. Tócala otra vez para sus ajustes" aria-label="Cámara"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
+  <button class="ib tool" data-tool="cam" title="Cámara: el recuadro naranja es la cámara. Con esta herramienta la mueves, acercas y giras con los dedos. Tócala otra vez para sus ajustes" aria-label="Cámara"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
   <button class="ib tool" data-tool="hand" title="Mano: mover el lienzo (H)" aria-label="Mano"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5a2 2 0 0 1 4 0v6M12 10a2 2 0 0 1 4 0v2M16 11a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-3l-3-5a2 2 0 0 1 3-2l1 1"/></svg></button>
   <button class="ib" id="tPaper" title="Papel" aria-label="Papel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg></button>
   <button class="ib" id="tBrushes" title="Pinceles" aria-label="Pinceles"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></button>
@@ -1138,7 +1138,7 @@ function drawL(c, l, cam, fx) {
   try { renderLayer(c, l); } finally { if (cm) c.restore(); }
 }
 // the depth look shows wherever the picture is seen through the camera
-const fxOn = () => { const F = doc.cam && doc.cam.fx; return !!F && doc.kind !== "frame" && (F.bl > 0 || F.sa > 0 || F.va > 0 || F.op > 0) && (offscreen || playing || camLook); };
+const fxOn = () => { const F = doc.cam && doc.cam.fx; return !!F && doc.kind !== "frame" && (F.bl > 0 || F.sa > 0 || F.va > 0 || F.op > 0); };
 function renderScene(c) {
   const cam = camUse() ? camAt(doc.frame) : null, L = doc.layers, fx = fxOn() ? { F: doc.cam.fx, v: cam || camAt(doc.frame) || CAM_REST() } : null;
   for (let i = 0; i < L.length; i++) {
@@ -1176,7 +1176,13 @@ function renderLayer(c, l) {
 let camLook = false, camDrag = null, camHandles = null;
 const CAM_REST = () => ({ x: doc.w / 2, y: doc.h / 2, r: 0, sx: 1, sy: 1, o: 1, tc: "#ff9500", ta: 0, e: "io" });
 const camAt = f => doc.cam && doc.cam.keys.length ? xfAt({ xf: doc.cam }, f) : null;
-const camUse = () => !!(doc.cam && doc.cam.keys.length && doc.kind !== "frame" && (offscreen || playing || camLook));
+const camUse = () => !!(doc.cam && doc.cam.keys.length && doc.kind !== "frame");
+// what the camera does to a layer right now (null: no camera); a layer the camera has passed maps as if at rest
+function camL(l) { if (!camUse()) return null; return camMatD(camAt(doc.frame), l.dp ?? 1) || null; }
+// layer content -> picture (what the frame shows)
+function sceneMat(l) { const c = camL(l), m = layerMat(l); return c ? (m ? c.multiply(m) : c) : m; }
+// screen -> the layer's parent space (where its motion keys live)
+function toScene(l, cx, cy) { const [x, y] = toWorld(cx, cy), c = camL(l); if (!c) return [x, y]; const p = c.inverse().transformPoint({ x, y }); return [p.x, p.y]; }
 // (camAt is null without keys: the camera then sits at rest, framing the whole canvas)
 // world -> picture for a layer at depth d: 1 moves with the camera, 0 stays glued to the frame, <1 is far away, >1 is close
 // d = 1 is the drawing plane, d < 1 farther (moves less), d > 1 closer; d = 0 is glued to the frame.
@@ -1269,10 +1275,10 @@ function frame() {
   ctx.moveTo(x + k, y + fh); ctx.lineTo(x, y + fh); ctx.lineTo(x, y + fh - k);
   ctx.stroke();
   ctx.font = "600 13px -apple-system, system-ui, sans-serif";
-  const label = `${camLook ? "Cámara" : "Lienzo"} · ${doc.w}×${doc.h} · ${Math.round(z * 100)} %`, lw = ctx.measureText(label).width + 20;
+  const label = `${doc.kind === "frame" ? "Lienzo" : "Cámara"} · ${doc.w}×${doc.h} · ${Math.round(z * 100)} %`, lw = ctx.measureText(label).width + 20;
   ctx.fillStyle = "#ff9500"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y + fh + 6, lw, 24, 6) : ctx.rect(x, y + fh + 6, lw, 24); ctx.fill();
   ctx.fillStyle = "#1c1c1c"; ctx.fillText(label, x + 10, y + fh + 23);
-  const al = curLayer(), tb = al && al.text && !playing && !camLook && S.tool !== "move" && !xfAt(al, doc.frame) && textBoxes.get(al.id);
+  const al = curLayer(), tb = al && al.text && !playing && S.tool !== "cam" && !camL(al) && S.tool !== "move" && !xfAt(al, doc.frame) && textBoxes.get(al.id);
   rotHandle = null;
   if (tb) {
     const p = 8, T = al.text, cx = x + T.x * z, cy = y + T.y * z, ang = T.r * Math.PI / 180;
@@ -1294,7 +1300,7 @@ function frame() {
     ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2 + 1.5, 0, Math.PI * 2); ctx.stroke();
   }
-  if (!playing && !camLook) { drawSelOverlay(); drawPathOverlay(); drawMoveOverlay(); }
+  if (!playing && S.tool !== "cam") { drawSelOverlay(); drawPathOverlay(); drawMoveOverlay(); }
   drawCamRect();
   if (cursor && S.tool === "liquify") {
     const rr = S.set.liquify.size / 2;
@@ -1432,7 +1438,7 @@ function startStroke(e) {
   addRecent(S.color);
   drawing = { id: e.pointerId, touch: e.pointerType === "touch", prev, key, created, st: { b: k, c: S.color, s: S.set[k].size, o: S.set[k].op, g: S.sens, seed: Math.floor(Math.random() * 1000), pts: [] } };
   if (b.kind === "tilt") drawing.st.tilt = [];
-  const lm = layerMat(l);
+  const lm = sceneMat(l);
   if (lm) { drawing.m = lm; drawing.inv = lm.inverse(); drawing.st.s = Math.max(.3, drawing.st.s / matScale(lm)); }
   addPoints(e);
 }
@@ -1450,7 +1456,7 @@ function endStroke() {
   dirty = true; req(); save(); tlDirty();
 }
 function eraseAt(e) {
-  const lm = layerMat(curLayer()), [x, y] = toLayer(curLayer(), e.clientX, e.clientY), r = S.set.eraser.size / 2 / view.z / (lm ? matScale(lm) : 1);
+  const lm = sceneMat(curLayer()), [x, y] = toLayer(curLayer(), e.clientX, e.clientY), r = S.set.eraser.size / 2 / view.z / (lm ? matScale(lm) : 1);
   cursor = { x: e.clientX, y: e.clientY };
   let changed = false;
   const out = [];
@@ -1514,9 +1520,8 @@ cv.addEventListener("pointerdown", e => {
     return;
   }
   if (drawing || erasing) return;
-  if (pathMode) { pathDraw = { id: e.pointerId, pts: [...toWorld(e.clientX, e.clientY)] }; return; }
+  if (pathMode) { pathDraw = { id: e.pointerId, pts: [...toScene(pathMode, e.clientX, e.clientY)] }; return; }
   if (S.tool === "cam") return camDown(e);
-  if (camLook) { toast("Estás viendo por la cámara: quita «Ver por la cámara» para dibujar"); return; }
   const tl = curLayer();
   if (S.tool === "move") return moveDown(e, tl);
   if (S.tool === "bucket") { if (canEdit()) bucketAt(e.clientX, e.clientY); return; }
@@ -1549,7 +1554,7 @@ cv.addEventListener("pointermove", e => {
     if (gest && gest.cam) { camGestMove(); return; }
     if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag && !selDrag && !xfDrag && !liq && !camDrag)) { navTouch(); return; }
   }
-  if (pathDraw && pathDraw.id === e.pointerId) { pathDraw.pts.push(...toWorld(e.clientX, e.clientY)); req(); return; }
+  if (pathDraw && pathDraw.id === e.pointerId) { pathDraw.pts.push(...toScene(pathMode, e.clientX, e.clientY)); req(); return; }
   if (liq && liq.id === e.pointerId) return liqMove(e);
   if (camDrag && camDrag.id === e.pointerId) return camMove(e);
   if (selDrag && selDrag.id === e.pointerId) return selMove(e);
@@ -1973,7 +1978,6 @@ function delKeyHere() {
   if (doc.cam && doc.cam.keys.some(x => x.f === f) && (S.tool === "cam" || camLook || !l.keys.length)) {
     const prev = snap();
     doc.cam.keys = doc.cam.keys.filter(x => x.f !== f);
-    if (!doc.cam.keys.length && camLook) { camLook = false; syncCamHud(); }
     pushUndo(prev); dirty = true; req(); save(); tlDirty(); syncCam();
     return toast(`Keyframe de cámara del fotograma ${f + 1} borrado · puedes deshacer`);
   }
@@ -2456,7 +2460,7 @@ const xfMat = (l, v) => new DOMMatrix().translate(v.x, v.y).rotate(v.r).scale(v.
 const layerMat = (l, f = doc.frame) => { const v = xfAt(l, f); return v ? xfMat(l, v) : null; };
 const matScale = m => Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1;
 function toLayer(l, cx, cy) {
-  const [x, y] = toWorld(cx, cy), m = layerMat(l);
+  const [x, y] = toWorld(cx, cy), m = sceneMat(l);
   if (!m) return [x, y];
   const p = m.inverse().transformPoint({ x, y });
   return [p.x, p.y];
@@ -2547,7 +2551,7 @@ function drawSelKey(c, k) {
   c.restore();
 }
 function selHandles() {
-  const L = layerMat(sel.l), W = L ? (sel.M ? L.multiply(sel.M) : L) : sel.M;
+  const L = sceneMat(sel.l), W = L ? (sel.M ? L.multiply(sel.M) : L) : sel.M;
   return handlesOf(sel.box, W);
 }
 function drawSelOverlay() {
@@ -2770,12 +2774,13 @@ function setPath(l, pts) {
 function moveHandles(l) {
   const b = layerBounds(l);
   if (!b) return null;
-  const H = handlesOf(b, layerMat(l)), v = xfAt(l, doc.frame);
-  H.pivot = v ? [view.x + v.x * view.z, view.y + v.y * view.z] : H.c;
+  const H = handlesOf(b, sceneMat(l)), v = xfAt(l, doc.frame), c = camL(l), pv = v && (c ? c.transformPoint({ x: v.x, y: v.y }) : v);
+  H.pivot = v ? [view.x + pv.x * view.z, view.y + pv.y * view.z] : H.c;
   return H;
 }
 function drawPathOverlay() {
-  const S2 = (x, y) => [view.x + x * view.z, view.y + y * view.z];
+  const pl = pathMode || curLayer(), cm = pl && camL(pl);
+  const S2 = (x, y) => { if (cm) { const p = cm.transformPoint({ x, y }); x = p.x; y = p.y; } return [view.x + x * view.z, view.y + y * view.z]; };
   ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = ctx.lineJoin = "round";
   if (pathDraw) {
     const P = pathDraw.pts; ctx.strokeStyle = "#ff9500"; ctx.lineWidth = 3; ctx.beginPath();
@@ -2808,13 +2813,13 @@ function moveDown(e, l) {
   const H = moveHandles(l);
   if (!H) return toast("No hay nada en esta capa en este fotograma");
   const big = Math.hypot(H.corners[2][0] - H.corners[0][0], H.corners[2][1] - H.corners[0][1]) > 90, nearPivot = big && Math.hypot(e.clientX - H.pivot[0], e.clientY - H.pivot[1]) < 10;
-  const h = nearPivot ? { k: "pivot" } : hitHandle(H, e.clientX, e.clientY) || { k: "move" }, [wx, wy] = toWorld(e.clientX, e.clientY);
+  const h = nearPivot ? { k: "pivot" } : hitHandle(H, e.clientX, e.clientY) || { k: "move" }, [wx, wy] = toScene(l, e.clientX, e.clientY);
   const X = ensureXf(l), v0 = curXf(l);
   if (nearPivot) { xfDrag = { id: e.pointerId, touch: e.pointerType === "touch", l, h, X0: { px: X.px, py: X.py, keys: X.keys.map(k => ({ ...k })) }, inv: xfMat(l, v0).inverse(), b: layerBounds(l), sx: e.clientX, sy: e.clientY, prev: snap(), moved: false, hadXf: true }; return; }
   xfDrag = { id: e.pointerId, touch: e.pointerType === "touch", l, h, v0, s: [wx, wy], sx: e.clientX, sy: e.clientY, prev: snap(), moved: false, hadXf: X.keys.length > 0 };
 }
 function moveMove(e) {
-  const d = xfDrag, [wx, wy] = toWorld(e.clientX, e.clientY);
+  const d = xfDrag, [wx, wy] = toScene(d.l, e.clientX, e.clientY);
   if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
   d.moved = true;
   if (d.h.k === "pivot") {
@@ -2965,7 +2970,7 @@ function bucketAt(cx, cy) {
   x.setTransform(k, 0, 0, k, 0, 0); offscreen = true;
   try {
     if (S.bucketAll) renderScene(x);
-    else { const v = xfAt(l, doc.frame), m = v && xfMat(l, v), kk = heldKey(l, doc.frame); if (kk) paintLayer(x, l, v, m, y => drawKey(y, kk)); }
+    else { const v = xfAt(l, doc.frame), m = v && xfMat(l, v), kk = heldKey(l, doc.frame), cm = camL(l); if (cm) x.transform(cm.a, cm.b, cm.c, cm.d, cm.e, cm.f); if (kk) paintLayer(x, l, v, m, y => drawKey(y, kk)); }
   } finally { offscreen = false; }
   const A = x.getImageData(0, 0, W, H).data, N = W * H, wall = new Uint8Array(N);
   for (let i = 0; i < N; i++) wall[i] = A[i * 4 + 3] > 50 ? 1 : 0;
@@ -2988,7 +2993,7 @@ function bucketAt(cx, cy) {
   for (let i = 0; i < N; i++) solid[i] = fd[i] <= reach && (fill[i] || wall[i] || grown[i]) ? 1 : 0;
   const outline = traceOutline(solid, W, H, s0);
   if (!outline || outline.length < 6) return toast("No se pudo rellenar esa área");
-  const pts = simplify(outline, .6), m = layerMat(l), inv = m ? m.inverse() : null, flat = [];
+  const pts = simplify(outline, .6), m = sceneMat(l), inv = m ? m.inverse() : null, flat = [];
   for (let i = 0; i < pts.length; i += 2) {
     let px = pts[i] / k, py = pts[i + 1] / k;
     if (inv) { const q = inv.transformPoint({ x: px, y: py }); px = q.x; py = q.y; }
@@ -3082,7 +3087,7 @@ function liqDown(e) {
   if (!canEdit()) return;
   const l = curLayer(), key = heldKey(l, doc.frame);
   if (!key || !key.strokes.length) return toast("No hay dibujo que licuar en este fotograma");
-  const [lx, ly] = toLayer(l, e.clientX, e.clientY), m = layerMat(l);
+  const [lx, ly] = toLayer(l, e.clientX, e.clientY), m = sceneMat(l);
   liq = { id: e.pointerId, touch: e.pointerType === "touch", l, key, prev: snap(), last: [lx, ly], own: new Set(), changed: false, ls: m ? matScale(m) : 1 };
   cursor = { x: e.clientX, y: e.clientY };
   liqApply(lx, ly, 0, 0);
@@ -3884,6 +3889,7 @@ function camScreen() {
 }
 function drawCamRect() {
   camHandles = null;
+  return; // the orange frame is the camera
   if (playing || camLook || doc.kind === "frame" || !(doc.cam && doc.cam.keys.length)) return;
   const H = camHandles = camScreen(), on = S.tool === "cam";
   ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3950,7 +3956,7 @@ function syncCam() {
   $("#cE").value = seg ? easeValue(seg) : "io"; $("#cE").disabled = !seg || seg === last;
   $("#cDelKey").disabled = !here; $("#cReset").disabled = !keys.length;
   $("#cNote").textContent = (keys.length ? `${keys.length} keyframe(s) de cámara (los rombos morados de la regla). ` : "Sin cámara todavía: el primer cambio crea un keyframe. ")
-    + "Con la herramienta Cámara ves a través de ella: un dedo o el Pencil la mueve, dos dedos pellizcan (zoom) y giran. Con otra herramienta vuelves al lienzo para dibujar, y la cámara queda marcada con el recuadro morado. La profundidad de cada capa (su menú) da el parallax: 0 % fija al cuadro, menos de 100 % fondo lejano, más de 100 % primer plano. «Avanzar» mete la cámara entre las capas. Foco y profundidad se ven con la cámara, al reproducir y al exportar.";
+    + "El recuadro naranja es la cámara: siempre ves y dibujas a través de ella. Con esta herramienta, un dedo o el Pencil la mueve y dos dedos pellizcan (zoom) y giran; con cualquier otra herramienta dibujas sobre lo que encuadra. La profundidad de cada capa (su menú) da el parallax: 0 % fija al cuadro, menos de 100 % fondo lejano, más de 100 % primer plano. «Avanzar» mete la cámara entre las capas.";
 }
 const cEdit = fn => e => { editStart(); fn(e); syncCam(); save(); };
 $("#cX").addEventListener("input", cEdit(e => setCamKey({ x: +e.target.value })));
@@ -3960,7 +3966,7 @@ $("#cR").addEventListener("input", cEdit(e => setCamKey({ r: snap15(+e.target.va
 $("#cD").addEventListener("input", cEdit(e => setCamKey({ z: +e.target.value / 100 })));
 $("#cF").addEventListener("input", cEdit(e => setCamKey({ fd: +e.target.value / 100 })));
 const fxEdit = fn => e => { editStart(); if (!doc.cam) doc.cam = xfFrom({}); doc.cam.fx = { ...(doc.cam.fx || fxFrom({})), ...fn(e) }; dirty = true; req(); syncCam(); save();
-  if (!camLook && !playing && !fxTold) { fxTold = true; toast("El foco y la profundidad se ven en el visor, al reproducir y al exportar"); } };
+ };
 let fxTold = false;
 $("#cfBl").addEventListener("input", fxEdit(e => ({ bl: +e.target.value })));
 $("#cfSa").addEventListener("input", fxEdit(e => ({ sa: +e.target.value })));
@@ -3977,7 +3983,7 @@ $("#cE").addEventListener("change", e => {
 });
 $("#cKey").addEventListener("click", () => { const prev = snap(); setCamKey({}); pushUndo(prev); syncCam(); save(); });
 $("#cDelKey").addEventListener("click", () => { if (!doc.cam) return; const prev = snap(); doc.cam.keys = doc.cam.keys.filter(k => k.f !== doc.frame); pushUndo(prev); dirty = true; req(); tlDirty(); syncCam(); save(); });
-$("#cReset").addEventListener("click", () => { const prev = snap(); doc.cam = xfFrom({}); camLook = false; syncCamHud(); pushUndo(prev); dirty = true; req(); tlDirty(); syncCam(); save(); toast("Cámara quitada"); });
+$("#cReset").addEventListener("click", () => { const prev = snap(); doc.cam = xfFrom({}); syncCamHud(); pushUndo(prev); dirty = true; req(); tlDirty(); syncCam(); save(); toast("Cámara quitada"); });
 let lastTool = "brush";
 function setLook(on) {
   on = on && doc.kind !== "frame";
@@ -3985,7 +3991,7 @@ function setLook(on) {
   if (on && S.tool !== "cam") return setTool("cam");
   if (!on && S.tool === "cam") return setTool(lastTool === "cam" ? "brush" : lastTool);
   const was = camLook; camLook = on;
-  if (camLook) { if (sel) sel = null; if (!was) fitView(); }
+  if (camLook && sel) sel = null; void was;
   dirty = true; req(); syncCam(); syncCamHud();
 }
 function syncCamHud() {
