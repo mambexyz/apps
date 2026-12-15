@@ -236,6 +236,7 @@ body.sf .tlw{display:none}
 .lhead .lbtns button{white-space:nowrap;padding:0 5px}
 .fonly{display:none}
 body.film .nofilm{display:none}
+body:not(.sf):not(.elemdoc) #addS{display:inline-flex;align-items:center}
 #mvBox{position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1}
 body.film .fonly{display:inline-flex;align-items:center}
 body.film #addR{display:none}
@@ -2507,6 +2508,7 @@ function drawTL() {
   $("#tcs").textContent = `${(doc.frame / doc.fps).toFixed(2)} s`;
 }
 const avgX = () => { let s = 0; for (const v of tlTouches.values()) s += v; return s / tlTouches.size; };
+const spanX = () => { const v = [...tlTouches.values()]; return v.length > 1 ? Math.max(...v) - Math.min(...v) : 0; };
 tlc.addEventListener("pointerdown", e => {
   e.preventDefault(); closePops(); stop();
   try { tlc.setPointerCapture(e.pointerId); } catch (err) {}
@@ -2515,7 +2517,7 @@ tlc.addEventListener("pointerdown", e => {
     tlTouches.set(e.pointerId, e.clientX);
     if (tlTouches.size > 1) {
       if (tlp && tlp.moved) { pushUndo(tlp.prev || tlp.snap); save(); }
-      tlp = { mode: "scroll", x: avgX() }; return;
+      tlp = { mode: "scroll", x: avgX(), d0: spanX(), p0: pxf, zoom: false }; return;
     }
   }
   if (y <= RUL && y > RUL - 14 && doc.cam && doc.cam.keys.length) {
@@ -2580,7 +2582,17 @@ tlc.addEventListener("pointerdown", e => {
 tlc.addEventListener("pointermove", e => {
   if (!tlp) return;
   if (e.pointerType === "touch" && tlTouches.has(e.pointerId)) tlTouches.set(e.pointerId, e.clientX);
-  if (tlp.mode === "scroll") { const ax = avgX(); scrollX = clamp(scrollX - (ax - tlp.x), 0, maxScroll()); tlp.x = ax; tlDirty(); return; }
+  if (tlp.mode === "scroll") {
+    // two fingers: slide to scroll, spread or pinch to zoom around the point between them
+    const ax = avgX(), d = spanX(), left = tlc.getBoundingClientRect().left;
+    if (!tlp.zoom && tlp.d0 > 0 && Math.abs(d - tlp.d0) > Math.max(24, tlp.d0 * .18)) { tlp.zoom = true; tlp.d0 = d; tlp.p0 = pxf; }
+    if (tlp.zoom && tlp.d0 > 0) {
+      const fAt = (tlp.x - left - PAD + scrollX) / pxf;
+      pxf = clamp(tlp.p0 * d / tlp.d0, 3, 48);
+      scrollX = clamp(fAt * pxf - (ax - left - PAD), 0, maxScroll());
+    } else scrollX = clamp(scrollX - (ax - tlp.x), 0, maxScroll());
+    tlp.x = ax; tlDirty(); return;
+  }
   if (e.pointerId !== tlp.id) return;
   const x = e.clientX - tlc.getBoundingClientRect().left;
   if (tlp.mode === "aclip") return audioMove(x, e.clientY - tlc.getBoundingClientRect().top);
@@ -2658,7 +2670,15 @@ const tlUp = e => {
 };
 tlc.addEventListener("pointerup", tlUp);
 tlc.addEventListener("pointercancel", tlUp);
-tlc.addEventListener("wheel", e => { e.preventDefault(); scrollX = clamp(scrollX + (e.deltaX || e.deltaY), 0, maxScroll()); tlDirty(); }, { passive: false });
+tlc.addEventListener("wheel", e => {
+  e.preventDefault();
+  // trackpad pinch (and ctrl + wheel) zooms around the pointer
+  if (e.ctrlKey) {
+    const x = e.clientX - tlc.getBoundingClientRect().left, fAt = (x - PAD + scrollX) / pxf;
+    pxf = clamp(pxf * Math.exp(-e.deltaY * .01), 3, 48); scrollX = clamp(fAt * pxf - (x - PAD), 0, maxScroll());
+  } else scrollX = clamp(scrollX + (e.deltaX || e.deltaY), 0, maxScroll());
+  tlDirty();
+}, { passive: false });
 for (const t of ["touchstart", "touchmove"]) tlc.addEventListener(t, e => e.preventDefault(), { passive: false });
 
 function buildLayers() {
@@ -3740,13 +3760,19 @@ async function loadSubDocs(p, selfId) {
   subDocs.clear();
   if (!p) return;
   for (const it of p.items) {
-    if (it.id === selfId || !(it.type === "elem" || (it.type === "scene" && doc.kind === "film"))) continue;
+    if (it.id === selfId || !(it.type === "elem" || it.type === "scene")) continue;
     const D = await idb.get("docs", it.id).catch(() => null);
     if (D && Array.isArray(D.layers) && D.layers.length) subDocs.set(it.id, docFrom({ ...D, id: it.id, kind: it.type }));
   }
 }
+// does scene `id` show scene `target` (inside it, or deeper)?
+function holdsDoc(id, target, d = 0) {
+  if (id === target) return true;
+  const sd = subDocs.get(id);
+  if (!sd || d > 6) return false;
+  return sd.layers.some(l => l.vt && l.clips.some(c => holdsDoc(c.src, target, d + 1)));
+}
 function filmSrcs() {
-  if (doc.kind !== "film") return [];
   const out = [];
   for (const l of doc.layers) if (l.vt) for (const c of l.clips) { const sd = subDocs.get(c.src); if (sd && c.au) for (const t of sd.tracks) for (const k of t.clips) out.push(k.src); }
   return out;
@@ -3797,7 +3823,7 @@ function drawVTrack(c, l) {
     const pin = cl.fi ? clamp((rel + 1) / (cl.fi + 1), 0, 1) : 1, pout = cl.fo ? clamp((cl.d - rel) / (cl.fo + 1), 0, 1) : 1;
     if (cl.ti === "cross") a *= pin; else if (pin < 1) { dip = cl.ti; dipA = 1 - pin; }
     if (cl.to === "cross") a *= pout; else if (pout < 1 && 1 - pout > dipA) { dip = cl.to; dipA = 1 - pout; }
-    c.save(); c.beginPath(); c.rect(0, 0, doc.w, doc.h); c.clip();
+    c.save();
     if (!got) {
       c.globalAlpha *= a; c.fillStyle = "#3a3a3a"; c.fillRect(0, 0, doc.w, doc.h);
       c.fillStyle = "#cfcac2"; c.font = `600 ${Math.round(doc.h / 18)}px -apple-system, system-ui, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
@@ -3899,6 +3925,7 @@ function newFilmDoc(p, n) {
     layers: [{ id: 1, name: "Video 1", keys: [], vt: true, clips }, { id: 2, name: "Capa 1", keys: [{ f: 0, strokes: [] }] }] });
 }
 async function insertScene(id) {
+  if (id === doc.id || holdsDoc(id, doc.id)) return toast("Esa escena ya contiene a esta: no se puede meter dentro de sí misma");
   let sd = subDocs.get(id);
   if (!sd) { const D = await idb.get("docs", id).catch(() => null); if (!D) return toast("No encontré esa escena"); const it = curProj.items.find(i => i.id === id); sd = docFrom({ ...D, id, kind: it ? it.type : "scene" }); subDocs.set(id, sd); }
   const prev = snap();
@@ -3915,7 +3942,7 @@ async function insertScene(id) {
 }
 $("#addV").addEventListener("click", () => addVTrack(false));
 $("#addS").addEventListener("click", () => {
-  const sc = curProj ? curProj.items.filter(i => (i.type === "scene" || i.type === "elem") && i.id !== doc.id) : [];
+  const sc = curProj ? curProj.items.filter(i => (i.type === "scene" || i.type === "elem") && i.id !== doc.id && !holdsDoc(i.id, doc.id)) : [];
   $("#sceneList").innerHTML = sc.map(i => `<button data-sc="${i.id}"><i style="${bgThumb(i.thumb)}"></i><span>${esc(i.name)} · ${(i.len / i.fps).toFixed(1)} s</span></button>`).join("")
     || `<p class="note" style="margin-top:0">Este proyecto todavía no tiene escenas.</p>`;
   closePops(); $("#pScenes").classList.add("open");
@@ -3923,7 +3950,7 @@ $("#addS").addEventListener("click", () => {
 $("#sceneList").addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if (b) { closePops(); insertScene(b.dataset.sc); } });
 
 // ----- clip panel -----
-const vOk = () => !!(selV && doc.kind === "film" && doc.layers.includes(selV.l) && selV.l.clips.includes(selV.c));
+const vOk = () => !!(selV && doc.layers.includes(selV.l) && selV.l.clips.includes(selV.c));
 const vRel = c => clamp(doc.frame - c.t, 0, c.d - 1);
 function openVClip() { if (!vOk()) return; closePops(); syncVClip(); $("#pVClip").classList.add("open"); }
 function syncVClip() {
@@ -5319,7 +5346,7 @@ function schedule(A, dest, t0, t1, when, list) {
       s.start(st, off, dur); list.push(s);
     }
   }
-  if (doc.kind === "film") scheduleFilm(A, dest, t0, t1, when, list);
+  if (doc.layers.some(l => l.vt)) scheduleFilm(A, dest, t0, t1, when, list);
 }
 function audioStop() { for (const v of voices) { try { v.stop(); } catch (e) {} } voices = []; }
 function audioFrom(f0, f1) { audioStop(); if (useAC) schedule(ac, master, f0 / doc.fps, (f1 + 1) / doc.fps, playT0 / 1000, voices); }
@@ -5568,7 +5595,7 @@ async function openItem(p, it) {
   const used = usedSrcs();
   for (const k of [...media.keys()]) if (!used.has(k)) media.delete(k);
   inEditor = true;
-  document.body.classList.remove("home"); document.body.classList.toggle("sf", doc.kind === "frame"); document.body.classList.toggle("film", doc.kind === "film");
+  document.body.classList.remove("home"); document.body.classList.toggle("sf", doc.kind === "frame"); document.body.classList.toggle("film", doc.kind === "film"); document.body.classList.toggle("elemdoc", doc.kind === "elem");
   selV = null; camLook = false; syncCamHud(); kSet([]); kSelMode = false; $("#kSelB").classList.remove("on");
   if (S.tool === "cam") { if (doc.kind === "frame") setTool(lastTool === "cam" ? "brush" : lastTool); else setTimeout(() => { if (S.tool === "cam" && !camLook) setLook(true); }, 0); }
   afterLoad(); fitView(); requestAnimationFrame(fitView);
