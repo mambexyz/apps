@@ -3218,7 +3218,9 @@ function bucketAt(cx, cy) {
     else { const v = xfAt(l, doc.frame), m = v && xfMat(l, v), kk = heldKey(l, doc.frame), cm = camL(l); if (cm) x.transform(cm.a, cm.b, cm.c, cm.d, cm.e, cm.f); if (kk) paintLayer(x, l, v, m, y => drawKey(y, kk)); }
   } finally { offscreen = false; }
   const A = x.getImageData(0, 0, W, H).data, N = W * H, wall = new Uint8Array(N);
-  for (let i = 0; i < N; i++) wall[i] = A[i * 4 + 3] > 50 ? 1 : 0;
+  const sx0 = clamp(Math.floor((wx - ax) * k), 0, W - 1), sy0 = clamp(Math.floor((wy - ay) * k), 0, H - 1), q0 = (sy0 * W + sx0) * 4, onPaint = A[q0 + 3] > 50;
+  if (!onPaint) for (let i = 0; i < N; i++) wall[i] = A[i * 4 + 3] > 50 ? 1 : 0;
+  else { const r0 = A[q0], g0 = A[q0 + 1], b0 = A[q0 + 2], a0 = A[q0 + 3]; for (let i = 0, j = 0; i < N; i++, j += 4) wall[i] = Math.abs(A[j] - r0) + Math.abs(A[j + 1] - g0) + Math.abs(A[j + 2] - b0) + Math.abs(A[j + 3] - a0) > 90 ? 1 : 0; }
   // close gaps: grow the lines by the gap size (chamfer distance), fill, then grow the fill back under the lines
   const gap = Math.round(S.set.bucket.size * k), dist = chamfer(wall, W, H), grown = new Uint8Array(N);
   for (let i = 0; i < N; i++) grown[i] = dist[i] <= gap ? 1 : 0;
@@ -3263,7 +3265,26 @@ function bucketAt(cx, cy) {
   let key = heldKey(l, doc.frame);
   if (!key) { key = { f: doc.frame, strokes: [] }; l.keys.push(key); sortKeys(l); }
   addRecent(S.color);
-  key.strokes = [{ b: "shape", c: S.color, s: 1, o: S.set.bucket.op, g: 1, seed: Math.floor(Math.random() * 1000), pts: flat }, ...key.strokes];
+  const nf = { b: "shape", c: S.color, s: 1, o: S.set.bucket.op, g: 1, seed: Math.floor(Math.random() * 1000), pts: flat };
+  // it goes right above the paint it was poured on (a fill or a brush mark), so it shows and keeps what is above;
+  // on an empty spot it goes under everything, as before
+  let at = 0;
+  if (onPaint) {
+    const t = document.createElement("canvas"); t.width = t.height = 1;
+    const tx = t.getContext("2d", { willReadFrequently: true }), v = xfAt(l, doc.frame), lm = v && xfMat(l, v), cm = camL(l);
+    offscreen = true;
+    try {
+      for (let i = key.strokes.length - 1; i >= 0; i--) {
+        tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, 1, 1);
+        tx.setTransform(1, 0, 0, 1, -wx, -wy);
+        if (cm) tx.transform(cm.a, cm.b, cm.c, cm.d, cm.e, cm.f);
+        if (lm) tx.transform(lm.a, lm.b, lm.c, lm.d, lm.e, lm.f);
+        drawStroke(tx, key.strokes[i]);
+        if (tx.getImageData(0, 0, 1, 1).data[3] > 50) { at = i + 1; break; }
+      }
+    } finally { offscreen = false; }
+  }
+  key.strokes = [...key.strokes.slice(0, at), nf, ...key.strokes.slice(at)];
   pushUndo(prev); dirty = true; req(); save(); tlDirty();
 }
 // distance (in pixels, 3-4 chamfer / 3) from every pixel to the nearest set pixel of m
