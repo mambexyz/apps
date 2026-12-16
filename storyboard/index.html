@@ -308,7 +308,10 @@ body.viewing #cv{cursor:pointer}
 :root.phone #chTxt{display:none}:root.phone #camHud{padding:5px 6px}
 :root.phone .kbar{max-width:calc(100% - 16px);width:max-content;flex-wrap:wrap;justify-content:center}:root.phone .kbar .tb{min-width:44px;height:44px}
 @media (orientation:portrait) and (max-height:600px){:root.phone .vs{height:44px}:root.phone .side{gap:2px;padding:5px}:root.phone .side hr{display:none}}
-@media (max-width:374px){.xth{width:44px}.hnoteR.xr .tb{padding:0 8px}:root.phone .tlh .ib.sm{width:38px}:root.phone .tlh{padding-left:4px;padding-right:4px}:root.phone #kDup{font-size:0;width:44px}:root.phone #kDup::before{content:"＋";font-size:20px}}
+@media (max-width:374px){.xth{width:44px}.hnoteR.xr .tb{padding:0 8px}:root.phone .tlh .ib.sm{width:38px}:root.phone .tlh{padding-left:4px;padding-right:4px}:root.phone #kDup{font-size:0;width:44px}:root.phone #kDup::before{content:"＋";font-size:20px}:root.phone #tc{font-size:12px;word-spacing:-.55em}:root.phone .tlh .tc{padding:0 2px}}
+/* escena de 1000 fotogramas o más: contador compacto y «＋» sin texto, para que ⋯ no se salga */
+@media (max-width:1180px){.tlh.long #tc{font-size:12px;word-spacing:-.55em}.tlh.long #kDup{font-size:0;width:44px}.tlh.long #kDup::before{content:"＋";font-size:20px}}
+@media (max-width:374px){:root.phone .tlh.long{gap:0}:root.phone .tlh.long #tc{font-size:10px}}
 .hnoteR.xr span small{display:block;overflow:hidden;text-overflow:ellipsis}
 .xth{width:72px;height:46px;border-radius:8px;background:#f4f1ea center/cover no-repeat;flex:none}
 .hnoteR .tb{height:44px}.hnotes>.tb{justify-self:start;height:44px}
@@ -2932,6 +2935,10 @@ function th() {
   return (window.__th = o);
 }
 function drawTL() {
+  // el contador va antes: con la línea de tiempo plegada no hay nada que dibujar, pero el tiempo se sigue viendo
+  $("#tc").textContent = `${doc.frame + 1} / ${doc.len}`;
+  $("#tcs").textContent = `${(doc.frame / doc.fps).toFixed(2)} s`;
+  $(".tlh").classList.toggle("long", doc.len > 999);
   const T = th();
   const w = tlc.clientWidth, h = tlc.clientHeight;
   if (!w || !h) return;
@@ -2999,8 +3006,6 @@ function drawTL() {
   const xp = Math.round(X(doc.frame));
   c.fillStyle = T["tl-head"]; c.fillRect(xp - 1, 0, 2, h);
   c.beginPath(); c.moveTo(xp - 7, 0); c.lineTo(xp + 7, 0); c.lineTo(xp + 7, 9); c.lineTo(xp, 15); c.lineTo(xp - 7, 9); c.closePath(); c.fill();
-  $("#tc").textContent = `${doc.frame + 1} / ${doc.len}`;
-  $("#tcs").textContent = `${(doc.frame / doc.fps).toFixed(2)} s`;
 }
 const avgX = () => { let s = 0; for (const v of tlTouches.values()) s += v; return s / tlTouches.size; };
 const spanX = () => { const v = [...tlTouches.values()]; return v.length > 1 ? Math.max(...v) - Math.min(...v) : 0; };
@@ -7385,7 +7390,7 @@ const TSTEPS = [
       `To get your animation out, tap ${isPhone() ? "<b>☰</b>" : "the <b>scene name</b>"} at the top. Format, themes and Focus mode are there too.`) },
   { ed: 1, el: () => "#pExpBtn", done: () => tOpen("#pExport"),
     t: () => T2("Toca <b>Exportar video, GIF o imagen…</b>", "Tap «Exportar video, GIF o imagen…» (<b>Export</b> video, GIF or image).") },
-  { ed: 1, el: () => "#exGo", done: () => xList.length > tour.b.x,
+  { ed: 1, el: () => tOpen("#pExport") ? "#exGo" : "#pExpBtn", done: () => xList.length > tour.b.x,
     t: () => T2("Elige <b>Video</b> (MP4), <b>GIF</b> o <b>Imagen</b> y toca <b>Exportar</b>. Luego puedes descargarlo o compartirlo.",
       "Choose «Video» (MP4), «GIF» or «Imagen» (image) and tap «Exportar» (<b>Export</b>). Then you can download or share it.") },
   { ed: 1, leave: 1, el: () => "#bHome", done: () => !inEditor,
@@ -7408,7 +7413,11 @@ function tFree(el) {
 // el botón que hay que tocar; si está escondido (⋯, línea de tiempo plegada, panel cerrado, pestaña o lista del teléfono), el que lo muestra
 function tAim(sel, d = 0) {
   const list = (Array.isArray(sel) ? sel : [sel]).filter(Boolean);
-  for (const q of list) { const el = $(q); if (tVis(el)) return [el, ""]; }
+  for (const q of list) {
+    const el = $(q); if (tVis(el)) return [el, ""];
+    // bajo el scroll de un panel ya abierto: se trae a la vista en vez de señalar el botón que lo cierra
+    if (el && el.closest(".pop.open") && el.getClientRects().length) { el.scrollIntoView({ block: "center" }); return [el, ""]; }
+  }
   const el = list.map(q => $(q)).find(Boolean);
   if (!el || d > 3) return [null, ""];
   let nx = null, hint = "";

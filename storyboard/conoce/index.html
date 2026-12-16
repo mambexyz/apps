@@ -10,12 +10,12 @@
 <meta property="og:image" content="https://manuwantsxyz.github.io/apps/storyboard/conoce/img/og.jpg">
 <meta property="og:url" content="https://manuwantsxyz.github.io/apps/storyboard/conoce/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#f6f1e7">
 <link rel="icon" href="../icon.png">
 <link rel="apple-touch-icon" href="../icon.png">
 <script>try{var l=localStorage.getItem("storyboard-landing-lang")||((navigator.language||"es").slice(0,2)==="es"?"es":"en");document.documentElement.dataset.l=l;document.documentElement.lang=l}catch(e){}</script>
 <style>
-:root{--bg:#121212;--card:#1c1c1c;--p2:#262626;--line:#2e2e2e;--ink:#f2efe9;--dim:#a39e95;--acc:#ff9500;--onacc:#1a1200;--r:18px}
+:root{--bg:#f6f1e7;--card:#fffdf8;--p2:#ece3d3;--line:#ddd3c2;--ink:#1d1b18;--dim:#6b6458;--acc:#b8420f;--hot:#ff6a2b;--onacc:#fff;--r:14px;--serif:ui-serif,"Iowan Old Style","Palatino",Georgia,serif;--sans:ui-sans-serif,-apple-system,system-ui,sans-serif;--paper:var(--bg)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -23,28 +23,72 @@ html[data-l=es] [lang=en],html[data-l=en] [lang=es]{display:none!important}
 a{color:var(--acc)}
 img,video{display:block;max-width:100%;height:auto}
 .wrap{max-width:1120px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
-header.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-header.bar .wrap{display:flex;align-items:center;gap:12px;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
-.brand img{width:30px;height:30px;border-radius:8px}
-.sp{flex:1}
-.lang{background:var(--p2);color:var(--ink);border:0;border-radius:10px;height:38px;min-width:48px;font:600 14px system-ui;cursor:pointer}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 22px;border-radius:14px;background:var(--p2);color:var(--ink);font-weight:600;text-decoration:none;font-size:17px;border:0}
-.btn.on{background:var(--acc);color:var(--onacc)}
-.btn.sm{height:40px;padding:0 14px;font-size:15px;border-radius:11px}
-.hero{padding:64px 0 32px;display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center}
-h1{font-size:clamp(36px,5.4vw,60px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px}
-h1 em{font-style:normal;color:var(--acc)}
-.lead{font-size:20px;color:var(--dim);margin:0 0 28px;max-width:30em}
-.ctas{display:flex;gap:12px;flex-wrap:wrap}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding:0;list-style:none}
-.chips li{font-size:14px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
-.device{background:#050505;border-radius:28px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px #2a2a2a}
-.device video,.device img{border-radius:16px;width:100%;aspect-ratio:16/9;object-fit:cover;background:#f4efe6}
-.cap{font-size:14px;color:var(--dim);margin-top:12px;text-align:center}
-section{padding:56px 0}
-h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.015em;line-height:1.15;margin:0 0 10px}
-.sub{color:var(--dim);margin:0 0 32px;max-width:40em}
+html{scroll-padding-top:70px}
+.wrap{max-width:1080px;padding:0 max(20px,env(safe-area-inset-left))}
+.sans{font-family:var(--sans)}.sp{flex:1}
+header.bar{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:8px 16px;padding:14px max(20px,env(safe-area-inset-left));font:15px var(--sans)}
+header.bar a{color:var(--ink);text-decoration:none}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px}.brand img{width:28px;height:28px;border-radius:7px}
+.lang{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);border:0;border-radius:99px;height:40px;min-width:48px;font:600 13px var(--sans);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font:600 15.5px var(--sans);text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn[hidden]{display:none}
+header.bar a.btn{min-height:40px;padding:0 15px;font-size:14px;background:var(--ink);color:var(--bg)}
+.btn.on{background:var(--acc);color:var(--onacc);box-shadow:none}
+.btn:focus-visible,.lang:focus-visible,.cel:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+/* portada: una mesa de animación */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;max-height:1000px;overflow:hidden;user-select:none;-webkit-user-select:none}
+#c1{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.say{position:absolute;left:20px;right:20px;top:clamp(76px,12vh,120px);text-align:center;pointer-events:none;font-family:var(--serif)}
+.say>div{position:absolute;left:0;right:0;top:0;opacity:0;transition:opacity .35s}.say>div.on{opacity:1}
+.say h1{font-size:clamp(38px,7vw,76px);font-weight:400;letter-spacing:-.025em;line-height:1;margin:0}
+.say .s{margin:12px auto 0;color:var(--dim);font-size:clamp(17px,2.2vw,21px);max-width:26em}
+.say .m{margin:0 auto;font-size:clamp(20px,3vw,30px);line-height:1.25;max-width:24em}
+.say .m b{font-weight:400;background:linear-gradient(transparent 62%,rgba(255,106,43,.38) 62%)}
+.desk{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 0;width:min(720px,calc(100% - 24px));display:grid;gap:12px;justify-items:center}
+.strip{display:flex;gap:7px;max-width:100%;overflow-x:auto;padding:4px;scrollbar-width:none}
+.cel{position:relative;flex:none;width:74px;height:54px;border-radius:8px;border:1.5px dashed #c5b899;background:rgba(255,253,248,.5);padding:0;cursor:pointer;color:var(--dim);font:600 11px var(--sans)}
+.cel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cel i{position:absolute;left:6px;bottom:3px;font-style:normal}
+.cel.full{border-style:solid;background:var(--card)}.cel.on{border:2px solid var(--hot)}
+.cel.full::after{content:"";position:absolute;right:6px;bottom:6px;width:6px;height:6px;rotate:45deg;background:var(--hot)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:46px}
+/* editor de verdad */
+.demo{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#e9e6df;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.demo.on{opacity:1;visibility:visible;transition:opacity .4s}
+.dbar{display:flex;align-items:center;gap:8px;min-height:68px;padding:max(8px,env(safe-area-inset-top)) 10px 8px;background:var(--ink);color:var(--bg);font:13px var(--sans);flex:none}
+.dbar em{font-style:normal}
+.dbar>button,.dg button{font:600 13.5px var(--sans);background:none;border:0;color:inherit;min-width:44px;height:44px;padding:0 10px;cursor:pointer;flex:none}
+.dg{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}
+.dg i{font-style:normal;opacity:.7;white-space:nowrap}
+.dg p{margin:0;font-size:15.5px;line-height:1.35;max-width:560px}.dg p b{color:#ffb38f}.dg p small{display:block;font-size:13px;opacity:.8}
+.dg.ok p{opacity:.6}.dg.ok i{color:#7fe09a;opacity:1}
+.dg button{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);border-radius:99px;height:40px;padding:0 14px}.dg button[hidden]{display:none}
+.dbar .btn{min-height:40px;padding:0 15px;font-size:13.5px}.dbar .btn.hi{animation:dhi 1s ease-in-out 3}
+@keyframes dhi{50%{box-shadow:0 0 0 6px rgba(255,106,43,.4)}}
+.dpr{height:3px;background:#3a362f;flex:none}.dpr b{display:block;height:100%;width:0;background:var(--hot);transition:width .4s}
+.dfr{flex:1;position:relative}.dfr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* resto */
+section{padding:48px 0}
+h2{font:400 clamp(30px,4.6vw,52px)/1.06 var(--serif);letter-spacing:-.02em;margin:0 0 12px;max-width:17em;text-wrap:balance}
+.sub{color:var(--dim);margin:0 0 28px;max-width:40em}
+.u{position:relative;white-space:nowrap}.u svg{position:absolute;left:-2%;bottom:-.3em;width:104%;height:.45em;overflow:visible}
+.u path{fill:none;stroke:var(--hot);stroke-width:3;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset 1s ease .2s}.seen .u path{stroke-dashoffset:0}
+.grp{font:600 16px var(--sans);color:var(--dim);margin:30px 0 12px}
+.cap{font-size:14px;color:var(--dim);margin-top:12px}
+.toys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.toy{background:#fffdf8;border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.toy canvas{width:100%;height:210px;background:#fffdf8}
+.toy .t{padding:12px 14px 14px;border-top:1px solid var(--line)}
+.toy h3{margin:0 0 3px;font-size:17px;font-weight:400}
+.toy p{margin:0;font-size:13.5px;color:var(--dim);font-family:ui-sans-serif,-apple-system,system-ui,sans-serif;line-height:1.4}
+.toy .row{display:flex;gap:6px;margin-top:9px}
+.toy .row button{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;border:0;border-radius:999px;padding:0 13px;min-height:40px;background:#efe7d8;color:var(--ink);cursor:pointer}
+.grp{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600;margin:34px 0 12px}
+.sl{display:flex;align-items:center;gap:6px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;color:var(--ink)}
+.sl input{width:96px;accent-color:var(--acc)}
+.sw{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12);display:inline-block}
+.toy .row{align-items:center;flex-wrap:wrap}
+.toy .row button.on{background:var(--ink);color:var(--paper)}
 .shot{border-radius:16px;border:1px solid var(--line);box-shadow:0 16px 50px rgba(0,0,0,.45);width:100%}
 .feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .f{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
@@ -72,61 +116,79 @@ h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.015em;line-height:1.15;marg
 .gal figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:28px 0 max(28px,env(safe-area-inset-bottom))}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
-@media (max-width:860px){
-  .hero,.duo,.tour{grid-template-columns:1fr}
-  .hero{padding-top:36px;gap:32px}
-  .duo.rev>:first-child{order:0}
-  .tour{padding:24px}
-  .tour ol{columns:1}
-  .gal{grid-template-columns:1fr}
-  .bar .btn.sm span{display:none}
-}
-@media (prefers-reduced-motion:reduce){video{display:none}.device .poster{display:block!important}}
+.shot{box-shadow:0 14px 40px rgba(70,50,20,.16)}.phone{box-shadow:0 18px 44px rgba(70,50,20,.22),inset 0 0 0 2px #2a2a2a}
+.feats{gap:0 36px}.f{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0 24px}
+.f h3,.duo h3{font-family:var(--serif);font-weight:400}.f h3{font-size:21px}.f h3 i{color:var(--acc)}
+.tour{background:var(--card);border-color:var(--line)}
+.toy canvas{cursor:pointer;touch-action:none}
+@media (max-width:860px){.duo,.tour{grid-template-columns:1fr}.duo.rev>:first-child{order:0}.tour{padding:24px}.tour ol{columns:1}.gal{grid-template-columns:1fr}}
+/* en el teléfono los botones de la portada caben en una fila: así la tira no salta sobre el dibujo */
+.ic{display:none;font-size:19px;line-height:1}
+@media (max-width:640px){.acts{flex-wrap:nowrap}.acts .ic{display:block}.acts .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.acts .btn{min-width:46px;padding:0 14px;font-size:15px}header.bar .nav{display:none}.cel{width:60px;height:46px}.btn{padding:0 16px}
+.dbar{flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding-bottom:8px}.dg{order:5;flex:0 0 100%;height:66px}.dg i{display:none}.dg p{flex:1;font-size:15px}}
+@media (max-width:380px){header.bar{gap:8px;padding:14px 12px}header.bar .brand span{display:none}}
+@media (max-height:620px){.say{top:64px}.say h1{font-size:36px}.cel{height:42px}.desk{gap:6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header class="bar"><div class="wrap">
-  <a class="brand" href="#"><img src="../icon.png" alt="">Storyboard</a><span class="sp"></span>
+<header class="bar">
+  <a class="brand" href="#"><img src="../icon.png" alt=""><span>Storyboard</span></a><span class="sp"></span>
+  <a class="nav" href="#prueba"><span lang="es">Funciones</span><span lang="en">Features</span></a><a class="nav" href="#instalar"><span lang="es">Instalar</span><span lang="en">Install</span></a>
   <button class="lang" id="lang" aria-label="Cambiar idioma / Change language"><span lang="es">EN</span><span lang="en">ES</span></button>
-  <a class="btn sm on" href="../"><span lang="es">Abrir la app</span><span lang="en">Open the app</span></a>
-</div></header>
+  <a class="btn" href="../"><span lang="es">Abrir la app</span><span lang="en">Open the app</span></a>
+</header>
 
 <main>
-<div class="wrap hero">
-  <div>
-    <h1><span lang="es">Dibuja y anima <em>en el iPad</em>, con el Apple Pencil.</span><span lang="en">Draw and animate <em>on your iPad</em>, with the Apple Pencil.</span></h1>
-    <p class="lead"><span lang="es">Storyboards, animatics y animación 2D cuadro a cuadro. Capas, papel cebolla, cámara, sonido y video MP4, en una app que abres desde el navegador.</span><span lang="en">Storyboards, animatics and frame-by-frame 2D animation. Layers, onion skin, camera, sound and MP4 video, in an app you open from the browser.</span></p>
-    <div class="ctas">
-      <a class="btn on" data-tour href="../?tour&amp;lang=es"><span lang="es">Empezar con el tutorial</span><span lang="en">Start with the tutorial</span></a>
-      <a class="btn" href="../"><span lang="es">Abrir la app</span><span lang="en">Open the app</span></a>
-    </div>
-    <ul class="chips">
-      <li><span lang="es">Gratis</span><span lang="en">Free</span></li>
-      <li><span lang="es">Sin cuenta</span><span lang="en">No account</span></li>
-      <li><span lang="es">Funciona sin internet</span><span lang="en">Works offline</span></li>
-      <li><span lang="es">Tus dibujos se quedan en tu dispositivo</span><span lang="en">Your drawings stay on your device</span></li>
-    </ul>
+<div class="hero" id="hero">
+  <canvas id="c1" role="img" aria-label="Lienzo para dibujar / Drawing canvas"></canvas>
+  <div class="say" id="say" aria-live="polite">
+    <div class="on" data-s="0"><h1><span lang="es">Dibuja algo.</span><span lang="en">Draw something.</span></h1><p class="s"><span lang="es">Y luego otra vez, un poco distinto. Eso es animar.</span><span lang="en">Then draw it again, slightly different. That's animation.</span></p></div>
+    <div data-s="1"><p class="m"><span lang="es">Tu dibujo anterior se ve en rojo. <b>Dibújalo otra vez, un poco movido.</b></span><span lang="en">Your last drawing shows in red. <b>Draw it again, moved a little.</b></span></p></div>
+    <div data-s="2"><p class="m"><span lang="es">Otro más. <b>Cada dibujo es un keyframe.</b></span><span lang="en">One more. <b>Each drawing is a keyframe.</b></span></p></div>
+    <div data-s="3"><p class="m"><span lang="es">Sigue, o <b>dale a Animar</b>.</span><span lang="en">Keep going, or <b>press Animate</b>.</span></p></div>
+    <div data-s="play"><p class="m"><span id="nDib"></span> <span lang="es">dibujos, uno detrás de otro. <b>Ya es una animación.</b></span><span lang="en">drawings, one after another. <b>It's an animation.</b></span></p></div>
+    <div data-s="auto"><p class="m"><span lang="es">Mira: la misma pelota, <b>dibujada cinco veces</b>.</span><span lang="en">Watch: the same ball, <b>drawn five times</b>.</span></p></div>
   </div>
-  <div>
-    <div class="device">
-      <video src="img/pelota.mp4" poster="img/poster.jpg" autoplay muted loop playsinline aria-label="Una pelota rebota: animación hecha en Storyboard"></video>
-      <img class="poster" src="img/poster.jpg" alt="" style="display:none">
+  <div class="desk">
+    <div class="strip" id="strip"></div>
+    <div class="acts">
+      <button class="btn" id="ball"><span lang="es">Ver un ejemplo</span><span lang="en">Show me an example</span></button>
+      <button class="btn" id="redo" hidden><span class="ic" aria-hidden="true">↺</span><span class="lg"><span lang="es">Borrar este</span><span lang="en">Clear this one</span></span></button>
+      <button class="btn on" id="next" hidden><span lang="es">Siguiente dibujo →</span><span lang="en">Next drawing →</span></button>
+      <button class="btn" id="anim" hidden><span lang="es">▶ Animar</span><span lang="en">▶ Animate</span></button>
+      <button class="btn" id="more1" hidden><span class="ic" aria-hidden="true">＋</span><span class="lg"><span lang="es">＋ Otro dibujo</span><span lang="en">＋ Another drawing</span></span></button>
+      <button class="btn on" id="edit" hidden><span lang="es">Seguir en el editor →</span><span lang="en">Continue in the editor →</span></button>
+      <button class="btn" id="down"><span lang="es">Ver más ↓</span><span lang="en">See more ↓</span></button>
     </div>
-    <p class="cap"><span lang="es">8 dibujos, 2 capas y un fondo con parallax. Exportado desde la propia app.</span><span lang="en">8 drawings, 2 layers and a parallax background. Exported from the app itself.</span></p>
   </div>
 </div>
 
-<section><div class="wrap">
-  <img class="shot" src="img/ipad-escena.webp" width="1600" height="1118" alt="El editor de Storyboard en un iPad: la pelota con papel cebolla y la línea de tiempo con sus dibujos">
+<section id="prueba"><div class="wrap">
+  <h2><span lang="es">No te la contamos. <span class="u">Pruébala aquí<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 50 2, 120 10, 198 4"/></svg></span>.</span><span lang="en">Don&#39;t take our word for it. <span class="u">Try it here<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7 C 50 2, 120 10, 198 4"/></svg></span>.</span></h2>
+  <p class="sub"><span lang="es">Una app para dibujar y animar en el iPad y el iPhone, gratis y sin cuenta. Ocho cosas que hace, en pequeño: toca, arrastra y prueba.</span><span lang="en">An app for drawing and animating on iPad and iPhone, free and with no account. Eight things it does, in miniature: tap, drag and try.</span></p>
+  <h3 class="grp"><span lang="es">Dibujar</span><span lang="en">Draw</span></h3>
+  <div class="toys">
+    <div class="toy"><canvas id="tx"></canvas><div class="t"><h3><span lang="es">Borrar hasta el cruce</span><span lang="en">Erase to the crossing</span></h3><p><span lang="es">Toca una punta que sobra: se borra solo hasta donde cruza otra línea.</span><span lang="en">Tap a stray end: it erases only up to where another line crosses it.</span></p><div class="row"><button id="txR"><span lang="es">Volver a empezar</span><span lang="en">Start over</span></button></div></div></div>
+    <div class="toy"><canvas id="tb"></canvas><div class="t"><h3><span lang="es">Cubeta que cierra huecos</span><span lang="en">Bucket that closes gaps</span></h3><p><span lang="es">Toca dentro del círculo. Tiene un hueco: sube «cerrar huecos» y el color ya no se escapa.</span><span lang="en">Tap inside the circle. It has a gap: raise “close gaps” and the color stops leaking.</span></p><div class="row"><label class="sl"><span lang="es">Cerrar huecos</span><span lang="en">Close gaps</span> <input type="range" id="tbG" min="0" max="24" value="0"></label><button id="tbR"><span lang="es">Borrar</span><span lang="en">Clear</span></button></div></div></div>
+    <div class="toy"><canvas id="tq"></canvas><div class="t"><h3><span lang="es">Licuar</span><span lang="en">Liquify</span></h3><p><span lang="es">Arrastra sobre la cara para empujarla, o mantén pulsado para inflar.</span><span lang="en">Drag over the face to push it, or press and hold to inflate.</span></p><div class="row"><button data-lq="push" class="on"><span lang="es">Empujar</span><span lang="en">Push</span></button><button data-lq="grow"><span lang="es">Inflar</span><span lang="en">Inflate</span></button><button id="tlR"><span lang="es">Volver</span><span lang="en">Reset</span></button></div></div></div>
+    <div class="toy"><canvas id="te"></canvas><div class="t"><h3><span lang="es">Cuentagotas</span><span lang="en">Eyedropper</span></h3><p><span lang="es">Deja el dedo quieto sobre un color de la paleta y lo toma. Luego dibuja con él.</span><span lang="en">Hold still on a color in the palette to pick it up. Then draw with it.</span></p><div class="row"><span class="sw" id="teS"></span><button id="teR"><span lang="es">Limpiar</span><span lang="en">Clear</span></button></div></div></div>
+  </div>
+  <h3 class="grp"><span lang="es">Animar</span><span lang="en">Animate</span></h3>
+  <div class="toys">
+    <div class="toy"><canvas id="to"></canvas><div class="t"><h3><span lang="es">Papel cebolla</span><span lang="en">Onion skin</span></h3><p><span lang="es">Ves el dibujo anterior, tenue, para dibujar el siguiente.</span><span lang="en">See the previous drawing, faintly, so you can draw the next one.</span></p><div class="row"><button id="toB" class="on"><span lang="es">Cebolla encendida</span><span lang="en">Onion skin on</span></button></div></div></div>
+    <div class="toy"><canvas id="tc"></canvas><div class="t"><h3><span lang="es">Curvas de movimiento</span><span lang="en">Motion curves</span></h3><p><span lang="es">Dos keyframes y la app hace el resto. La curva cambia cómo arranca y cómo llega.</span><span lang="en">Two keyframes and the app does the rest. The curve changes how it starts and lands.</span></p><div class="row"><button data-ez="lin"><span lang="es">Lineal</span><span lang="en">Linear</span></button><button data-ez="io" class="on"><span lang="es">Suave</span><span lang="en">Smooth</span></button><button data-ez="back"><span lang="es">Con impulso</span><span lang="en">Overshoot</span></button><button data-ez="bounce"><span lang="es">Rebote</span><span lang="en">Bounce</span></button></div></div></div>
+    <div class="toy"><canvas id="tw"></canvas><div class="t"><h3><span lang="es">Línea temblorosa</span><span lang="en">Wiggly line</span></h3><p><span lang="es">Un temblor de dibujo a mano para lo que quieras, sin redibujar nada.</span><span lang="en">A hand-drawn wobble for anything you like, without redrawing.</span></p><div class="row"><label class="sl"><span lang="es">Temblor</span><span lang="en">Wobble</span> <input type="range" id="twA" min="0" max="10" value="4"></label></div></div></div>
+    <div class="toy"><canvas id="tk"></canvas><div class="t"><h3><span lang="es">Cámara con profundidad</span><span lang="en">Camera with depth</span></h3><p><span lang="es">Avanza la cámara: lo cercano crece más rápido que el fondo. Arrastra para mirar de lado.</span><span lang="en">Move the camera in: what's near grows faster than the background. Drag to look sideways.</span></p><div class="row"><label class="sl"><span lang="es">Avanzar</span><span lang="en">Move in</span> <input type="range" id="tkA" min="0" max="100" value="0"></label><button id="tk3"><span lang="es">Vista 3D</span><span lang="en">3D view</span></button></div></div></div>
+  </div>
 </div></section>
 
 <section id="funciones"><div class="wrap">
-  <h2><span lang="es">Todo lo que necesitas para contar con dibujos</span><span lang="en">Everything you need to tell a story with drawings</span></h2>
-  <p class="sub"><span lang="es">Hecha para dibujar con el Pencil en el iPad. También funciona en el iPhone y en el ordenador.</span><span lang="en">Made for drawing with the Pencil on an iPad. It also works on iPhone and on a computer.</span></p>
+  <h2><span lang="es">Y todo lo demás</span><span lang="en">And everything else</span></h2>
   <div class="feats">
     <div class="f"><h3><i>✎</i><span lang="es">Se siente a lápiz</span><span lang="en">Feels like a pencil</span></h3>
-      <p lang="es">Presión e inclinación del Pencil, 10 pinceles (tinta, lápiz, grafito, carboncillo, marcador, aerógrafo, relleno…) y papeles con grano. Cubeta, licuar y cuentagotas.</p>
-      <p lang="en">Pencil pressure and tilt, 10 brushes (ink, pencil, graphite, charcoal, marker, airbrush, fill…) and papers with grain. Bucket fill, liquify and eyedropper.</p></div>
+      <p lang="es">Presión e inclinación del Pencil, 10 pinceles (tinta, lápiz, grafito, carboncillo, marcador, aerógrafo, relleno…) y papeles con grano. Cubeta, licuar, cuentagotas y un borrador que limpia hasta el cruce.</p>
+      <p lang="en">Pencil pressure and tilt, 10 brushes (ink, pencil, graphite, charcoal, marker, airbrush, fill…) and papers with grain. Bucket fill, liquify, eyedropper and an eraser that cleans up to the crossing.</p></div>
     <div class="f"><h3><i>◐</i><span lang="es">Cuadro a cuadro</span><span lang="en">Frame by frame</span></h3>
       <p lang="es">Papel cebolla, animación a unos o a doses, dibujos que se crean solos al pasar de fotograma, bucle y rango. Duplica, copia y mueve dibujos en la línea de tiempo.</p>
       <p lang="en">Onion skin, animating on ones or twos, new drawings created as you move to the next frame, loop and range. Duplicate, copy and move drawings on the timeline.</p></div>
@@ -212,6 +274,13 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 </div></section>
 </main>
 
+<div class="demo" id="demo" role="dialog" aria-label="Editor de Storyboard" aria-hidden="true">
+  <div class="dbar"><button id="dBack">‹ <span lang="es">Volver</span><span lang="en">Back</span></button><div class="dg" id="dG" aria-live="polite"><i id="dN"></i><p id="dT"></p><button id="dS"></button></div><button id="dL" aria-label="Idioma / Language"><span lang="es">EN</span><span lang="en">ES</span></button><a class="btn on" id="dApp" href="../" target="_blank" rel="noopener"><span lang="es">Abrir la app</span><span lang="en">Open the app</span></a></div>
+  <div class="dpr"><b id="dP"></b></div>
+  <div class="dfr" id="dFr"></div>
+</div>
+
+
 <footer><div class="wrap">
   <span><span lang="es">Storyboard · hecho para dibujar</span><span lang="en">Storyboard · made for drawing</span></span><span class="sp"></span>
   <span><span lang="es">¿Algo falla? En la app: «Reportar un fallo».</span><span lang="en">Something broken? In the app: «Reportar un fallo» (report a bug).</span></span>
@@ -219,18 +288,259 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 </div></footer>
 
 <script>
-(function () {
-  var R = document.documentElement;
-  function set(l) {
-    R.dataset.l = l; R.lang = l;
-    try { localStorage.setItem("storyboard-landing-lang", l); } catch (e) {}
-    // el tutorial empieza en el idioma de la página
-    document.querySelectorAll("[data-tour]").forEach(function (a) { a.href = "../?tour&lang=" + l; });
-    document.title = l === "en" ? "Storyboard · draw and animate on iPad" : "Storyboard · dibuja y anima en el iPad";
+const $ = s => document.querySelector(s), RM = matchMedia("(prefers-reduced-motion: reduce)").matches, R = document.documentElement;
+const T = (es, en) => R.dataset.l === "en" ? en : es, LL = (es, en) => `<span lang="es">${es}</span><span lang="en">${en}</span>`;
+function setLang(l) {
+  R.dataset.l = l; R.lang = l; try { localStorage.setItem("storyboard-landing-lang", l); } catch (e) {}
+  document.querySelectorAll("[data-tour]").forEach(a => a.href = "../?tour&lang=" + l);   // el tutorial empieza en el idioma de la página
+  document.title = T("Storyboard · dibuja y anima en el iPad", "Storyboard · draw and animate on iPad");
+}
+setLang(R.dataset.l === "en" ? "en" : "es");
+$("#lang").addEventListener("click", () => setLang(T("en", "es")));
+// lienzo con dpr
+function fit(c) { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1; if (!r.width) return null;
+  if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+  const x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); return { x, w: r.width, h: r.height }; }
+const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+// trazo de tinta con grosor variable (pts: [x,y,p])
+function ink(x, pts, w, col) {
+  x.fillStyle = col; x.strokeStyle = col; x.lineCap = "round"; x.lineJoin = "round";
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; x.lineWidth = w * (.35 + .9 * (a[2] + b[2]) / 2); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+  if (pts.length === 1) { x.beginPath(); x.arc(pts[0][0], pts[0][1], w / 2, 0, 7); x.fill(); }
+}
+// círculo dibujado a mano (tiembla un poco por fotograma, como un dibujo de verdad)
+function handCircle(x, cx, cy, rx, ry, seed, col, w = 3.2) {
+  const pts = [];
+  for (let i = 0; i <= 30; i++) { const a = i / 30 * Math.PI * 2.08 - .4, j = 1 + (hash(seed * 31 + i) - .5) * .05; pts.push([cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j, .55 + .4 * Math.sin(i / 30 * Math.PI)]); }
+  ink(x, pts, w, col);
+}
+
+/* ===================== portada: varios dibujos, uno detrás de otro =====================
+   cels[i] = trazos del dibujo i. Al animar se ven en bucle; al seguir pasan al editor de verdad (editor.html, lo genera tools/mkdemo.py) */
+const c1 = $("#c1"), MAX = 8, HOLD = 170;
+let cels = [[]], at = 0, live = null, mode = "draw", t0 = 0, auto = 0;
+const filled = () => cels.filter(c => c.length);
+function p1(e) { const r = c1.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pointerType === "mouse" ? .55 : Math.max(.15, e.pressure || .5)]; }
+function thumb(c, cel) { const d = 2, w = c.clientWidth, h = c.clientHeight, W = c1.clientWidth, H = c1.clientHeight, z = Math.min(w / W, h / H) * 1.25; c.width = w * d; c.height = h * d; const x = c.getContext("2d"); x.scale(d, d); x.translate(w / 2, h / 2); x.scale(z, z); x.translate(-W / 2, -H / 2); for (const s of cel) ink(x, s, 5 / z * .34, "#1d1b18"); }
+function sync() {
+  const n = filled().length, S = $("#strip"), slots = Math.min(MAX, Math.max(4, cels.length + (mode === "draw" ? 0 : 1))), play = mode === "play", has = cels[at] && cels[at].length > 0;
+  S.innerHTML = Array.from({ length: slots }, (_, i) => `<button class="cel${cels[i] && cels[i].length ? " full" : ""}${!play && i === at ? " on" : ""}" data-c="${i}" aria-label="${T("Dibujo", "Drawing")} ${i + 1}"${i > cels.length || i === cels.length && !has ? " disabled" : ""}>${cels[i] && cels[i].length ? "<canvas></canvas>" : `<i>${i + 1}</i>`}</button>`).join("");
+  S.querySelectorAll("canvas").forEach(c => thumb(c, cels[+c.parentElement.dataset.c]));
+  const on = S.querySelector(".on"); if (on) S.scrollLeft = on.offsetLeft - S.clientWidth / 2;
+  const say = mode === "auto" ? "auto" : play ? "play" : at === 0 ? (n ? "" : "0") : has && at < 2 ? "" : String(Math.min(at, 3));
+  document.querySelectorAll("#say>div").forEach(d => d.classList.toggle("on", d.dataset.s === say)); $("#nDib").textContent = n;
+  const show = (id, v) => $(id).hidden = !v, dr = mode === "draw";
+  show("#ball", dr && !n); show("#down", dr && !n); show("#redo", dr && has); show("#next", dr && has && at < MAX - 1); show("#anim", dr && n > 1); show("#more1", play && cels.length < MAX); show("#edit", play);
+  $("#anim").classList.toggle("on", n > 2 || at === MAX - 1);
+}
+c1.addEventListener("pointerdown", e => { if (mode !== "draw" || live) return; c1.setPointerCapture(e.pointerId); live = [p1(e)]; live.id = e.pointerId; cels[at].push(live); document.querySelectorAll("#say>div").forEach(d => d.classList.remove("on")); demoLoad(); });
+c1.addEventListener("pointermove", e => { if (!live || live.id !== e.pointerId) return; const p = p1(e), q = live[live.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 2) live.push(p); });
+for (const t of ["pointerup", "pointercancel"]) c1.addEventListener(t, e => { if (!live || live.id !== e.pointerId) return; if (live.length < 2 || t === "pointercancel") cels[at].pop(); live = null; sync(); });
+function goCel(i) { cels = cels.filter((c, k) => c.length || k === i); at = Math.min(i, cels.length); if (!cels[at]) cels[at] = []; mode = "draw"; sync(); }
+$("#next").addEventListener("click", () => goCel(at + 1));
+$("#more1").addEventListener("click", () => goCel(filled().length));
+$("#redo").addEventListener("click", () => { cels[at] = []; sync(); });
+$("#strip").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (b && mode !== "auto") goCel(+b.dataset.c); });
+function animate() { cels = filled(); at = cels.length - 1; mode = "play"; t0 = performance.now(); demoLoad(); sync(); }
+$("#anim").addEventListener("click", animate);
+$("#down").addEventListener("click", () => $("#prueba").scrollIntoView({ behavior: RM ? "auto" : "smooth" }));
+// ejemplo: la misma pelota dibujada cinco veces, trazo a trazo, y luego en marcha
+$("#ball").addEventListener("click", async () => {
+  mode = "auto"; demoLoad(); const me = ++auto, w = c1.clientWidth, h = c1.clientHeight, R0 = Math.min(48, w * .1), gy = h - 235, top = Math.max(R0 + 10, gy - Math.min(230, h * .36)), st = Math.min(120, w * .17);
+  cels = [[]]; at = 0; sync();
+  for (const [i, [y, sx, sy]] of [[0, 1, 1], [.45, .96, 1.06], [1, 1.22, .78], [.45, .96, 1.06], [0, 1, 1]].entries()) {
+    if (i) { cels.push([]); at = i; sync(); }
+    const full = [], cy = top + (gy - R0 * sy - top) * y, cx = w / 2 + (i - 2) * st, pts = [[]]; for (let k = 0; k <= 34; k++) { const a = k / 34 * 6.5 - .4; full.push([cx + Math.cos(a) * R0 * sx, cy + Math.sin(a) * R0 * sy, .5 + .35 * Math.sin(k / 34 * 3.14)]); }
+    cels[i] = [RM ? full : []];
+    if (!RM) for (let k = 0; k < full.length; k += 2) { cels[i][0].push(full[k], ...(full[k + 1] ? [full[k + 1]] : [])); await new Promise(r => setTimeout(r, 22)); if (me !== auto) return; }
+    sync(); await new Promise(r => setTimeout(r, 260)); if (me !== auto) return;
   }
-  set(R.dataset.l === "en" ? "en" : "es");
-  document.getElementById("lang").addEventListener("click", function () { set(R.dataset.l === "en" ? "es" : "en"); });
-})();
+  animate();
+});
+function drawHero(now) {
+  const C = fit(c1); if (!C) return; const { x, w, h } = C; x.clearRect(0, 0, w, h);
+  const put = (cel, col) => { for (const s of cel) ink(x, s, 5, col); };
+  if (mode === "play") { const i = RM ? cels.length - 1 : Math.floor(Math.max(0, now - t0) / HOLD) % cels.length; put(cels[i], "#1d1b18"); $("#strip").querySelectorAll(".cel").forEach((b, k) => b.classList.toggle("on", k === i)); return; }
+  if (at > 1) put(cels[at - 2], "#f6d9d0");
+  if (at > 0) put(cels[at - 1], "#ec9c8e");
+  put(cels[at] || [], "#1d1b18");
+}
+// ---- editor ----
+let fr = null, frOk = false, want = false;
+function demoLoad() { if (fr) return; fr = document.createElement("iframe"); fr.title = T("Editor de Storyboard", "Storyboard editor"); fr.allow = "microphone; web-share; fullscreen"; const src = $("#appsrc");
+  if (src) fr.srcdoc = src.textContent.replace(/<\\\/script/g, "<" + "/script"); else fr.src = "editor.html"; $("#dFr").append(fr); }
+const post = m => fr && fr.contentWindow.postMessage(m, "*");
+function send() { if (want && frOk) { want = false; post({ dibujos: filled().map(c => c.map(s => s.map(p => [...p]))), lang: R.dataset.l }); } }
+$("#edit").addEventListener("click", () => { want = true; $("#edit").disabled = true; demoLoad(); send(); });
+addEventListener("message", e => { if (!fr || e.source !== fr.contentWindow || !e.data) return; const m = e.data.storyboard;
+  if (m === "lista") { frOk = true; send(); }
+  if (m === "abierta") { $("#demo").classList.add("on"); $("#demo").setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; $("#edit").disabled = false; fr.focus(); }
+  if (m === "fin") $("#dApp").classList.add("hi");
+  if (m && m.guia) { const g = m.guia, [a, b] = g.n.split(" / "); $("#dN").textContent = g.ok ? "✓" : g.n; $("#dT").innerHTML = g.t + (g.h ? `<small>${g.h}</small>` : ""); $("#dS").textContent = g.b; $("#dS").hidden = g.ok; $("#dS").dataset.last = g.last ? 1 : ""; $("#dG").classList.toggle("ok", g.ok); $("#dP").style.width = `${(+a - (g.ok || g.last ? 0 : 1)) / b * 100}%`; } });
+$("#dS").addEventListener("click", () => { const end = $("#dS").dataset.last; post({ guia: "sigue" }); if (end) { $("#dT").innerHTML = LL("Todo tuyo: aquí funciona cada botón. La demo no guarda nada.", "All yours: every button works here. The demo saves nothing."); $("#dN").textContent = ""; $("#dS").hidden = true; } });
+$("#dL").addEventListener("click", () => { setLang(T("en", "es")); post({ lang: R.dataset.l }); });
+// (en Safari, el editor al desplazarse por dentro arrastra esta página: al volver se repone la portada)
+// al volver se descarta el editor entero: así se para el sonido y la próxima vez empieza limpio; los dibujos siguen en la portada
+$("#dBack").addEventListener("click", () => { $("#demo").classList.remove("on"); $("#demo").setAttribute("aria-hidden", "true"); $("#dApp").classList.remove("hi"); document.body.style.overflow = ""; fr.remove(); fr = null; frOk = want = false; scrollTo({ top: 0, behavior: "instant" }); $("#edit").focus({ preventScroll: true }); });
+
+/* ===================== demos ===================== */
+const loc = (e) => { const r = e.target.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+// ---- 1) borrar hasta el cruce ----
+let XL = [];
+function resetX() { const C = fit($("#tx")); if (!C) return; const { w, h } = C; XL = [];
+  for (let i = 0; i < 5; i++) { const pts = [], x0 = w * (.2 + i * .14), sw = (i - 2) * 9; for (let k = 0; k <= 30; k++) { const t = k / 30; pts.push([x0 + sw * t * t * 4 + Math.sin(t * 3) * 10, 10 + t * (h - 20), .9 - .6 * Math.abs(t - .45)]); } XL.push(pts); }
+  const cr = []; for (let k = 0; k <= 30; k++) { const t = k / 30; cr.push([w * .05 + t * w * .9, h * .62 - Math.sin(t * 3.14) * 26, .7]); } XL.push(cr); }
+function segX(a, b, c, d) { const rx = b[0] - a[0], ry = b[1] - a[1], sx = d[0] - c[0], sy = d[1] - c[1], den = rx * sy - ry * sx; if (Math.abs(den) < 1e-9) return -1;
+  const qx = c[0] - a[0], qy = c[1] - a[1], t = (qx * sy - qy * sx) / den, u = (qx * ry - qy * rx) / den; return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : -1; }
+const lerpP = (P, s) => { const i = Math.min(Math.floor(s), P.length - 1), j = Math.min(i + 1, P.length - 1), f = s - i; return P[i].map((v, k) => v + (P[j][k] - v) * f); };
+function cutPiece(P, a, b) { const o = [lerpP(P, a)]; for (let i = Math.floor(a) + 1; i < b; i++) o.push(P[i]); o.push(lerpP(P, b)); return o; }
+$("#tx").addEventListener("pointerdown", e => { const [x, y] = loc(e);
+  let best = null; XL.forEach((P, li) => P.forEach((q, i) => { if (i === P.length - 1) return; const a = q, b = P[i + 1], vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy, t = L ? Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / L)) : 0, d = Math.hypot(x - a[0] - vx * t, y - a[1] - vy * t); if (d < 16 && (!best || d < best.d)) best = { li, s: i + t, d }; }));
+  if (!best) return; const P = XL[best.li], X = [];
+  XL.forEach((Q, lj) => { if (lj === best.li) return; for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < Q.length - 1; j++) { const t = segX(P[i], P[i + 1], Q[j], Q[j + 1]); if (t >= 0) X.push(i + t); } });
+  X.sort((p, q) => p - q); let a = 0, b = P.length - 1; for (const s of X) { if (s < best.s) a = s; else if (s > best.s) { b = s; break; } }
+  const keep = []; if (a > .01) keep.push(cutPiece(P, 0, a)); if (b < P.length - 1.01) keep.push(cutPiece(P, b, P.length - 1)); XL.splice(best.li, 1, ...keep); });
+$("#txR").addEventListener("click", resetX);
+
+// ---- 2) cubeta: el círculo tiene un hueco de ~14 px; con «cerrar huecos» mayor que el hueco, el relleno queda dentro ----
+let fillB = null, leak = 0;
+const GAP = 14;
+$("#tb").addEventListener("pointerdown", e => { const [x, y] = loc(e), r = e.target.getBoundingClientRect(), cx = r.width / 2, cy = 100;
+  if (Math.hypot(x - cx, y - cy) > 64) return;
+  if (+$("#tbG").value >= GAP) { fillB = performance.now(); leak = 0; } else { leak = performance.now(); fillB = null; } });
+$("#tbR").addEventListener("click", () => { fillB = null; leak = 0; });
+function drawBucket(now) {
+  const C = fit($("#tb")); if (!C) return; const { x, w, h } = C, cx = w / 2, cy = 100, R = 66, g = +$("#tbG").value;
+  x.clearRect(0, 0, w, h);
+  if (leak && now - leak < 1400) { const t = Math.min(1, (now - leak) / 500); x.globalAlpha = .5 * (1 - Math.max(0, (now - leak - 900) / 500)); x.fillStyle = "#ff9b6a"; x.beginPath(); x.arc(cx + R, cy - 4, t * w, 0, 7); x.fill(); x.globalAlpha = 1;
+    x.fillStyle = "#b0402b"; x.font = "13px ui-sans-serif,system-ui"; x.textAlign = "center"; x.fillText(T("¡Se escapó por el hueco!", "It leaked through the gap!"), cx, h - 14); x.textAlign = "start"; }
+  if (fillB) { const t = Math.min(1, (now - fillB) / 350); x.fillStyle = "#ff9b6a"; x.beginPath(); x.arc(cx, cy, (R - 2) * t, 0, 7); x.fill(); }
+  // el círculo con el hueco a la derecha
+  const a0 = GAP / 2 / R, pts = []; for (let i = 0; i <= 40; i++) { const a = a0 + i / 40 * (Math.PI * 2 - 2 * a0); pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R, .7]); }
+  ink(x, pts, 4, "#1d1b18");
+  if (g) { x.strokeStyle = g >= GAP ? "rgba(47,124,246,.7)" : "rgba(47,124,246,.35)"; x.setLineDash([3, 3]); x.lineWidth = 1.5; x.beginPath(); x.arc(cx + R, cy, g / 2, 0, 7); x.stroke(); x.setLineDash([]); }
+  x.fillStyle = "#857e73"; x.font = "12px ui-sans-serif,system-ui"; x.fillText(g >= GAP ? T("hueco cerrado", "gap closed") : T(`hueco: ${GAP} px`, `gap: ${GAP} px`), cx + R + 14, cy + 4);
+}
+
+// ---- 3) licuar ----
+let face = null, lqMode = "push", lq = null;
+function resetFace() { const C = fit($("#tq")); if (!C) return; const { w } = C, cx = w / 2, cy = 102, S = [];
+  const ring = (rx, ry, ox, oy, a0, a1, n) => { const p = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push([cx + ox + Math.cos(a) * rx, cy + oy + Math.sin(a) * ry, .7]); } return p; };
+  S.push(ring(72, 80, 0, 0, 0, Math.PI * 2, 90), ring(9, 11, -25, -18, 0, Math.PI * 2, 24), ring(9, 11, 25, -18, 0, Math.PI * 2, 24), ring(32, 18, 0, 22, .2, Math.PI - .2, 40), ring(5, 9, 0, 2, -1.2, 1.4, 14));
+  face = S; }
+$("#tq").addEventListener("pointerdown", e => { e.target.setPointerCapture(e.pointerId); lq = { p: loc(e) }; });
+$("#tq").addEventListener("pointermove", e => { if (!lq || lqMode !== "push") return; const p = loc(e), dx = p[0] - lq.p[0], dy = p[1] - lq.p[1]; lq.p = p;
+  for (const s of face) for (const q of s) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(0, 1 - d / 46); q[0] += dx * k * k; q[1] += dy * k * k; } });
+$("#tq").addEventListener("pointerup", () => lq = null);
+document.querySelectorAll("[data-lq]").forEach(b => b.addEventListener("click", () => { lqMode = b.dataset.lq; document.querySelectorAll("[data-lq]").forEach(x => x.classList.toggle("on", x === b)); }));
+$("#tlR").addEventListener("click", resetFace);
+function drawLiq() {
+  const C = fit($("#tq")); if (!C) return; const { x, w, h } = C; if (!face) resetFace();
+  if (lq && lqMode === "grow") { const p = lq.p; for (const s of face) for (const q of s) { const dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1, k = Math.max(0, 1 - d / 50); q[0] += dx / d * k * 1.6; q[1] += dy / d * k * 1.6; } }
+  x.clearRect(0, 0, w, h); for (const s of face) ink(x, s, 4, "#1d1b18");
+  if (lq) { x.strokeStyle = "rgba(29,27,24,.35)"; x.lineWidth = 1; x.beginPath(); x.arc(lq.p[0], lq.p[1], 46, 0, 7); x.stroke(); }
+}
+
+// ---- 4) cuentagotas: dedo quieto 450 ms sobre un color ----
+const PAL = ["#e0483e", "#ff9b3d", "#f2cf4a", "#5bab6c", "#3d7fd9", "#8a5bd1"];
+let eyeCol = "#1d1b18", eyeHold = null, eyeStr = [], eyeLive = null, eyeShow = 0;
+function palAt(x, y, w) { for (let i = 0; i < PAL.length; i++) { const cx = w * (.12 + i * .152), cy = 40; if (Math.hypot(x - cx, y - cy) < 24) return i; } return -1; }
+$("#te").addEventListener("pointerdown", e => { e.target.setPointerCapture(e.pointerId); const [x, y] = loc(e), w = e.target.getBoundingClientRect().width, i = palAt(x, y, w);
+  if (i >= 0) eyeHold = { i, t: performance.now(), x, y }; else { eyeLive = [[x, y, .6]]; eyeStr.push({ c: eyeCol, p: eyeLive }); } });
+$("#te").addEventListener("pointermove", e => { const p = loc(e);
+  if (eyeHold && Math.hypot(p[0] - eyeHold.x, p[1] - eyeHold.y) > 8) eyeHold = null;
+  if (eyeLive) { const q = eyeLive[eyeLive.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 2) eyeLive.push([p[0], p[1], .6]); } });
+$("#te").addEventListener("pointerup", () => { eyeHold = null; eyeLive = null; });
+$("#teR").addEventListener("click", () => eyeStr = []);
+function drawEye(now) {
+  const C = fit($("#te")); if (!C) return; const { x, w, h } = C; x.clearRect(0, 0, w, h);
+  PAL.forEach((c, i) => { const cx = w * (.12 + i * .152); x.fillStyle = c; x.beginPath(); for (let k = 0; k <= 20; k++) { const a = k / 20 * 6.283, r = 20 * (1 + (hash(i * 9 + k) - .5) * .18); k ? x.lineTo(cx + Math.cos(a) * r, 40 + Math.sin(a) * r) : x.moveTo(cx + r, 40); } x.fill(); });
+  x.strokeStyle = "#ddd3c2"; x.beginPath(); x.moveTo(12, 78); x.lineTo(w - 12, 78); x.stroke();
+  for (const s of eyeStr) ink(x, s.p, 6, s.c);
+  if (!eyeStr.length) { x.fillStyle = "#857e73"; x.font = "12px ui-sans-serif,system-ui"; x.textAlign = "center"; x.fillText(T("dibuja aquí", "draw here"), w / 2, 150); x.textAlign = "start"; }
+  if (eyeHold) { const t = Math.min(1, (now - eyeHold.t) / 450), c = PAL[eyeHold.i];
+    x.lineWidth = 7; x.strokeStyle = eyeCol; x.beginPath(); x.arc(eyeHold.x, eyeHold.y, 30, Math.PI / 2, Math.PI * 1.5); x.stroke();
+    x.strokeStyle = c; x.beginPath(); x.arc(eyeHold.x, eyeHold.y, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * t); x.stroke();
+    if (t >= 1) { eyeCol = c; $("#teS").style.background = c; eyeHold = null; } }
+}
+$("#teS").style.background = eyeCol;
+
+// ---- 5) papel cebolla ----
+let onion = true; $("#toB").addEventListener("click", e => { onion = !onion; e.currentTarget.classList.toggle("on", onion); e.currentTarget.innerHTML = onion ? LL("Cebolla encendida", "Onion skin on") : LL("Cebolla apagada", "Onion skin off"); });
+function drawOnion() { const C = fit($("#to")); if (!C) return; const { x, w, h } = C, gy = h - 30; x.clearRect(0, 0, w, h); x.strokeStyle = "#ddd3c2"; x.beginPath(); x.moveTo(20, gy); x.lineTo(w - 20, gy); x.stroke();
+  const at = (k, col, a) => { const R = 26, bx = w * (.3 + k * .2), by = gy - R - [90, 40, 0][k]; x.globalAlpha = a; handCircle(x, bx, by, R, R, k, col); x.globalAlpha = 1; };
+  if (onion) { at(0, "#e0483e", .22); at(1, "#e0483e", .4); } at(2, "#1d1b18", 1); }
+
+// ---- 6) curvas de movimiento ----
+let ez = "io";
+const EZ = { lin: t => t, io: t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
+  back: t => { const c = 1.7, c3 = c + 1; return 1 + c3 * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
+  bounce: t => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + .75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + .9375; return n * (t -= 2.625 / d) * t + .984375; } };
+document.querySelectorAll("[data-ez]").forEach(b => b.addEventListener("click", () => { ez = b.dataset.ez; document.querySelectorAll("[data-ez]").forEach(x => x.classList.toggle("on", x === b)); }));
+function drawCurve(now) {
+  const C = fit($("#tc")); if (!C) return; const { x, w, h } = C, f = EZ[ez], A = 34, B = w - 34, y = 86;
+  x.clearRect(0, 0, w, h);
+  // los 12 fotogramas: la separación muestra la velocidad
+  for (let i = 0; i <= 12; i++) { const px = A + (B - A) * f(i / 12); x.globalAlpha = .28; handCircle(x, px, y, 14, 14, i, "#857e73", 2); }
+  x.globalAlpha = 1;
+  // keyframes
+  for (const px of [A, B]) { x.fillStyle = "#ff6a2b"; x.save(); x.translate(px, 150); x.rotate(Math.PI / 4); x.fillRect(-5, -5, 10, 10); x.restore(); }
+  x.strokeStyle = "#ddd3c2"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(A, 150); x.lineTo(B, 150); x.stroke();
+  const T = RM ? .5 : ((now / 1000) % 1.6) / 1.2, t = Math.min(1, T), px = A + (B - A) * f(t);
+  handCircle(x, px, y, 18, 18, Math.floor(now / 90), "#1d1b18", 3);
+  x.fillStyle = "#ff6a2b"; x.fillRect(A + (B - A) * t - 1, 140, 2, 20);
+  x.fillStyle = "#857e73"; x.font = "12px ui-sans-serif,system-ui"; x.fillText("keyframe", A - 18, 178); x.textAlign = "right"; x.fillText("keyframe", B + 18, 178); x.textAlign = "start";
+}
+
+// ---- 7) wiggle ----
+function drawWiggle(now) {
+  const C = fit($("#tw")); if (!C) return; const { x, w, h } = C, a = +$("#twA").value, f = RM ? 0 : Math.floor(now / 1000 * 8), word = T("¡Hola!", "Hello!");
+  x.clearRect(0, 0, w, h); x.font = "64px ui-serif,Georgia,serif"; x.fillStyle = "#1d1b18"; x.textBaseline = "middle";
+  const tw = x.measureText(word).width; let px = (w - tw) / 2;
+  for (let i = 0; i < word.length; i++) { const ch = word[i], cw = x.measureText(ch).width, dx = (hash(f * 13 + i) - .5) * a * 1.6, dy = (hash(f * 7 + i * 3) - .5) * a * 1.6, r = (hash(f * 5 + i) - .5) * a * .035;
+    x.save(); x.translate(px + cw / 2 + dx, h / 2 - 10 + dy); x.rotate(r); x.fillText(ch, -cw / 2, 0); x.restore(); px += cw; }
+  x.textBaseline = "alphabetic";
+  // una estrella dibujada que también tiembla
+  const st = []; for (let i = 0; i <= 10; i++) { const ang = -Math.PI / 2 + i / 10 * Math.PI * 2, r = i % 2 ? 9 : 20; st.push([w * .83 + Math.cos(ang) * r + (hash(f * 3 + i) - .5) * a * .9, 40 + Math.sin(ang) * r + (hash(f * 11 + i) - .5) * a * .9, .7]); }
+  ink(x, st, 3, "#ff6a2b");
+}
+
+// ---- 8) cámara con profundidad ----
+let pan = 0, panD = null, v3d = false;
+$("#tk").addEventListener("pointerdown", e => { e.target.setPointerCapture(e.pointerId); panD = { x: loc(e)[0], p: pan }; });
+$("#tk").addEventListener("pointermove", e => { if (panD) pan = Math.max(-1, Math.min(1, panD.p + (loc(e)[0] - panD.x) / 160)); });
+$("#tk").addEventListener("pointerup", () => panD = null);
+$("#tk3").addEventListener("click", e => { v3d = !v3d; e.currentTarget.classList.toggle("on", v3d); e.currentTarget.innerHTML = v3d ? LL("Volver", "Back") : LL("Vista 3D", "3D view"); });
+function drawCam() {
+  const C = fit($("#tk")); if (!C) return; const { x, w, h } = C, adv = +$("#tkA").value / 100;
+  x.clearRect(0, 0, w, h);
+  // capas: profundidad (lejos → cerca)
+  const L = [
+    { z: 1, d: c => { c.fillStyle = "#e5d9c2"; c.beginPath(); c.moveTo(-60, 150); c.lineTo(20, 70); c.lineTo(80, 120); c.lineTo(140, 55); c.lineTo(230, 140); c.lineTo(300, 80); c.lineTo(380, 150); c.closePath(); c.fill(); handCircle(c, 290, 40, 16, 16, 2, "#e9a23b", 2.4); } },
+    { z: .55, d: c => { c.strokeStyle = "#7a6a52"; c.lineWidth = 5; c.beginPath(); c.moveTo(70, 175); c.lineTo(70, 115); c.stroke(); c.fillStyle = "#9dc08b"; c.beginPath(); c.arc(70, 100, 30, 0, 7); c.fill(); } },
+    { z: .25, d: c => { handCircle(c, 200, 140, 16, 16, 5, "#1d1b18", 3); ink(c, [[200, 156, .6], [200, 196, .6]], 3.5, "#1d1b18"); ink(c, [[184, 172, .6], [216, 166, .6]], 3, "#1d1b18"); } }
+  ];
+  const cx = w / 2, cy = h / 2, k = Math.min(1.3, w / 360);
+  if (!v3d) {
+    for (const l of L) { const s = 1 / Math.max(.15, 1 - adv * (1 - l.z) * 1.1), off = -pan * 60 / l.z * .4;
+      x.save(); x.translate(cx + off, cy + 14); x.scale(s * k, s * k); x.translate(-180, -120); l.d(x); x.restore(); }
+    x.strokeStyle = "#ff6a2b"; x.lineWidth = 2; x.strokeRect(14, 14, w - 28, h - 28); x.fillStyle = "#ff6a2b"; x.font = "11px ui-sans-serif,system-ui"; x.fillText(T("cámara", "camera"), 20, 28);
+  } else {
+    L.forEach((l, i) => { x.save(); x.translate(cx + 40 - i * 46, cy - 8 + i * 20); x.transform(.42, -.14, 0, .42, 0, 0); x.translate(-180, -105);
+      x.fillStyle = "rgba(255,253,248,.55)"; x.strokeStyle = "#c9b99c"; x.lineWidth = 2; x.fillRect(-20, -10, 400, 230); x.strokeRect(-20, -10, 400, 230); l.d(x); x.restore(); });
+    x.fillStyle = "#857e73"; x.font = "12px ui-sans-serif,system-ui"; x.fillText(T("fondo · árbol · personaje", "background · tree · character"), 14, h - 12);
+  }
+}
+function frame3(now) {
+  let C = fit($("#tx")); if (C) { if (!XL.length) resetX(); C.x.clearRect(0, 0, C.w, C.h); XL.forEach(P => ink(C.x, P, 4, "#1d1b18")); }
+  drawBucket(now); drawLiq(); drawEye(now); drawOnion(); drawCurve(now); drawWiggle(now); drawCam();
+}
+
+// solo se dibuja lo que está a la vista
+const vis = { hero: true, prueba: false }, io = new IntersectionObserver(L => L.forEach(e => { vis[e.target.id] = e.isIntersecting; if (e.isIntersecting) e.target.classList.add("seen"); }));
+io.observe($("#hero")); io.observe($("#prueba"));
+function loop(now) { if (!$("#demo").classList.contains("on")) { if (vis.hero) drawHero(now); if (vis.prueba) frame3(now); } requestAnimationFrame(loop); }
+addEventListener("resize", sync); $("#lang").addEventListener("click", sync); sync(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
