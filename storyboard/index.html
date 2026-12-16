@@ -512,6 +512,25 @@ body.sf .sstep{display:none}
 #pProj .uiThemes .tb{height:auto;margin:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;text-align:center;width:auto}
 .uiThemes i{width:34px;height:24px;border-radius:6px;display:block;border:1px solid var(--ring)}
 .uiThemes .tb.on{color:var(--acc)}
+#tour{position:fixed;z-index:85;left:50%;translate:-50% 0;bottom:calc(var(--tlh,0px) + max(16px,env(safe-area-inset-bottom)) + 60px);width:min(400px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:10px 14px 12px;box-shadow:0 12px 40px rgba(0,0,0,.45);display:none;font-size:15px;line-height:1.4}
+#tour.on{display:block}
+#tour.up{bottom:auto;top:calc(max(8px,env(safe-area-inset-top)) + 62px)}
+body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
+#tour .tw{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dim);margin-bottom:2px}
+#tour .tw .sp{flex:1}
+#tour .tw button{min-width:44px;height:36px;border-radius:8px;color:var(--dim);font-weight:600;font-size:13px}
+#tour p{margin:0}
+#tour .tht{margin-top:6px;color:var(--acc);font-size:14px}
+#tour .tht:empty{display:none}
+#tour .btnrow{justify-content:flex-end;margin-top:10px}
+#tour .btnrow .tb{flex:none;padding:0 14px;height:44px}
+#tour .btnrow:empty{display:none}
+#tour .tok{display:none;color:#46c46a;font-weight:700;font-size:14px}
+#tour.ok .tok{display:inline}
+#tour.ok p{opacity:.55}
+#tourRing{position:fixed;z-index:84;pointer-events:none;border:3px solid var(--acc);border-radius:12px;display:none;animation:tring 1.2s ease-in-out infinite}
+#tourRing.on{display:block}
+@keyframes tring{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 35%,transparent)}}
 </style>
 <script>try{(function(){var u=JSON.parse(localStorage.getItem("storyboard-ui")||"{}"),t=u.theme||"estudio",r=document.documentElement;if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"papel":"estudio";r.dataset.theme=t;if(u.focus)r.classList.add("focus")})()}catch(e){}</script>
 </head>
@@ -528,8 +547,8 @@ body.sf .sstep{display:none}
   <div id="meter" title="Lo que el iPad está enviando del lápiz"><span id="mdev">Toca con el Pencil</span><i><b id="mbar"></b></i><span id="mval">–</span></div>
   <span class="sp"></span>
   <button class="ib tool on" data-tool="brush" title="Pincel (B). Tócalo otra vez para elegir pincel" aria-label="Pincel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 5-1 5-4 0-1.5 1-2.5 2.5-2.5S13 16 13 17"/><path d="M10 14L20 4l1 1-10 10"/></svg></button>
-  <button class="ib tool" data-tool="eraser" title="Borrador (E)" aria-label="Borrador"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 21h12M4 15l9-11 7 6-9 11H7z"/><path d="M9 9l7 6"/></svg></button>
-  <button class="ib tool" data-tool="select" title="Selección: lazo o rectángulo (S)" aria-label="Selección"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"><path d="M12 4c5 0 8 2.5 8 5.5S17 15 12 15c-1.5 0-3-.3-4-.8C6 16 6 19 8 20"/><path d="M8 14.2C5.6 13.3 4 11.6 4 9.5 4 6.5 7 4 12 4" /></svg></button>
+  <button class="ib tool" data-tool="eraser" title="Borrador (E). Tócalo otra vez para el modo: normal, hasta el cruce o trazo entero" aria-label="Borrador"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 21h12M4 15l9-11 7 6-9 11H7z"/><path d="M9 9l7 6"/></svg></button>
+  <button class="ib tool" data-tool="select" title="Selección: toca un trazo, o rodea con el lazo o el rectángulo (S)" aria-label="Selección"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"><path d="M12 4c5 0 8 2.5 8 5.5S17 15 12 15c-1.5 0-3-.3-4-.8C6 16 6 19 8 20"/><path d="M8 14.2C5.6 13.3 4 11.6 4 9.5 4 6.5 7 4 12 4" /></svg></button>
   <button class="ib tool" data-tool="move" title="Mover: posición, giro, tamaño y animación de la capa (V)" aria-label="Mover"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
   <button class="ib tool" data-tool="bucket" title="Cubeta: rellena un área cerrada con el color (K). Tócala otra vez para opciones" aria-label="Cubeta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-7 7 7-7 7z"/><path d="M5 11h14"/><path d="M20 15s2 2.6 2 4a2 2 0 0 1-4 0c0-1.4 2-4 2-4z"/></svg></button>
   <button class="ib tool" data-tool="liquify" title="Licuar: empuja, infla, encoge o gira el dibujo (L). Tócalo otra vez para el modo" aria-label="Licuar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 12a1.5 1.5 0 1 1 1.5 1.5A3 3 0 0 1 10.5 10.5 4.5 4.5 0 0 1 15 6a6 6 0 0 1 6 6 7.5 7.5 0 0 1-7.5 7.5A9 9 0 0 1 4.5 10.5"/></svg></button>
@@ -753,6 +772,11 @@ body.sf .sstep{display:none}
   <div class="btnrow"><button class="tb" data-ba="0">Según esta capa</button><button class="tb" data-ba="1">Según todas las capas</button></div>
   <p class="note">Toca dentro de un área cerrada para rellenarla con el color actual. El relleno queda debajo de las líneas, en la capa activa. Con el control de <b>tamaño</b> (a la izquierda) cierras huecos pequeños en las líneas; con la <b>opacidad</b> eliges qué tan opaco es el relleno.</p>
 </div>
+<div class="pop" id="pEraser">
+  <h3>Borrador</h3>
+  <div class="btnrow"><button class="tb" data-em="paint">Normal</button><button class="tb" data-em="cross">Hasta el cruce</button><button class="tb" data-em="whole">Trazo entero</button></div>
+  <p class="note" id="emNote"></p>
+</div>
 <div class="pop" id="pLiq">
   <h3>Licuar</h3>
   <div class="btnrow"><button class="tb" data-lm="push">Empujar</button><button class="tb" data-lm="grow">Inflar</button><button class="tb" data-lm="shrink">Encoger</button><button class="tb" data-lm="twirl">Girar</button></div>
@@ -866,6 +890,8 @@ body.sf .sstep{display:none}
 <button class="ib" id="vBack" title="Volver al inicio" aria-label="Volver al inicio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <button class="ib" id="show" title="Mostrar interfaz" aria-label="Mostrar interfaz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
 <div id="toast"></div>
+<div id="tour" role="dialog" aria-live="polite" aria-label="Tutorial"><div class="tw"><span id="tourN"></span><span class="tok">✓</span><span class="sp"></span><button id="tourLang" aria-label="Idioma / Language"></button><button id="tourX" aria-label="Salir del tutorial">✕</button></div><p id="tourT"></p><p class="tht" id="tourH"></p><div class="btnrow" id="tourB"></div></div>
+<div id="tourRing"></div>
 
 <div id="home">
   <div id="hShade"></div>
@@ -881,6 +907,7 @@ body.sf .sstep{display:none}
     <div class="hsh">GitHub</div>
     <button class="hadd" id="hGh">Sincronizar con GitHub…</button>
     <div class="hsh">Ayuda</div>
+    <button class="hadd" id="hTour">Aprender lo básico (tutorial)</button>
     <button class="hadd" id="hBug">Reportar un fallo…</button>
     <p class="hnote honly">Los proyectos se guardan en cada dispositivo. Para traer los de tu iPad, usa GitHub o abre su archivo .zip.</p>
   </div>
@@ -987,7 +1014,7 @@ try {
   if (d && d.doc && Array.isArray(d.doc.layers) && d.doc.layers.length) doc = docFrom(d.doc);
   else if (d && Array.isArray(d.strokes)) doc.layers[0].keys[0].strokes = d.strokes.filter(okStroke);
   if (d && d.S) {
-    for (const k of ["brush", "color", "smooth", "sens", "penOnly", "penOnlySet", "paper", "auto", "recent", "selMode", "selCut", "xfLock", "easeUser", "bucketAll", "liqMode"]) if (k in d.S) S[k] = d.S[k];
+    for (const k of ["brush", "color", "smooth", "sens", "penOnly", "penOnlySet", "paper", "auto", "recent", "selMode", "selCut", "xfLock", "easeUser", "bucketAll", "liqMode", "eraseMode"]) if (k in d.S) S[k] = d.S[k];
     S.easeUser = (Array.isArray(S.easeUser) ? S.easeUser : []).filter(u => u && Array.isArray(u.cb) && u.cb.length === 4 && u.cb.every(Number.isFinite)).map(u => ({ n: String(u.n || "Curva").slice(0, 24), cb: u.cb })).slice(0, 16);
     if (d.S.set) for (const k in d.S.set) if (S.set[k]) Object.assign(S.set[k], d.S.set[k]);
     if (d.S.onion) Object.assign(S.onion, d.S.onion);
@@ -1120,7 +1147,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
 // settings go to localStorage; the open scene or styleframe goes to IndexedDB under its id
 function saveNow() {
   clearTimeout(saveT); saveT = 0;
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 4, S: { brush: S.brush, color: S.color, smooth: S.smooth, sens: S.sens, penOnly: S.penOnly, penOnlySet: S.penOnlySet, recent: S.recent, paper: S.paper, onion: S.onion, auto: S.auto, set: S.set, selMode: S.selMode, selCut: S.selCut, xfLock: S.xfLock, easeUser: S.easeUser, bucketAll: S.bucketAll, liqMode: S.liqMode } })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 4, S: { brush: S.brush, color: S.color, smooth: S.smooth, sens: S.sens, penOnly: S.penOnly, penOnlySet: S.penOnlySet, recent: S.recent, paper: S.paper, onion: S.onion, auto: S.auto, set: S.set, selMode: S.selMode, selCut: S.selCut, xfLock: S.xfLock, easeUser: S.easeUser, bucketAll: S.bucketAll, liqMode: S.liqMode, eraseMode: S.eraseMode } })); } catch (e) {}
   if (!inEditor) return Promise.resolve();
   return idb.put("docs", doc.id, doc).catch(() => { if (!saveWarned) { saveWarned = true; toast("No se pudo guardar el dibujo en este navegador"); } });
 }
@@ -1766,8 +1793,9 @@ function frame() {
     ctx.restore();
   }
   if (cursor && S.tool === "eraser") {
-    ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, S.set.eraser.size / 2 + 1.5, 0, Math.PI * 2); ctx.stroke();
+    const er = eraseTap() ? 10 : S.set.eraser.size / 2;
+    ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, er, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(cursor.x, cursor.y, er + 1.5, 0, Math.PI * 2); ctx.stroke();
   }
   if (!playing && !viewing && S.tool !== "cam") { drawSelOverlay(); drawPathOverlay(); drawMoveOverlay(); }
   drawCamRect();
@@ -1980,7 +2008,102 @@ function endStroke() {
   pushUndo(d.prev);
   dirty = true; req(); save(); tlDirty();
 }
+// ----- borrador «hasta el cruce» (como CLIP Studio) y «trazo entero»: se toca una línea, no se pasa la goma -----
+const eraseTap = () => S.eraseMode === "cross" || S.eraseMode === "whole";
+function halfW(st, i) { const P = st.pts, k = BR[st.b].kind; return k === "tilt" ? st.s / 2 : k === "air" ? st.s * (.35 + .65 * P[i * 3 + 2]) / 8 : wAt(st, P[i * 3 + 2], i) / 2; }
+// la línea (no relleno) más cercana al punto, a menos de r de su borde: { st, s: posición a lo largo (índice + fracción), d }
+function nearStroke(strokes, x, y, r) {
+  let best = null;
+  for (const st of strokes) {
+    if (BR[st.b].kind === "shape") continue;
+    const bb = bbox(st), pad = r + st.s;
+    if (x < bb[0] - pad || x > bb[2] + pad || y < bb[1] - pad || y > bb[3] + pad) continue;
+    const P = st.pts, n = P.length / 3;
+    for (let i = 0; i < n; i++) {
+      const ax = P[i * 3], ay = P[i * 3 + 1];
+      let t = 0, px = ax, py = ay;
+      if (i < n - 1) { const vx = P[i * 3 + 3] - ax, vy = P[i * 3 + 4] - ay, L = vx * vx + vy * vy; t = L ? clampv(((x - ax) * vx + (y - ay) * vy) / L, 0, 1) : 0; px = ax + vx * t; py = ay + vy * t; }
+      const d = Math.hypot(x - px, y - py) - halfW(st, i);
+      if (d < r && (!best || d < best.d)) best = { st, s: i + t, d };
+    }
+  }
+  return best;
+}
+// la línea bajo el punto o, si no hay, el relleno de más arriba que lo contiene
+function pickAt(strokes, x, y, r) {
+  const h = nearStroke(strokes, x, y, r);
+  if (h) return h.st;
+  for (let i = strokes.length - 1; i >= 0; i--) {
+    const st = strokes[i];
+    if (BR[st.b].kind !== "shape") continue;
+    const bb = bbox(st);
+    if (x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3]) continue;
+    const poly = []; for (let k = 0; k < st.pts.length; k += 3) poly.push([st.pts[k], st.pts[k + 1]]);
+    if (inPoly(poly, x, y)) return st;
+  }
+  return null;
+}
+// dónde cruza el segmento ab al segmento cd: fracción de ab, o -1
+function segX(ax, ay, bx, by, cx, cy, dx, dy) {
+  const rx = bx - ax, ry = by - ay, sx = dx - cx, sy = dy - cy, den = rx * sy - ry * sx;
+  if (Math.abs(den) < 1e-9) return -1;
+  const qx = cx - ax, qy = cy - ay, t = (qx * sy - qy * sx) / den, u = (qx * ry - qy * rx) / den;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : -1;
+}
+// posiciones (índice + fracción) donde otras líneas del mismo dibujo, o la misma, cruzan a st; los rellenos no cuentan
+function crossings(st, strokes) {
+  const P = st.pts, n = P.length / 3, out = [], bb = bbox(st);
+  for (const o of strokes) {
+    if (BR[o.b].kind === "shape" || o.pts.length < 6) continue;
+    const ob = bbox(o);
+    if (ob[0] > bb[2] || ob[2] < bb[0] || ob[1] > bb[3] || ob[3] < bb[1]) continue;
+    const Q = o.pts, m = Q.length / 3;
+    for (let i = 0; i < n - 1; i++) {
+      const ax = P[i * 3], ay = P[i * 3 + 1], bx = P[i * 3 + 3], by = P[i * 3 + 4];
+      if (Math.max(ax, bx) < ob[0] || Math.min(ax, bx) > ob[2] || Math.max(ay, by) < ob[1] || Math.min(ay, by) > ob[3]) continue;
+      for (let j = 0; j < m - 1; j++) {
+        if (o === st && Math.abs(i - j) < 2) continue;
+        const t = segX(ax, ay, bx, by, Q[j * 3], Q[j * 3 + 1], Q[j * 3 + 3], Q[j * 3 + 4]);
+        if (t >= 0) out.push(i + t);
+      }
+    }
+  }
+  return out.sort((p, q) => p - q);
+}
+function ptAt(A, k, s, n) { const i = Math.min(Math.floor(s), n - 1), j = Math.min(i + 1, n - 1), f = s - i, o = []; for (let c = 0; c < k; c++) o.push(A[i * k + c] + (A[j * k + c] - A[i * k + c]) * f); return o; }
+// el tramo de st entre las posiciones a y b, con los extremos justo ahí (el grosor sigue la presión, así que el corte no se afina)
+function piece(st, a, b) {
+  const P = st.pts, n = P.length / 3, pts = ptAt(P, 3, a, n), tl = st.tilt ? ptAt(st.tilt, 2, a, n) : null;
+  for (let i = Math.floor(a) + 1; i < b; i++) { pts.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (tl) tl.push(st.tilt[i * 2], st.tilt[i * 2 + 1]); }
+  pts.push(...ptAt(P, 3, b, n)); if (tl) tl.push(...ptAt(st.tilt, 2, b, n));
+  const ns = { ...st, pts };
+  if (tl) ns.tilt = tl; else delete ns.tilt;
+  return ns;
+}
+function eraseCut(e) {
+  const E = erasing, l = curLayer(), lm = sceneMat(l), [x, y] = toLayer(l, e.clientX, e.clientY), sc = view.z * (lm ? matScale(lm) : 1);
+  cursor = { x: e.clientX, y: e.clientY };
+  // al arrastrar, no vuelve a borrar hasta alejarse un poco del último toque (lo que queda termina justo ahí)
+  if (E.last && Math.hypot(e.clientX - E.last[0], e.clientY - E.last[1]) < 14) return req();
+  const strokes = E.key.strokes, h = nearStroke(strokes, x, y, 10 / sc);
+  let st = h && h.st, out;
+  if (!st && S.eraseMode === "whole") st = pickAt(strokes, x, y, 0);
+  if (!st) return req();
+  if (S.eraseMode === "whole" || !h) out = strokes.filter(q => q !== st);
+  else {
+    const n = st.pts.length / 3, X = crossings(st, strokes);
+    let a = 0, b = n - 1;
+    for (const p of X) { if (p < h.s) a = p; else if (p > h.s) { b = p; break; } }
+    const keep = [];
+    if (a > .01) keep.push(piece(st, 0, a));
+    if (b < n - 1.01) keep.push(piece(st, b, n - 1));
+    const i = strokes.indexOf(st);
+    out = [...strokes.slice(0, i), ...keep, ...strokes.slice(i + 1)];
+  }
+  E.key.strokes = out; E.hit = true; E.last = [e.clientX, e.clientY]; dirty = true; req();
+}
 function eraseAt(e) {
+  if (eraseTap()) return eraseCut(e);
   const lm = sceneMat(curLayer()), [x, y] = toLayer(curLayer(), e.clientX, e.clientY), r = S.set.eraser.size / 2 / view.z / (lm ? matScale(lm) : 1);
   cursor = { x: e.clientX, y: e.clientY };
   let changed = false;
@@ -2548,6 +2671,7 @@ $$(".tool").forEach(b => b.addEventListener("click", () => {
   if (b.dataset.tool === "brush" && S.tool === "brush") return togglePop("#pBrushes");
   if (b.dataset.tool === "bucket" && S.tool === "bucket") { syncToolPops(); return togglePop("#pBucket"); }
   if (b.dataset.tool === "liquify" && S.tool === "liquify") { syncToolPops(); return togglePop("#pLiq"); }
+  if (b.dataset.tool === "eraser" && S.tool === "eraser") { syncToolPops(); return togglePop("#pEraser"); }
   if (b.dataset.tool === "cam" && S.tool === "cam") { syncCam(); return togglePop("#pCam"); }
   closePops(); setTool(b.dataset.tool);
 }));
@@ -3586,6 +3710,26 @@ function drawHandles(H, col, pivot) {
 const snap15 = r => { const n = Math.round(r / 15) * 15; return Math.abs(r - n) < 3 ? n : r; };
 
 // ----- selection: lasso or rectangle over the drawing on screen; move, scale, rotate, flip, copy, group -----
+let selN = 0;  // cuántas veces se movió, escaló o giró una selección (lo mira el tutorial)
+// con Auto, seleccionar en un fotograma que repite un dibujo anterior crea primero el dibujo propio de este fotograma (una copia)
+const cpStroke = st => ({ ...st, pts: st.pts.slice(), ...(st.tilt ? { tilt: st.tilt.slice() } : {}) });
+function ownKey(l, key, base, items) {
+  if (!S.auto || key.f === doc.frame) return { key, items, made: false };
+  const m = new Map(base.map(st => [st, cpStroke(st)])), k = { f: doc.frame, strokes: base.map(st => m.get(st)) };
+  l.keys.push(k); sortKeys(l); tlDirty();
+  toast(`Dibujo nuevo en el fotograma ${doc.frame + 1}, copia del ${key.f + 1}: lo que cambies no toca el anterior`);
+  return { key: k, items: items.map(st => m.get(st)), made: true };
+}
+// tocar un trazo lo selecciona; tocar un hueco quita la selección (dentro del recuadro, tocar otro trazo cambia a ese)
+function selTap(p, inBox) {
+  const l = curLayer(), key = heldKey(l, doc.frame), lm = sceneMat(l), r = 14 / view.z / (lm ? matScale(lm) : 1);
+  const st = key && pickAt(key.strokes, p[0], p[1], r);
+  if (inBox && (!st || (sel && sel.set.has(st)))) return;
+  if (!st) { if (sel) dropSel(); req(); return; }
+  const prev = snap(), o = ownKey(l, key, key.strokes, [st]);
+  if (o.made) { pushUndo(prev); save(); }
+  setSel(l, o.key, o.items);
+}
 function selOk() {
   if (!sel) return false;
   const l = sel.l;
@@ -3623,7 +3767,9 @@ function selDown(e, l) {
   if (!canEdit()) return;
   const [lx, ly] = toLayer(l, e.clientX, e.clientY), touch = e.pointerType === "touch";
   if (selOk()) {
-    const h = hitHandle(selHandles(), e.clientX, e.clientY);
+    const H = selHandles(), C = H.corners, thin = Math.min(Math.hypot(C[1][0] - C[0][0], C[1][1] - C[0][1]), Math.hypot(C[3][0] - C[0][0], C[3][1] - C[0][1])) < 44;
+    const lm = sceneMat(l), onSel = thin && !!nearStroke([...sel.set], lx, ly, 14 / view.z / (lm ? matScale(lm) : 1));
+    const h = onSel && Math.hypot(H.rot[0] - e.clientX, H.rot[1] - e.clientY) >= 22 ? { k: "move" } : hitHandle(H, e.clientX, e.clientY);
     if (h) { selDrag = { id: e.pointerId, touch, h, s: [lx, ly], prev: snap(), moved: false, sx: e.clientX, sy: e.clientY }; return; }
   }
   selDrag = { id: e.pointerId, touch, lasso: true, pts: [[lx, ly]], scr: [[e.clientX, e.clientY]], sx: e.clientX, sy: e.clientY };
@@ -3655,6 +3801,7 @@ function selMove(e) {
   sel.M = M; dirty = true; req();
 }
 function applySel(M, prev) {
+  selN++;
   const baked = new Map();
   for (const st of sel.set) baked.set(st, bakeStroke(st, M));
   sel.key.strokes = sel.key.strokes.map(st => baked.get(st) || st);
@@ -3664,16 +3811,16 @@ function applySel(M, prev) {
 function selUp(e) {
   const d = selDrag; selDrag = null;
   if (e.type === "pointercancel") { if (sel) sel.M = null; dirty = true; req(); return; }
-  if (!d.lasso) { if (d.moved && sel && sel.M) applySel(sel.M, d.prev); return; }
+  if (!d.lasso) { if (d.moved && sel && sel.M) applySel(sel.M, d.prev); else if (!d.moved && d.h.k === "move") selTap(d.s, true); return; }
   const xs = d.scr.map(p => p[0]), ys = d.scr.map(p => p[1]);
-  if (Math.max(...xs) - Math.min(...xs) < 8 && Math.max(...ys) - Math.min(...ys) < 8) { if (sel) dropSel(); req(); return; }
+  if (Math.max(...xs) - Math.min(...xs) < 8 && Math.max(...ys) - Math.min(...ys) < 8) return selTap(d.pts[0]);
   const l = curLayer();
   let poly = d.pts;
   if (S.selMode === "rect") { const a = d.scr[0], b = d.scr[d.scr.length - 1]; poly = [[a[0], a[1]], [b[0], a[1]], [b[0], b[1]], [a[0], b[1]]].map(([x, y]) => toLayer(l, x, y)); }
   const key = heldKey(l, doc.frame);
   if (!key || !key.strokes.length) { toast("No hay dibujo en este fotograma"); req(); return; }
   // strokes fully inside are taken whole; with "cortar" on, strokes crossing the line are split where they cross
-  const cut = S.selCut !== false, out = [], picked = [];
+  const cut = S.selCut === true, out = [], picked = [];
   let split = false;
   for (const st of key.strokes) {
     const P = st.pts, n = P.length / 3, ins = new Array(n);
@@ -3696,8 +3843,10 @@ function selUp(e) {
     }
   }
   if (!picked.length) { dropSel(); toast("No hay trazos dentro de la selección"); return; }
-  if (split) { const prev = snap(); key.strokes = out; pushUndo(prev); save(); }
-  setSel(l, key, picked);
+  const prev = snap(), o = ownKey(l, key, out, picked);
+  if (split && !o.made) key.strokes = out;
+  if (split || o.made) { pushUndo(prev); save(); }
+  setSel(l, o.key, o.items);
 }
 function selCenterM(sx, sy) { const [x0, y0, x1, y1] = sel.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; return new DOMMatrix().translate(cx, cy).scale(sx, sy).translate(-cx, -cy); }
 function flipSel(h) { if (selOk()) applySel(h ? selCenterM(-1, 1) : selCenterM(1, -1), snap()); }
@@ -3762,7 +3911,7 @@ function syncSelBar() {
   for (const id of ["#sDup", "#sCopy", "#sFlipH", "#sFlipV", "#sGroup", "#sDel"]) $(id).disabled = !on;
   $("#sPaste").disabled = !(clip && clip.length);
   $$("#selBar [data-sm]").forEach(b => b.classList.toggle("on", b.dataset.sm === (S.selMode || "lasso")));
-  $("#sCut").classList.toggle("on", S.selCut !== false);
+  $("#sCut").classList.toggle("on", S.selCut === true);
 }
 $$("#selBar [data-sm]").forEach(b => b.addEventListener("click", () => { S.selMode = b.dataset.sm; syncSelBar(); save(); }));
 function selAll() {
@@ -3771,13 +3920,15 @@ function selAll() {
   const key = heldKey(l, doc.frame);
   if (!key || !key.strokes.length) return toast("No hay dibujo en este fotograma de la capa activa");
   if (S.tool !== "select") setTool("select");
-  setSel(l, key, key.strokes);
+  const prev = snap(), o = ownKey(l, key, key.strokes, key.strokes);
+  setSel(l, o.key, o.items);
+  if (o.made) { pushUndo(prev); save(); return; }
   toast(key.f === doc.frame ? "Todo el dibujo de este fotograma: arrastra las manillas para escalarlo o girarlo (los demás fotogramas no cambian)"
     : `Este dibujo viene del fotograma ${key.f + 1} y se ve hasta el siguiente dibujo: lo que cambies se ve en todos esos fotogramas`);
 }
 $("#sAll").addEventListener("click", selAll);
 $("#sDup").addEventListener("click", () => dupSel());
-$("#sCut").addEventListener("click", () => { S.selCut = S.selCut === false; syncSelBar(); save(); toast(S.selCut ? "El lazo corta los trazos que cruza" : "El lazo toma trazos completos"); });
+$("#sCut").addEventListener("click", () => { S.selCut = S.selCut !== true; syncSelBar(); save(); toast(S.selCut ? "El lazo corta los trazos que cruza" : "El lazo toma trazos completos"); });
 $("#sCopy").addEventListener("click", () => copySel());
 $("#sPaste").addEventListener("click", () => pasteClip());
 $("#sFlipH").addEventListener("click", () => flipSel(true));
@@ -4039,9 +4190,15 @@ for (const [id, key] of [["#xCin", "cin"], ["#xCout", "cout"]]) $(id).addEventLi
 function syncToolPops() {
   $$("#pBucket [data-ba]").forEach(b => b.classList.toggle("on", (b.dataset.ba === "1") === !!S.bucketAll));
   $$("#pLiq [data-lm]").forEach(b => b.classList.toggle("on", b.dataset.lm === (S.liqMode || "push")));
+  const em = S.eraseMode || "paint";
+  $$("#pEraser [data-em]").forEach(b => b.classList.toggle("on", b.dataset.em === em));
+  $("#emNote").innerHTML = em === "cross" ? "Toca una línea: se borra solo el tramo que tocaste, hasta donde la cruzan otras líneas. Sirve para limpiar las puntas que sobran en los cruces. Cuentan las líneas de esta capa en este fotograma."
+    : em === "whole" ? "Toca una línea y se borra entera. Si tocas dentro de un relleno de la cubeta, se borra el relleno."
+    : "Borra por donde pasas, como una goma. Con el control de <b>tamaño</b> (a la izquierda) cambias el grosor.";
 }
 $$("#pBucket [data-ba]").forEach(b => b.addEventListener("click", () => { S.bucketAll = b.dataset.ba === "1"; syncToolPops(); save(); }));
 $$("#pLiq [data-lm]").forEach(b => b.addEventListener("click", () => { S.liqMode = b.dataset.lm; syncToolPops(); save(); }));
+$$("#pEraser [data-em]").forEach(b => b.addEventListener("click", () => { S.eraseMode = b.dataset.em; syncToolPops(); save(); req(); }));
 // the part of the picture the bucket looks at: the frame plus every drawing that pokes out of it
 function bucketArea(l) {
   let b = [0, 0, doc.w, doc.h];
@@ -7150,7 +7307,8 @@ async function gcAll() {
 async function boot() {
   try { projs = (await idb.all("projs")).map(projFrom); }
   catch (e) { projs = []; toast("Este navegador no deja guardar proyectos"); }
-  if (!projs.some(p => p.kind === "proj")) {
+  const fresh = !projs.some(p => p.kind === "proj");
+  if (fresh) {
     // first run: whatever was drawn before becomes the first scene of a first project
     const p = newProj("Mi proyecto");
     let legacy = false;
@@ -7169,7 +7327,206 @@ async function boot() {
   try { last = localStorage.getItem("storyboard-last"); } catch (e) {}
   curProj = projs.find(p => p.id === last) || null;
   await xLoad(); renderHome(); gcAll(); ghPeek();
+  tourBoot(fresh);
 }
+
+// ---------- tutorial: pasos sobre la app de verdad; cada paso avanza cuando el usuario lo hace ----------
+// Va en español o en inglés (UI.lang). Crea un proyecto «Práctica» que se puede borrar al terminar.
+const TL = () => UI.lang === "en" ? "en" : "es";
+const T2 = (es, en) => TL() === "en" ? en : es;
+let tour = null;
+const tDrawn = () => doc.layers.reduce((n, l) => n + (l.keys || []).filter(k => k.strokes && k.strokes.length).length, 0);
+const tOpen = id => $(id).classList.contains("open");
+const tHere = () => inEditor && tour && curItem === tour.it;
+const pen = () => isPhone() ? T2("el dedo", "your finger") : T2("el Pencil (o el dedo)", "the Pencil (or your finger)");
+const TSTEPS = [
+  { home: 1, go: () => T2("Empezar", "Start"), no: () => T2("Ahora no", "Not now"),
+    t: () => T2("<b>¡Hola!</b> En unos minutos haces tu primera animación y aprendes lo básico de Storyboard. Creo un proyecto de <b>práctica</b> que luego puedes borrar.",
+      "<b>Hi!</b> In a few minutes you'll make your first animation and learn the basics of Storyboard. I'll create a <b>practice</b> project you can delete later. (The app's buttons are in Spanish; I'll tell you what each one means.)") },
+  { home: 1, el: () => tour.it && `[data-open="${tour.it.id}"]`, done: () => tHere(),
+    t: () => T2("Este es tu proyecto <b>Práctica</b>. Un proyecto guarda escenas, styleframes, imágenes y notas de voz. <b>Toca la escena</b> para abrirla.",
+      "This is your <b>Práctica</b> (practice) project. A project holds scenes, styleframes, images and voice notes. <b>Tap the scene</b> to open it.") },
+  { ed: 1, done: () => tDrawn() >= 1,
+    t: () => T2(`<b>Dibuja</b> una pelota con ${pen()}. La línea cambia con la presión.${isPhone() ? "" : " Con dos dedos mueves y haces zoom."}`,
+      `<b>Draw</b> a ball with ${pen()}. The line responds to pressure.${isPhone() ? "" : " Use two fingers to pan and zoom."}`) },
+  { ed: 1, el: () => "#tColor", done: () => S.color !== tour.b.color,
+    t: () => T2("Cambia el <b>color</b>: toca este círculo y elige otro en la rueda o en los básicos.",
+      "Change the <b>color</b>: tap this circle and pick another one from the wheel or the basics.") },
+  { ed: 1, el: () => "#vsSize", done: () => JSON.stringify(S.set) !== tour.b.set,
+    t: () => T2("Desliza esta barra para cambiar el <b>tamaño</b> del pincel. La de abajo es la <b>opacidad</b>. Prueba con otra línea.",
+      "Slide this bar to change the brush <b>size</b>. The one below is <b>opacity</b>. Try another line.") },
+  { ed: 1, el: () => "#undo", done: () => redoS.length > tour.b.redo,
+    t: () => T2("¿Te equivocaste? <b>Deshacer</b> quita el último trazo. Atajo: toca la pantalla con dos dedos.",
+      "Made a mistake? <b>Undo</b> removes the last stroke. Shortcut: tap the screen with two fingers.") },
+  { ed: 1, el: () => "#redo", done: () => redoS.length < tour.b.redo,
+    t: () => T2("<b>Rehacer</b> lo devuelve. Atajo: toque con tres dedos.", "<b>Redo</b> brings it back. Shortcut: tap with three fingers.") },
+  { ed: 1, el: () => ["#sNext", "#fNext"], done: () => doc.frame !== tour.b.frame,
+    t: () => T2("Ahora, a animar. Ve al <b>fotograma siguiente</b>. Tu dibujo se sigue viendo: dura hasta que hagas otro.",
+      "Now let's animate. Go to the <b>next frame</b>. Your drawing stays on screen: it holds until you make a new one.") },
+  { ed: 1, done: () => tDrawn() > tour.b.k,
+    t: () => T2("Dibuja la pelota <b>un poco más abajo</b>. Se crea un dibujo nuevo, y el anterior se ve tenue en rojo: es el <b>papel cebolla</b> (botón «Cebolla»).",
+      "Draw the ball <b>a bit lower</b>. A new drawing is created, and you see the previous one faintly in red: that's <b>onion skin</b> (the «Cebolla» button).") },
+  { ed: 1, info: 1, done: () => tDrawn() >= 4,
+    t: () => T2("Repite: fotograma siguiente y otro dibujo. Con 3 o 4 dibujos la pelota ya rebota. Cuando quieras, toca <b>Siguiente</b>.",
+      "Repeat: next frame, another drawing. With 3 or 4 drawings the ball already bounces. Tap <b>Next</b> whenever you like.") },
+  { ed: 1, el: () => '[data-tool="select"]', done: () => selN > tour.b.sel,
+    t: () => T2("Para mover solo una parte del dibujo usa la <b>Selección</b>: toca este botón, luego toca la pelota (o rodéala con el lazo) y arrástrala. Solo cambia este dibujo, no la capa entera.",
+      "To move just part of a drawing use <b>Selection</b> («Selección»): tap this button, then tap the ball (or circle it with the lasso) and drag it. Only this drawing changes, not the whole layer.") },
+  { ed: 1, el: () => ["#fPlay", "#mpPlay"], done: () => playing,
+    t: () => T2("<b>Reproduce</b> tu animación (tecla P). Se repite en bucle; toca otra vez para parar.",
+      "<b>Play</b> your animation (P key). It loops; tap again to stop.") },
+  { ed: 1, el: () => ["#addL", "#addAny"], done: () => doc.layers.length > tour.b.layers,
+    t: () => isPhone() ? T2("Las <b>capas</b> separan partes del dibujo: fondo, personaje, efectos. Toca «＋ Añadir…» y elige «Capa de dibujo».",
+      "<b>Layers</b> keep parts of a drawing apart: background, character, effects. Tap «＋ Añadir…» (Add) and choose «Capa de dibujo» (drawing layer).")
+      : T2("Las <b>capas</b> separan partes del dibujo: fondo, personaje, efectos. Toca «＋Capa» para añadir una. Al lado están texto (＋T), referencias (＋Ref) y video.",
+      "<b>Layers</b> keep parts of a drawing apart: background, character, effects. Tap «＋Capa» to add one. Next to it: text (＋T), references (＋Ref) and video.") },
+  { ed: 1, el: () => "#tProj", done: () => tOpen("#pProj") || tOpen("#pExport"),
+    t: () => T2(`Para sacar tu animación, toca ${isPhone() ? "<b>☰</b>" : "el <b>nombre de la escena</b>"}, arriba. Ahí también están el formato, los temas y el Modo Foco.`,
+      `To get your animation out, tap ${isPhone() ? "<b>☰</b>" : "the <b>scene name</b>"} at the top. Format, themes and Focus mode are there too.`) },
+  { ed: 1, el: () => "#pExpBtn", done: () => tOpen("#pExport"),
+    t: () => T2("Toca <b>Exportar video, GIF o imagen…</b>", "Tap «Exportar video, GIF o imagen…» (<b>Export</b> video, GIF or image).") },
+  { ed: 1, el: () => "#exGo", done: () => xList.length > tour.b.x,
+    t: () => T2("Elige <b>Video</b> (MP4), <b>GIF</b> o <b>Imagen</b> y toca <b>Exportar</b>. Luego puedes descargarlo o compartirlo.",
+      "Choose «Video» (MP4), «GIF» or «Imagen» (image) and tap «Exportar» (<b>Export</b>). Then you can download or share it.") },
+  { ed: 1, leave: 1, el: () => "#bHome", done: () => !inEditor,
+    t: () => T2("Todo se guarda solo, en este dispositivo. Vuelve al <b>inicio</b> con este botón.",
+      "Everything saves by itself, on this device. Go back <b>home</b> with this button.") },
+  { home: 1, last: 1, el: () => tour.it && `[data-view="${tour.it.id}"]`, go: () => T2("Terminar", "Finish"),
+    t: () => T2("<b>¡Listo!</b> Con ▶ ves la escena sin editarla, y lo que exportaste queda en «Exportaciones». Para seguir: la herramienta <b>Mover</b> anima capas con keyframes, la <b>Cámara</b> hace planos y paneos, y en el inicio puedes grabar <b>notas de voz</b> o montar las escenas en una <b>película</b>. Si algo falla, usa «Reportar un fallo». Este tutorial está siempre en el menú del inicio.",
+      "<b>Done!</b> ▶ plays the scene without editing it, and your exports stay in «Exportaciones». Next: the <b>Move</b> tool («Mover») animates layers with keyframes, the <b>Camera</b> makes shots and pans, and from home you can record <b>voice notes</b> or cut your scenes into a <b>film</b> («Película»). If something breaks, use «Reportar un fallo» (report a bug). This tutorial is always in the home menu.") },
+];
+const OPENER = { pProj: "#tProj", pColor: "#tColor", pExport: "#tProj", pTop: "#tOver", pMore: "#tlMore" };
+function tVis(el) {
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 2 && r.height > 2 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth && getComputedStyle(el).visibility !== "hidden";
+}
+function tFree(el) {
+  const r = el.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return !!e && (el.contains(e) || !!e.closest("#tour,#tourRing"));
+}
+// el botón que hay que tocar; si está escondido (⋯, línea de tiempo plegada, panel cerrado, pestaña o lista del teléfono), el que lo muestra
+function tAim(sel, d = 0) {
+  const list = (Array.isArray(sel) ? sel : [sel]).filter(Boolean);
+  for (const q of list) { const el = $(q); if (tVis(el)) return [el, ""]; }
+  const el = list.map(q => $(q)).find(Boolean);
+  if (!el || d > 3) return [null, ""];
+  let nx = null, hint = "";
+  if (el.closest("#topBox")) { nx = "#tOver"; hint = T2("Está en el menú ⋯ de arriba.", "It's in the ⋯ menu at the top."); }
+  else if (el.closest("#moreBox")) { nx = "#tlMore"; hint = T2("Está en el ⋯ de la línea de tiempo.", "It's in the timeline's ⋯ menu."); }
+  else if (el.closest(".tlb") && $("#tl").classList.contains("fold")) { nx = ["#tlFold", ".tlh .tc"]; hint = T2("Primero abre la línea de tiempo.", "First open the timeline."); }
+  else if (el.closest(".pop")) nx = OPENER[el.closest(".pop").id];
+  else if (el.closest(".hpan")) { nx = `#hTabs [data-tab="${el.closest(".hpan").dataset.sec}"]`; hint = T2("Primero toca esta pestaña.", "First tap this tab."); }
+  else if (el.closest("#hSide")) { nx = "#hPick"; hint = T2("Primero abre la lista de proyectos.", "First open the project list."); }
+  if (!nx) return [null, ""];
+  const [e2, h2] = tAim(nx, d + 1);
+  return [e2, hint || h2];
+}
+function tGo(i) {
+  if (!tour) return;
+  if (i >= TSTEPS.length) return tourEnd(true);
+  tour.i = i; tour.ok = false; tour.key = ""; $("#tour").classList.remove("ok");
+  const c = cur();
+  tour.b = { color: S.color, set: JSON.stringify(S.set), redo: redoS.length, frame: doc.frame, k: tDrawn(), layers: doc.layers.length, x: xList.length, size: c && c.size, sel: selN };
+  tr("tutorial", `paso ${i + 1}`);
+  tDraw();
+}
+function tDraw() {
+  if (!tour) return;
+  const s = TSTEPS[tour.i], C = $("#tour");
+  let text = s.t(), sel = s.el ? s.el() : null, hint = "";
+  // fuera de sitio: el paso es de la escena de práctica y no está abierta, o es del inicio y estás en una escena
+  if (s.ed && !tHere() && tour.it) {
+    if (inEditor) { sel = "#bHome"; text = T2("Esta no es la escena de práctica. Vuelve al inicio y ábrela.", "This isn't the practice scene. Go home and open it."); }
+    else { sel = `[data-open="${tour.it.id}"]`; text = T2("Abre otra vez la escena de práctica para seguir.", "Open the practice scene again to continue."); }
+    if (!inEditor && curProj !== tour.p) sel = `[data-p="${tour.p.id}"]`;
+  } else if (s.home && inEditor && !s.done) { sel = "#bHome"; }
+  const [el, h] = sel ? tAim(sel) : [null, ""];
+  hint = h;
+  // dentro de un panel con scroll (iPhone), el botón puede quedar cortado: se lleva a la vista
+  if (el && el.closest(".pop,#hMain,#hSide") && !tFree(el)) try { el.scrollIntoView({ block: "center", behavior: "instant" }); } catch (e) { el.scrollIntoView(); }
+  tour.el = el;
+  const n = tour.i ? `${tour.i} / ${TSTEPS.length - 1}` : T2("Tutorial", "Tutorial");
+  const btn = (id, t, on) => `<button class="tb${on ? " on" : ""}" data-tb="${id}">${t}</button>`;
+  const bs = tour.i === 0 ? btn("no", s.no()) + btn("go", s.go(), 1) : s.last ? btn("go", s.go(), 1) : s.info ? btn("next", T2("Siguiente", "Next"), 1) : btn("skip", T2("Saltar paso", "Skip step"));
+  const key = [text, hint, n, bs, TL()].join("|");
+  if (key !== tour.key) {
+    tour.key = key;
+    $("#tourN").textContent = n; $("#tourT").innerHTML = text; $("#tourH").textContent = hint; $("#tourB").innerHTML = bs;
+    $("#tourLang").textContent = TL() === "en" ? "ES" : "EN";
+    $("#tourX").setAttribute("aria-label", T2("Salir del tutorial", "Leave the tutorial"));
+  }
+  // la tarjeta va lejos del botón: si el botón está abajo, arriba; sin botón, arriba en el teléfono
+  const r = el ? el.getBoundingClientRect() : null;
+  C.classList.toggle("up", r ? (r.top + r.bottom) / 2 > innerHeight * .55 : isPhone() && inEditor);
+  C.classList.add("on");
+}
+function tTick() {
+  if (!tour) return;
+  if (tour.p && !projs.includes(tour.p)) return tourEnd(false);
+  const s = TSTEPS[tour.i];
+  if (!tour.ok && s.done && (!s.ed || s.leave || tHere()) && s.done()) {
+    tour.ok = true; $("#tour").classList.add("ok"); tr("tutorial", `hecho ${tour.i + 1}`);
+    const i = tour.i;
+    setTimeout(() => { if (tour && tour.i === i) { $("#tour").classList.remove("ok"); tGo(i + 1); } }, 800);
+    return;
+  }
+  tDraw();
+}
+function tLoop() {
+  if (!tour) return;
+  const R = $("#tourRing"), el = tour.el;
+  if (el && tVis(el)) {
+    const r = el.getBoundingClientRect();
+    R.style.left = `${r.left - 5}px`; R.style.top = `${r.top - 5}px`; R.style.width = `${r.width + 10}px`; R.style.height = `${r.height + 10}px`;
+    R.classList.add("on");
+  } else R.classList.remove("on");
+  requestAnimationFrame(tLoop);
+}
+function tourOffer() {
+  if (tour) tourEnd(false, true);
+  tour = { i: 0, p: null, it: null, b: {} };
+  tr("tutorial", "ofrecido");
+  tGo(0); tour.timer = setInterval(tTick, 250); requestAnimationFrame(tLoop);
+}
+async function tourStart() {
+  if (inEditor && await goHome() === false) return;
+  const p = newProj(T2("Práctica", "Práctica · practice")), d = blankDoc("scene", T2("Mi primera animación", "My first animation")), it = itemOf(d);
+  try { it.thumb = thumbOf(d); } catch (e) {}
+  try { await idb.put("docs", d.id, d); } catch (e) { return toast("No se pudo crear el proyecto de práctica"); }
+  p.items.push(it); projs.push(p); curProj = p; UI.tab = "scene"; saveUI();
+  await putProj(p).catch(() => {});
+  if (!tour) return;
+  tour.p = p; tour.it = it;
+  homeSide(false); renderHome(); tGo(1);
+}
+function tourEnd(done, quiet) {
+  if (!tour) return;
+  clearInterval(tour.timer); tour = null;
+  $("#tour").classList.remove("on", "ok", "up"); $("#tourRing").classList.remove("on");
+  UI.tourDone = 1; saveUI();
+  tr("tutorial", done ? "terminado" : "cerrado");
+  if (!quiet) toast(done ? T2("¡Bien hecho! El proyecto «Práctica» se puede borrar desde su pantalla.", "Well done! You can delete the «Práctica» project from its screen.") : T2("El tutorial sigue en el inicio: «Aprender lo básico»", "The tutorial stays in the home menu: «Aprender lo básico»"));
+}
+function tourBoot(fresh) {
+  const q = new URLSearchParams(location.search);
+  if (q.get("lang") === "en" || q.get("lang") === "es") { UI.lang = q.get("lang"); saveUI(); }
+  if (!UI.lang) { UI.lang = /^es\b/i.test(navigator.language || "es") ? "es" : "en"; saveUI(); }
+  const ask = q.has("tour") || q.has("tutorial");
+  if (ask || q.has("lang")) try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  if (ask || (fresh && !UI.tourDone)) setTimeout(tourOffer, 400);
+}
+$("#tourB").addEventListener("click", e => {
+  const b = e.target.closest("[data-tb]"); if (!b || !tour) return;
+  const a = b.dataset.tb;
+  if (a === "no") return tourEnd(false);
+  if (a === "go" && tour.i === 0) return tourStart();
+  if (a === "go") return tourEnd(true);
+  tGo(tour.i + 1);
+});
+$("#tourX").addEventListener("click", () => tourEnd(false));
+$("#tourLang").addEventListener("click", () => { UI.lang = TL() === "en" ? "es" : "en"; saveUI(); tDraw(); });
+$("#hTour").addEventListener("click", () => tourOffer());
 
 // ---------- offline (only where service workers are allowed, i.e. the GitHub Pages copy) ----------
 if ("serviceWorker" in navigator && location.protocol === "https:" && !location.hostname.endsWith("claude.ai")) {

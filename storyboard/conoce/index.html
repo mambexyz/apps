@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es" data-l="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Storyboard · dibuja y anima en el iPad</title>
+<meta name="description" content="Storyboards y animación 2D en el iPad y el iPhone, con el Apple Pencil. Gratis, sin cuenta y sin internet.">
+<meta property="og:title" content="Storyboard · dibuja y anima en el iPad">
+<meta property="og:description" content="Storyboards y animación 2D con el Apple Pencil: capas, papel cebolla, cámara, sonido y video MP4. Gratis, sin cuenta, funciona sin internet.">
+<meta property="og:image" content="https://manuwantsxyz.github.io/apps/storyboard/conoce/img/og.jpg">
+<meta property="og:url" content="https://manuwantsxyz.github.io/apps/storyboard/conoce/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<script>try{var l=localStorage.getItem("storyboard-landing-lang")||((navigator.language||"es").slice(0,2)==="es"?"es":"en");document.documentElement.dataset.l=l;document.documentElement.lang=l}catch(e){}</script>
+<style>
+:root{--bg:#121212;--card:#1c1c1c;--p2:#262626;--line:#2e2e2e;--ink:#f2efe9;--dim:#a39e95;--acc:#ff9500;--onacc:#1a1200;--r:18px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html[data-l=es] [lang=en],html[data-l=en] [lang=es]{display:none!important}
+a{color:var(--acc)}
+img,video{display:block;max-width:100%;height:auto}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+header.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header.bar .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:8px}
+.sp{flex:1}
+.lang{background:var(--p2);color:var(--ink);border:0;border-radius:10px;height:38px;min-width:48px;font:600 14px system-ui;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 22px;border-radius:14px;background:var(--p2);color:var(--ink);font-weight:600;text-decoration:none;font-size:17px;border:0}
+.btn.on{background:var(--acc);color:var(--onacc)}
+.btn.sm{height:40px;padding:0 14px;font-size:15px;border-radius:11px}
+.hero{padding:64px 0 32px;display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center}
+h1{font-size:clamp(36px,5.4vw,60px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{font-size:20px;color:var(--dim);margin:0 0 28px;max-width:30em}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding:0;list-style:none}
+.chips li{font-size:14px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+.device{background:#050505;border-radius:28px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 2px #2a2a2a}
+.device video,.device img{border-radius:16px;width:100%;aspect-ratio:16/9;object-fit:cover;background:#f4efe6}
+.cap{font-size:14px;color:var(--dim);margin-top:12px;text-align:center}
+section{padding:56px 0}
+h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.015em;line-height:1.15;margin:0 0 10px}
+.sub{color:var(--dim);margin:0 0 32px;max-width:40em}
+.shot{border-radius:16px;border:1px solid var(--line);box-shadow:0 16px 50px rgba(0,0,0,.45);width:100%}
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.f h3{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:10px}
+.f h3 i{font-style:normal;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--acc) 16%,transparent);font-size:18px}
+.f p{margin:0;color:var(--dim);font-size:15.5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.duo.rev>:first-child{order:2}
+.duo h3{font-size:26px;margin:0 0 8px;letter-spacing:-.01em}
+.duo p{color:var(--dim);margin:0 0 10px}
+.duo ul{color:var(--dim);margin:0;padding-left:20px}
+.duo li{margin:4px 0}
+.phone{max-width:300px;margin:0 auto;border-radius:34px;background:#050505;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 2px #2a2a2a}
+.phone img{border-radius:26px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;padding:0;list-style:none;margin:0}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 20px 66px;position:relative;color:var(--dim);font-size:15.5px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:18px;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-weight:700}
+.steps b{color:var(--ink)}
+.note{background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:14px;padding:14px 18px;color:var(--ink);font-size:15.5px;margin-top:18px}
+.tour{background:linear-gradient(135deg,#2a1d0a,#1c1c1c 60%);border:1px solid #3d2c12;border-radius:24px;padding:36px;display:grid;grid-template-columns:1.1fr 1fr;gap:36px;align-items:center}
+.tour ol{color:var(--dim);margin:12px 0 24px;padding-left:22px;columns:2;column-gap:28px}
+.tour li{margin:3px 0;break-inside:avoid}
+.gal{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.gal figure{margin:0}
+.gal figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;padding:28px 0 max(28px,env(safe-area-inset-bottom))}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+@media (max-width:860px){
+  .hero,.duo,.tour{grid-template-columns:1fr}
+  .hero{padding-top:36px;gap:32px}
+  .duo.rev>:first-child{order:0}
+  .tour{padding:24px}
+  .tour ol{columns:1}
+  .gal{grid-template-columns:1fr}
+  .bar .btn.sm span{display:none}
+}
+@media (prefers-reduced-motion:reduce){video{display:none}.device .poster{display:block!important}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#"><img src="../icon.png" alt="">Storyboard</a><span class="sp"></span>
+  <button class="lang" id="lang" aria-label="Cambiar idioma / Change language"><span lang="es">EN</span><span lang="en">ES</span></button>
+  <a class="btn sm on" href="../"><span lang="es">Abrir la app</span><span lang="en">Open the app</span></a>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1><span lang="es">Dibuja y anima <em>en el iPad</em>, con el Apple Pencil.</span><span lang="en">Draw and animate <em>on your iPad</em>, with the Apple Pencil.</span></h1>
+    <p class="lead"><span lang="es">Storyboards, animatics y animación 2D cuadro a cuadro. Capas, papel cebolla, cámara, sonido y video MP4, en una app que abres desde el navegador.</span><span lang="en">Storyboards, animatics and frame-by-frame 2D animation. Layers, onion skin, camera, sound and MP4 video, in an app you open from the browser.</span></p>
+    <div class="ctas">
+      <a class="btn on" data-tour href="../?tour&amp;lang=es"><span lang="es">Empezar con el tutorial</span><span lang="en">Start with the tutorial</span></a>
+      <a class="btn" href="../"><span lang="es">Abrir la app</span><span lang="en">Open the app</span></a>
+    </div>
+    <ul class="chips">
+      <li><span lang="es">Gratis</span><span lang="en">Free</span></li>
+      <li><span lang="es">Sin cuenta</span><span lang="en">No account</span></li>
+      <li><span lang="es">Funciona sin internet</span><span lang="en">Works offline</span></li>
+      <li><span lang="es">Tus dibujos se quedan en tu dispositivo</span><span lang="en">Your drawings stay on your device</span></li>
+    </ul>
+  </div>
+  <div>
+    <div class="device">
+      <video src="img/pelota.mp4" poster="img/poster.jpg" autoplay muted loop playsinline aria-label="Una pelota rebota: animación hecha en Storyboard"></video>
+      <img class="poster" src="img/poster.jpg" alt="" style="display:none">
+    </div>
+    <p class="cap"><span lang="es">8 dibujos, 2 capas y un fondo con parallax. Exportado desde la propia app.</span><span lang="en">8 drawings, 2 layers and a parallax background. Exported from the app itself.</span></p>
+  </div>
+</div>
+
+<section><div class="wrap">
+  <img class="shot" src="img/ipad-escena.webp" width="1600" height="1118" alt="El editor de Storyboard en un iPad: la pelota con papel cebolla y la línea de tiempo con sus dibujos">
+</div></section>
+
+<section id="funciones"><div class="wrap">
+  <h2><span lang="es">Todo lo que necesitas para contar con dibujos</span><span lang="en">Everything you need to tell a story with drawings</span></h2>
+  <p class="sub"><span lang="es">Hecha para dibujar con el Pencil en el iPad. También funciona en el iPhone y en el ordenador.</span><span lang="en">Made for drawing with the Pencil on an iPad. It also works on iPhone and on a computer.</span></p>
+  <div class="feats">
+    <div class="f"><h3><i>✎</i><span lang="es">Se siente a lápiz</span><span lang="en">Feels like a pencil</span></h3>
+      <p lang="es">Presión e inclinación del Pencil, 10 pinceles (tinta, lápiz, grafito, carboncillo, marcador, aerógrafo, relleno…) y papeles con grano. Cubeta, licuar y cuentagotas.</p>
+      <p lang="en">Pencil pressure and tilt, 10 brushes (ink, pencil, graphite, charcoal, marker, airbrush, fill…) and papers with grain. Bucket fill, liquify and eyedropper.</p></div>
+    <div class="f"><h3><i>◐</i><span lang="es">Cuadro a cuadro</span><span lang="en">Frame by frame</span></h3>
+      <p lang="es">Papel cebolla, animación a unos o a doses, dibujos que se crean solos al pasar de fotograma, bucle y rango. Duplica, copia y mueve dibujos en la línea de tiempo.</p>
+      <p lang="en">Onion skin, animating on ones or twos, new drawings created as you move to the next frame, loop and range. Duplicate, copy and move drawings on the timeline.</p></div>
+    <div class="f"><h3><i>▤</i><span lang="es">Capas de verdad</span><span lang="en">Real layers</span></h3>
+      <p lang="es">Grupos, máscaras y recortes, capas que siguen a otras, opacidad y una «línea temblorosa» que da vida al trazo.</p>
+      <p lang="en">Groups, masks and clipping, layers that follow other layers, opacity and a “wiggly line” that brings strokes to life.</p></div>
+    <div class="f"><h3><i>⤳</i><span lang="es">Movimiento y cámara</span><span lang="en">Motion and camera</span></h3>
+      <p lang="es">Anima posición, giro y escala con keyframes, curvas y trayectorias. La cámara hace zoom, paneos, giros y foco, y la vista 3D separa las capas para el parallax.</p>
+      <p lang="en">Animate position, rotation and scale with keyframes, curves and paths. The camera zooms, pans, rotates and focuses, and the 3D view spreads layers apart for parallax.</p></div>
+    <div class="f"><h3><i>♪</i><span lang="es">Sonido</span><span lang="en">Sound</span></h3>
+      <p lang="es">Graba tu voz con cuenta atrás, importa música, corta clips y haz fundidos. En el inicio, notas de voz para guardar ideas.</p>
+      <p lang="en">Record your voice with a countdown, import music, cut clips and fade them. At home, voice notes to keep ideas.</p></div>
+    <div class="f"><h3><i>▦</i><span lang="es">Proyectos completos</span><span lang="en">Whole projects</span></h3>
+      <p lang="es">Escenas, styleframes, elementos animados reutilizables y una película que monta las escenas con transiciones. Texto animado, imágenes y videos de referencia.</p>
+      <p lang="en">Scenes, styleframes, reusable animated elements and a film that cuts scenes together with transitions. Animated text, reference images and videos.</p></div>
+    <div class="f"><h3><i>⇪</i><span lang="es">Exporta y comparte</span><span lang="en">Export and share</span></h3>
+      <p lang="es">Video MP4 (H.264 o H.265), normalmente en segundos, GIF o imagen. Todo lo que exportas queda guardado para descargarlo o compartirlo otra vez.</p>
+      <p lang="en">MP4 video (H.264 or H.265), usually in seconds, GIF or image. Everything you export is kept so you can download or share it again.</p></div>
+    <div class="f"><h3><i>⌂</i><span lang="es">Tuyo y sin internet</span><span lang="en">Yours, offline</span></h3>
+      <p lang="es">Sin cuenta ni anuncios. Se guarda en tu dispositivo; para copias o para pasar proyectos de un iPad a otro, un .zip o tu propio repositorio privado de GitHub.</p>
+      <p lang="en">No account, no ads. It saves on your device; for backups or moving projects between iPads, a .zip file or your own private GitHub repository.</p></div>
+    <div class="f"><h3><i>◑</i><span lang="es">A tu manera</span><span lang="en">Your way</span></h3>
+      <p lang="es">Cuatro temas (oscuro, papel, tinta y alto contraste) o el del sistema, Modo Foco con una barra mínima, barra a la derecha para zurdos y gestos: dos dedos deshacen, tres rehacen.</p>
+      <p lang="en">Four themes (dark, paper, ink and high contrast) or your system's, Focus mode with a minimal bar, sidebar on the right for left-handers, and gestures: two fingers undo, three redo.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap duo">
+  <div>
+    <h3><span lang="es">Tus proyectos, de un vistazo</span><span lang="en">Your projects at a glance</span></h3>
+    <p lang="es">Cada proyecto guarda sus escenas, styleframes, imágenes, videos y notas de voz. Toca ▶ para ver una escena sin riesgo de cambiarla, o «Seguir donde lo dejaste» para volver a dibujar.</p>
+    <p lang="en">Each project keeps its scenes, styleframes, images, videos and voice notes. Tap ▶ to watch a scene without changing it, or «Seguir donde lo dejaste» (pick up where you left off) to keep drawing.</p>
+  </div>
+  <img class="shot" src="img/ipad-inicio.webp" loading="lazy" width="1600" height="1118" alt="Pantalla de inicio con un proyecto, sus escenas y un styleframe">
+</div></section>
+
+<section><div class="wrap duo rev">
+  <div>
+    <h3><span lang="es">Profundidad con la vista 3D</span><span lang="en">Depth with the 3D view</span></h3>
+    <p lang="es">Separa las capas y la cámara las ve con parallax: el fondo se mueve menos que lo que está cerca. Arrastra una capa para acercarla o alejarla.</p>
+    <p lang="en">Spread layers apart and the camera sees them with parallax: the background moves less than what's close. Drag a layer to bring it nearer or push it back.</p>
+  </div>
+  <img class="shot" src="img/ipad-3d.webp" loading="lazy" width="1600" height="1118" alt="Vista 3D: el fondo y la pelota en planos separados delante de la cámara">
+</div></section>
+
+<section><div class="wrap duo">
+  <div>
+    <h3><span lang="es">También en el iPhone</span><span lang="en">On iPhone too</span></h3>
+    <p lang="es">La interfaz se pliega para caber en la pantalla: lo que no cabe va al menú ⋯ y la línea de tiempo se abre cuando la necesitas. Perfecta para bocetos rápidos.</p>
+    <p lang="en">The interface folds to fit the screen: what doesn't fit goes into the ⋯ menu, and the timeline opens when you need it. Great for quick sketches.</p>
+  </div>
+  <div class="phone"><img src="img/iphone-escena.webp" loading="lazy" width="720" height="1560" alt="Storyboard en un iPhone"></div>
+</div></section>
+
+<section><div class="wrap gal">
+  <figure><img class="shot" src="img/ipad-foco-papel.webp" loading="lazy" width="1600" height="1118" alt="Tema Papel con el Modo Foco"><figcaption><span lang="es">Tema Papel y Modo Foco: solo el dibujo y una barra mínima.</span><span lang="en">Paper theme and Focus mode: just the drawing and a minimal bar.</span></figcaption></figure>
+  <figure><img class="shot" src="img/ipad-exportar.webp" loading="lazy" width="1600" height="1118" alt="Panel de exportar video"><figcaption><span lang="es">Exportar: video MP4, GIF o imagen, con el sonido de la escena.</span><span lang="en">Export: MP4 video, GIF or image, with the scene's sound.</span></figcaption></figure>
+</div></section>
+
+<section id="tutorial"><div class="wrap tour">
+  <div>
+    <h2><span lang="es">Aprende en 5 minutos</span><span lang="en">Learn in 5 minutes</span></h2>
+    <p class="sub" style="margin-bottom:0"><span lang="es">El tutorial va dentro de la app, sobre tu propio dibujo. Te señala cada botón y sigue cuando lo usas. Haces una pelota que rebota:</span><span lang="en">The tutorial runs inside the app, on your own drawing. It points at each button and moves on when you use it. You'll make a bouncing ball:</span></p>
+    <ol lang="es"><li>Abrir una escena</li><li>Dibujar con el Pencil</li><li>Color y tamaño</li><li>Deshacer y rehacer</li><li>Fotogramas y papel cebolla</li><li>Reproducir</li><li>Capas</li><li>Exportar el video</li></ol>
+    <ol lang="en"><li>Open a scene</li><li>Draw with the Pencil</li><li>Color and size</li><li>Undo and redo</li><li>Frames and onion skin</li><li>Play</li><li>Layers</li><li>Export the video</li></ol>
+    <a class="btn on" data-tour href="../?tour&amp;lang=es"><span lang="es">Empezar con el tutorial</span><span lang="en">Start the tutorial</span></a>
+    <p class="cap" style="text-align:left"><span lang="es">Está en español y en inglés. Lo vuelves a abrir cuando quieras desde el inicio: «Aprender lo básico».</span><span lang="en">It's in Spanish and English (the app's buttons are in Spanish; the tutorial explains them). Reopen it any time from home: «Aprender lo básico».</span></p>
+  </div>
+  <img class="shot" src="img/ipad-tutorial.webp" loading="lazy" width="1600" height="1118" alt="El tutorial señalando la escena de práctica">
+</div></section>
+
+<section id="instalar"><div class="wrap">
+  <h2><span lang="es">Instálala en tu iPad o iPhone</span><span lang="en">Install it on your iPad or iPhone</span></h2>
+  <p class="sub"><span lang="es">No está en el App Store: se instala desde Safari y luego se abre como cualquier app, a pantalla completa y sin internet.</span><span lang="en">It's not on the App Store: you install it from Safari, and then it opens like any other app, full screen and offline.</span></p>
+  <ol class="steps">
+    <li lang="es">Abre <a href="../">la app</a> en <b>Safari</b>.</li><li lang="en">Open <a href="../">the app</a> in <b>Safari</b>.</li>
+    <li lang="es">Toca <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li lang="en">Tap <b>Share</b> (the square with the up arrow).</li>
+    <li lang="es">Elige <b>Añadir a pantalla de inicio</b> y luego <b>Añadir</b>.</li><li lang="en">Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+    <li lang="es">Ábrela desde su icono. La primera vez te ofrece el <b>tutorial</b>.</li><li lang="en">Open it from its icon. The first time, it offers the <b>tutorial</b>.</li>
+  </ol>
+  <p class="note"><span lang="es"><b>Instálala antes de empezar a dibujar.</b> En el iPad y el iPhone, la app instalada y la pestaña de Safari guardan los dibujos por separado: lo que hagas en una no aparece en la otra. Para pasar un proyecto, usa «Guardar…» en el inicio.</span><span lang="en"><b>Install it before you start drawing.</b> On iPad and iPhone, the installed app and the Safari tab keep drawings separately: what you make in one doesn't show up in the other. To move a project, use «Guardar…» (save) on the home screen.</span></p>
+  <p class="cap" style="text-align:left"><span lang="es">En el ordenador funciona en Chrome o Safari, con ratón o tableta.</span><span lang="en">On a computer it works in Chrome or Safari, with a mouse or a tablet.</span></p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span><span lang="es">Storyboard · hecho para dibujar</span><span lang="en">Storyboard · made for drawing</span></span><span class="sp"></span>
+  <span><span lang="es">¿Algo falla? En la app: «Reportar un fallo».</span><span lang="en">Something broken? In the app: «Reportar un fallo» (report a bug).</span></span>
+  <a href="../"><span lang="es">Abrir la app</span><span lang="en">Open the app</span></a>
+</div></footer>
+
+<script>
+(function () {
+  var R = document.documentElement;
+  function set(l) {
+    R.dataset.l = l; R.lang = l;
+    try { localStorage.setItem("storyboard-landing-lang", l); } catch (e) {}
+    // el tutorial empieza en el idioma de la página
+    document.querySelectorAll("[data-tour]").forEach(function (a) { a.href = "../?tour&lang=" + l; });
+    document.title = l === "en" ? "Storyboard · draw and animate on iPad" : "Storyboard · dibuja y anima en el iPad";
+  }
+  set(R.dataset.l === "en" ? "en" : "es");
+  document.getElementById("lang").addEventListener("click", function () { set(R.dataset.l === "en" ? "es" : "en"); });
+})();
+</script>
+</body>
+</html>
