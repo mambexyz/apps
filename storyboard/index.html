@@ -602,6 +602,7 @@ body.sf .sstep{display:none}
   <h3>Exportar</h3>
   <div class="btnrow" id="exFmt"><button class="tb" data-xf="mp4">Video</button><button class="tb" data-xf="gif">GIF</button><button class="tb" data-xf="png">Imagen</button></div>
   <div class="row"><span>Tamaño</span><select id="exSize"></select><output></output></div>
+  <div class="row" id="exCodecRow"><span>Códec</span><select id="exCodec"><option value="h264">MP4 · H.264 (se abre en todas partes)</option><option value="h265">MP4 · H.265 / HEVC (pesa la mitad)</option></select><output></output></div>
   <div class="row" id="exRangeRow"><span>Tramo</span><select id="exRange"><option value="all">Todo</option><option value="range">Solo el rango marcado</option></select><output></output></div>
   <div class="btnrow"><button class="tb on" id="exGo">Exportar</button><button class="tb" id="exCancel" disabled>Cancelar</button></div>
   <div class="xprog"><i id="exBar"></i></div>
@@ -4591,12 +4592,17 @@ function syncExport() {
   $("#exSize").innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
   if (opts.some(o => String(o[0]) === was)) $("#exSize").value = was;
   $("#exRangeRow").style.display = xFmt === "png" ? "none" : "";
+  const wc = xFmt === "mp4" && wcCap && wcCap.h264, C = $("#exCodec");
+  $("#exCodecRow").style.display = wc ? "" : "none";
+  C.options[1].disabled = !(wcCap && wcCap.h265); C.options[1].textContent = wcCap && wcCap.h265 ? "MP4 · H.265 / HEVC (pesa la mitad)" : "H.265 · este dispositivo no lo crea";
+  C.value = UI.vcodec === "h265" && wcCap && wcCap.h265 ? "h265" : "h264"; C.disabled = !!xJob;
   $("#exRange").options[1].disabled = !doc.range.on;
   if (!doc.range.on) $("#exRange").value = "all";
   $("#exGo").disabled = !!xJob; $("#exCancel").disabled = !xJob;
   if (!xJob && !xResult) {
     const [a, b] = xSpan(), secs = ((b - a + 1) / doc.fps).toFixed(1);
-    $("#exNote").textContent = xFmt === "mp4" ? `Se graba en tiempo real: tarda ${secs} s. Lleva el sonido de la escena. Safari lo guarda como MP4.`
+    $("#exNote").textContent = xFmt === "mp4" && wc ? `Se crea cuadro por cuadro, con el sonido de la escena: no hace falta esperar los ${secs} s ni dejar la pantalla encendida.${C.value === "h265" ? " H.265 pesa cerca de la mitad, pero algunas webs y reproductores todavía no lo abren." : ""}`
+      : xFmt === "mp4" ? `Se graba en tiempo real: tarda ${secs} s. Lleva el sonido de la escena. Safari lo guarda como MP4.`
       : xFmt === "gif" ? `${b - a + 1} fotogramas, sin sonido. Los cuadros repetidos se juntan para que pese menos.` : `El fotograma ${doc.frame + 1}, como PNG.`;
     $("#exBar").style.width = "0";
   }
@@ -4609,11 +4615,12 @@ $("#xvClose").addEventListener("click", xClose);
 $("#xvShare").addEventListener("click", () => { const m = xList.find(x => x.id === $("#xView").dataset.id); if (m) xShare(m); });
 $("#xView").addEventListener("click", e => { if (e.target.id === "xView" || e.target.id === "xvBox") xClose(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && $("#xView").classList.contains("open")) xClose(); });
-function openExport() { if (playing) stop(); closePops(); if (!xJob) xResult = null; syncHist(); syncExport(); $("#pExport").classList.add("open"); }
+function openExport() { if (playing) stop(); closePops(); if (!xJob) xResult = null; syncHist(); syncExport(); wcProbe(); $("#pExport").classList.add("open"); }
 $("#pExpBtn").addEventListener("click", openExport);
 $$("#exFmt [data-xf]").forEach(b => b.addEventListener("click", () => { if (xJob) return; xFmt = b.dataset.xf; xResult = null; syncExport(); }));
 $("#exSize").addEventListener("change", () => { xResult = null; syncExport(); });
 $("#exRange").addEventListener("change", () => { xResult = null; syncExport(); });
+$("#exCodec").addEventListener("change", e => { UI.vcodec = e.target.value; saveUI(); xResult = null; syncExport(); });
 const xProg = (p, t) => { $("#exBar").style.width = `${Math.round(clamp(p, 0, 1) * 100)}%`; if (t) $("#exNote").textContent = t; };
 function xDone(blob, ext) {
   const name = `${safeName(doc.name)}.${ext}`, out = !$("#pExport").classList.contains("open");
@@ -4633,7 +4640,12 @@ $("#exGo").addEventListener("click", async () => {
   try {
     if (xFmt === "png") await exportPng(+$("#exSize").value);
     else if (xFmt === "gif") await exportGif(+$("#exSize").value);
-    else await exportMp4(+$("#exSize").value);
+    else {
+      let done = false;
+      try { done = await exportMp4Wc(+$("#exSize").value, $("#exCodec").value); }
+      catch (e) { tr("aviso", `MP4 cuadro por cuadro falló: ${e && e.message || e}`); if (xJob && xJob.cancel) throw e; xProg(0, "Probando la grabación en tiempo real…"); }
+      if (!done) await exportMp4(+$("#exSize").value);
+    }
   } catch (err) { xJob = null; syncExport(); xProg(0, `No se pudo exportar: ${err && err.message || err}`); }
   finally { mvLive = false; mvPauseAll(); }
 });
@@ -4666,6 +4678,163 @@ function mediaDuration(blob) {
     };
     v.src = u;
   });
+}
+// ----- MP4 cuadro por cuadro: WebCodecs codifica y mp4mux arma el archivo (moov delante, se puede reproducir mientras baja) -----
+const mp4mux = (() => {
+  const enc = new TextEncoder(), z = n => new Uint8Array(n);
+  const cat = a => { let n = 0; for (const x of a) n += x.length; const o = new Uint8Array(n); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; };
+  const u = (n, b) => { const o = new Uint8Array(b); for (let i = b - 1; i >= 0; i--) { o[i] = n & 255; n = Math.floor(n / 256); } return o; };
+  const box = (t, ...p) => { const b = cat(p.flat(9)); return cat([u(b.length + 8, 4), enc.encode(t), b]); };
+  const full = (t, v, f, ...p) => box(t, u(v, 1), u(f, 3), ...p);
+  const desc = (tag, ...p) => { const b = cat(p.flat(9)); return cat([u(tag, 1), u(b.length, 1), b]); };
+  const M = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].map(x => u(x, 4));
+  const mvDur = T => Math.max(0, Math.round((T.dur - (T.mt || 0)) / T.ts * 1000));
+  function trak(T, id, off) {
+    const n = T.s.length, stts = [], ctts = [], v = T.v;
+    for (const q of T.s) {
+      const a = stts[stts.length - 1]; if (a && a[1] === q.d) a[0]++; else stts.push([1, q.d]);
+      const c = ctts[ctts.length - 1]; if (c && c[1] === q.o) c[0]++; else ctts.push([1, q.o]);
+    }
+    const keys = v ? T.s.map((q, i) => q.k ? i + 1 : 0).filter(Boolean) : [];
+    const stbl = box("stbl", full("stsd", 0, 0, u(1, 4), T.entry),
+      full("stts", 0, 0, u(stts.length, 4), stts.map(([c, d]) => [u(c, 4), u(d, 4)])),
+      T.s.some(q => q.o) ? full("ctts", 1, 0, u(ctts.length, 4), ctts.map(([c, o]) => [u(c, 4), u(o >>> 0, 4)])) : [],
+      v && keys.length < n ? full("stss", 0, 0, u(keys.length, 4), keys.map(k => u(k, 4))) : [],
+      full("stsc", 0, 0, u(1, 4), u(1, 4), u(n, 4), u(1, 4)),
+      full("stsz", 0, 0, u(0, 4), u(n, 4), T.s.map(q => u(q.z, 4))),
+      full("stco", 0, 0, u(1, 4), u(off, 4)));
+    const md = mvDur(T);
+    return box("trak",
+      full("tkhd", 0, 3, u(0, 4), u(0, 4), u(id, 4), u(0, 4), u(md, 4), z(8), u(0, 2), u(0, 2), u(v ? 0 : 0x100, 2), u(0, 2), M, u(v ? T.w * 65536 : 0, 4), u(v ? T.h * 65536 : 0, 4)),
+      box("edts", full("elst", 0, 0, u(1, 4), u(md, 4), u(T.mt || 0, 4), u(0x10000, 4))),
+      box("mdia", full("mdhd", 0, 0, u(0, 4), u(0, 4), u(T.ts, 4), u(T.dur, 4), u(0x55c4, 2), u(0, 2)),
+        full("hdlr", 0, 0, u(0, 4), enc.encode(v ? "vide" : "soun"), z(12), enc.encode(v ? "Storyboard video\0" : "Storyboard audio\0")),
+        box("minf", v ? full("vmhd", 0, 1, z(8)) : full("smhd", 0, 0, z(4)), box("dinf", full("dref", 0, 0, u(1, 4), full("url ", 0, 1))), stbl)));
+  }
+  function mux(tracks) {
+    const ftyp = box("ftyp", enc.encode("isom"), u(512, 4), enc.encode("isomiso2avc1mp41"));
+    const D = Math.max(...tracks.map(mvDur));
+    const build = offs => box("moov", full("mvhd", 0, 0, u(0, 4), u(0, 4), u(1000, 4), u(D, 4), u(0x10000, 4), u(0x100, 2), z(10), M, z(24), u(tracks.length + 1, 4)), tracks.map((T, i) => trak(T, i + 1, offs[i])));
+    const sizes = tracks.map(T => T.s.reduce((n, q) => n + q.z, 0)), total = sizes.reduce((a, b) => a + b, 0);
+    if (total > 4e9) throw new Error("el video pasa de 4 GB: expórtalo a la mitad de tamaño");
+    let p = ftyp.length + build(tracks.map(() => 0)).length + 8; // stco es de tamaño fijo: la segunda vuelta mide lo mismo
+    const offs = sizes.map(n => { const o = p; p += n; return o; });
+    return new Blob([ftyp, build(offs), u(total + 8, 4), enc.encode("mdat"), ...tracks.flatMap(T => T.data)], { type: "video/mp4" });
+  }
+  mux.video = (fourcc, w, h, cfgBox, cfg) => box(fourcc, z(6), u(1, 2), z(16), u(w, 2), u(h, 2), u(0x480000, 4), u(0x480000, 4), u(0, 4), u(1, 2), z(32), u(0x18, 2), u(0xffff, 2), box(cfgBox, cfg));
+  const audio = (fourcc, ch, rate, inner) => box(fourcc, z(6), u(1, 2), z(8), u(ch, 2), u(16, 2), z(4), u(rate * 65536, 4), inner);
+  mux.aac = (ch, rate, asc, br) => audio("mp4a", ch, rate, full("esds", 0, 0, desc(3, u(0, 2), u(0, 1), desc(4, u(0x40, 1), u(0x15, 1), z(3), u(br, 4), u(br, 4), desc(5, asc)), desc(6, u(2, 1)))));
+  mux.opus = (ch, rate, pre) => audio("Opus", ch, rate, box("dOps", u(0, 1), u(ch, 1), u(pre, 2), u(rate, 4), u(0, 2), u(0, 1)));
+  return mux;
+})();
+// el primer códec que el dispositivo sabe crear para este tamaño (null si ninguno)
+const wcCache = new Map();
+async function wcCodec(kind, w, h, fps) {
+  if (!window.VideoEncoder || !window.VideoFrame) return null;
+  const key = `${kind} ${w}×${h} ${fps}`;
+  if (wcCache.has(key)) return wcCache.get(key);
+  const big = Math.ceil(w / 16) * Math.ceil(h / 16) > 8192, br = clamp(Math.round(w * h * fps * (kind === "h265" ? .07 : .12)), 1.5e6, 16e6);
+  const list = kind === "h265" ? (big ? ["hvc1.1.6.L153.B0", "hvc1.2.4.L153.B0"] : ["hvc1.1.6.L120.B0", "hvc1.1.6.L123.B0", "hvc1.2.4.L120.B0"])
+    : (big ? ["avc1.640033", "avc1.4d0033", "avc1.420033"] : ["avc1.640028", "avc1.4d0028", "avc1.42e028", "avc1.42001f"]);
+  let ok = null;
+  for (const codec of list) {
+    const c = { codec, width: w, height: h, bitrate: br, framerate: fps, ...(kind === "h265" ? { hevc: { format: "hevc" } } : { avc: { format: "avc" } }) };
+    try { if ((await VideoEncoder.isConfigSupported(c)).supported) { ok = c; break; } } catch (e) {}
+  }
+  wcCache.set(key, ok); return ok;
+}
+let wcCap = null;
+function wcProbe() {
+  const w = even(doc.w), h = even(doc.h), f = doc.fps;
+  return Promise.all([wcCodec("h264", w, h, f), wcCodec("h265", w, h, f)]).then(([a, b]) => { wcCap = { h264: !!a, h265: !!b }; syncExport(); });
+}
+// el sonido se mezcla sin tiempo real (OfflineAudioContext) y se codifica en AAC, o en Opus si no hay AAC
+async function wcAudio(f0, f1) {
+  if (!window.AudioEncoder || !window.AudioData || !window.OfflineAudioContext) return null;
+  const rate = 48000, ch = 2, t0 = f0 / doc.fps, t1 = (f1 + 1) / doc.fps, len = Math.ceil((t1 - t0) * rate);
+  let cfg = null;
+  for (const codec of ["mp4a.40.2", "opus"]) { const c = { codec, sampleRate: rate, numberOfChannels: ch, bitrate: 160000 }; try { if ((await AudioEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) {} }
+  if (!cfg) return null;
+  const O = new OfflineAudioContext(ch, len, rate);
+  schedule(O, O.destination, t0, t1, 0, []);
+  const buf = await O.startRendering(), aac = cfg.codec !== "opus", out = [];
+  let meta = null, err = null;
+  const E = new AudioEncoder({ output: (c, m) => { if (m && m.decoderConfig && !meta) meta = m.decoderConfig; const b = new Uint8Array(c.byteLength); c.copyTo(b); out.push({ b, t: c.timestamp, d: c.duration }); }, error: e => err = e });
+  E.configure(cfg);
+  for (let i = 0; i < len; i += 4800) {
+    const n = Math.min(4800, len - i), data = new Float32Array(n * ch);
+    for (let c = 0; c < ch; c++) data.set(buf.getChannelData(Math.min(c, buf.numberOfChannels - 1)).subarray(i, i + n), c * n);
+    const a = new AudioData({ format: "f32-planar", sampleRate: rate, numberOfFrames: n, numberOfChannels: ch, timestamp: Math.round(i / rate * 1e6), data });
+    E.encode(a); a.close();
+  }
+  await E.flush(); E.close();
+  if (err) throw err;
+  if (!out.length) return null;
+  const per = aac ? 1024 : 960, d0 = new Uint8Array(meta && meta.description ? meta.description instanceof ArrayBuffer ? meta.description : meta.description.buffer.slice(meta.description.byteOffset, meta.description.byteOffset + meta.description.byteLength) : 0);
+  const T = { v: false, ts: rate, s: out.map(q => ({ z: q.b.length, d: q.d ? Math.round(q.d * rate / 1e6) : per, o: 0 })), data: out.map(q => q.b) };
+  T.dur = T.s.reduce((n, q) => n + q.d, 0);
+  if (aac) { T.entry = mp4mux.aac(ch, rate, ascOf(d0), 160000);
+    // el retardo del codificador (priming): unos lo marcan con tiempos negativos; otros solo dejan muestras de más al principio
+    const extra = T.dur - len;
+    T.mt = out[0].t < 0 ? Math.round(-out[0].t * rate / 1e6) : extra >= 2112 ? 2112 : 0; }
+  else { const pre = d0.length >= 12 ? d0[10] | d0[11] << 8 : 312; T.entry = mp4mux.opus(ch, rate, pre); T.mt = pre; }
+  T.dur = Math.max(T.dur, T.mt + 1);
+  return T;
+}
+// Safari da el esds entero; Chrome y Firefox, solo el AudioSpecificConfig que va dentro
+function ascOf(d) {
+  if (!d.length) return new Uint8Array([0x11, 0x90]); // AAC LC, 48 kHz, estéreo
+  if (d[0] !== 3) return d;
+  let i = 0;
+  const len = () => { let n = 0, b; do { b = d[i++]; n = n * 128 + (b & 127); } while (b & 128 && i < d.length); return n; };
+  while (i < d.length) {
+    const tag = d[i++], n = len();
+    if (tag === 5) return d.slice(i, i + n);
+    if (tag === 3) { const f = d[i + 2]; i += 3 + (f & 128 ? 2 : 0) + (f & 32 ? 1 + d[i + 3] : 0) + (f & 64 ? 2 : 0); }
+    else if (tag === 4) i += 13;
+    else i += n;
+  }
+  return new Uint8Array([0x11, 0x90]);
+}
+// devuelve false si este navegador no puede: entonces se graba en tiempo real como antes
+async function exportMp4Wc(k, kind) {
+  const w = even(doc.w * k), h = even(doc.h * k), fps = doc.fps, [f0, f1] = xSpan(), n = f1 - f0 + 1, job = xJob;
+  let cfg = await wcCodec(kind, w, h, fps);
+  if (!cfg && kind === "h265") { cfg = await wcCodec("h264", w, h, fps); if (cfg) { kind = "h264"; toast("Este dispositivo no crea H.265 a este tamaño: va en H.264"); } }
+  if (!cfg) return false;
+  xProg(0, "Preparando el sonido…"); await mediaReady();
+  let aud = null;
+  if (hasAudio()) { xProg(0, "Mezclando el sonido…"); aud = await wcAudio(f0, f1); if (!aud) return false; }
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"), got = [];
+  let meta = null, err = null;
+  const E = new VideoEncoder({ output: (ch, m) => { if (m && m.decoderConfig && m.decoderConfig.description && !meta) meta = m.decoderConfig; const b = new Uint8Array(ch.byteLength); ch.copyTo(b); got.push({ b, k: ch.type === "key", p: ch.timestamp }); }, error: e => err = e });
+  E.configure(cfg);
+  const gop = Math.max(1, Math.round(fps * 2)), dt = 1e6 / fps;
+  try {
+    for (let i = 0; i < n && !job.cancel && !err; i++) {
+      await mvPrep(f0 + i); exportFrame(x, k, f0 + i);
+      const vf = new VideoFrame(c, { timestamp: Math.round(i * dt), duration: Math.round(dt) });
+      E.encode(vf, { keyFrame: i % gop === 0 }); vf.close();
+      while (E.encodeQueueSize > 3 && !err) await new Promise(r => setTimeout(r, 2));
+      xProg((i + 1) / n, `Creando el video ${i + 1} / ${n}…`);
+      if (i % 3 === 2) await new Promise(r => setTimeout(r));
+    }
+    if (!job.cancel && !err) await E.flush();
+  } finally { try { E.close(); } catch (e) {} }
+  if (err) throw err;
+  if (job.cancel) { xJob = null; syncExport(); xProg(0, "Cancelado"); return true; }
+  if (!meta || got.length !== n) throw new Error(`el codificador dio ${got.length} de ${n} cuadros`);
+  // los cuadros pueden salir en orden de decodificación: dts = tiempos ordenados, ctts = la diferencia
+  const t90 = q => Math.round(q.p * 9 / 100), P = got.map(t90), D = [...P].sort((a, b) => a - b), last = Math.round(90000 / fps);
+  const V = { v: true, ts: 90000, w, h, data: got.map(q => q.b), s: got.map((q, i) => ({ z: q.b.length, k: q.k, d: i < n - 1 ? D[i + 1] - D[i] : last, o: P[i] - D[i] })) };
+  V.dur = V.s.reduce((a, q) => a + q.d, 0);
+  const dsc = meta.description, cfgB = new Uint8Array(dsc instanceof ArrayBuffer ? dsc : dsc.buffer.slice(dsc.byteOffset, dsc.byteOffset + dsc.byteLength));
+  V.entry = kind === "h265" ? mp4mux.video("hvc1", w, h, "hvcC", cfgB) : mp4mux.video("avc1", w, h, "avcC", cfgB);
+  xProg(1, "Guardando…");
+  const blob = mp4mux(aud ? [V, aud] : [V]);
+  xDone(blob, "mp4");
+  return true;
 }
 async function exportMp4(k) {
   const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
