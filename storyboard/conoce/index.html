@@ -148,6 +148,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 main>section{position:relative;padding:80px 0 120px;background:var(--card);border-radius:40px 40px 0 0;margin-top:-40px}
 main>section:is(:nth-of-type(2),:nth-of-type(7),:nth-of-type(9)){background:var(--arena);--tint:#fffdf8}
 main>section:is(:nth-of-type(4),:nth-of-type(5),:nth-of-type(6)){border-radius:0;margin-top:0;padding-top:24px}main>section:is(:nth-of-type(3),:nth-of-type(4),:nth-of-type(5)){padding-bottom:40px}
+main>section>.duo+.duo{margin-top:72px}
 main>section:last-of-type{padding-bottom:72px}footer{background:var(--arena)}footer .wrap{border-top:1px solid #ddd2bf;padding-top:28px}footer{border:0;padding-top:0}
 .toy{border:0;background:none;box-shadow:none;border-radius:0;overflow:visible}.toy canvas{background:var(--tint);border-radius:20px}.toy .t{border:0;padding:14px 4px 10px}
 .f{border-top:0;padding:10px 0 22px}
@@ -220,8 +221,8 @@ h1,h2,.say h1,.f h3,.duo h3,.say .m,.say .m b{font-weight:500}h1 em,h2 em,h2 .u,
   <h3 class="grp"><span lang="es">Animar</span><span lang="en">Animate</span></h3>
   <div class="toys">
     <div class="toy"><canvas id="to"></canvas><div class="t"><h3><span lang="es">Papel cebolla</span><span lang="en">Onion skin</span></h3><p><span lang="es">Ves el dibujo anterior, tenue, para dibujar el siguiente.</span><span lang="en">See the previous drawing, faintly, so you can draw the next one.</span></p><div class="row"><button id="toB" class="on"><span lang="es">Cebolla encendida</span><span lang="en">Onion skin on</span></button></div></div></div>
-    <div class="toy"><canvas id="tc"></canvas><div class="t"><h3><span lang="es">Curvas de movimiento</span><span lang="en">Motion curves</span></h3><p><span lang="es">Dos keyframes y la app hace el resto. La curva cambia cómo arranca y cómo llega.</span><span lang="en">Two keyframes and the app does the rest. The curve changes how it starts and lands.</span></p><div class="row"><button data-ez="lin"><span lang="es">Lineal</span><span lang="en">Linear</span></button><button data-ez="io" class="on"><span lang="es">Suave</span><span lang="en">Smooth</span></button><button data-ez="back"><span lang="es">Con impulso</span><span lang="en">Overshoot</span></button><button data-ez="bounce"><span lang="es">Rebote</span><span lang="en">Bounce</span></button></div></div></div>
-    <div class="toy"><canvas id="tw"></canvas><div class="t"><h3><span lang="es">Línea temblorosa</span><span lang="en">Wiggly line</span></h3><p><span lang="es">Un temblor de dibujo a mano para lo que quieras, sin redibujar nada.</span><span lang="en">A hand-drawn wobble for anything you like, without redrawing.</span></p><div class="row"><label class="sl"><span lang="es">Temblor</span><span lang="en">Wobble</span> <input type="range" id="twA" min="0" max="10" value="4"></label></div></div></div>
+    <div class="toy"><canvas id="tc"></canvas><div class="t"><h3><span lang="es">Curvas de movimiento</span><span lang="en">Motion curves</span></h3><p><span lang="es">Dos keyframes y la app hace el resto. La curva cambia cómo arranca y cómo llega.</span><span lang="en">Two keyframes and the app does the rest. The curve changes how it starts and lands.</span></p><div class="row"><button data-ez="lin"><span lang="es">Lineal</span><span lang="en">Linear</span></button><button data-ez="io" class="on"><span lang="es">Suave</span><span lang="en">Smooth</span></button><button data-ez="back"><span lang="es">Con impulso</span><span lang="en">Overshoot</span></button><button data-ez="hold">Hold</button><button data-ez="bounce"><span lang="es">Rebote</span><span lang="en">Bounce</span></button></div></div></div>
+    <div class="toy"><canvas id="tw"></canvas><div class="t"><h3><span lang="es">Efectos de capa</span><span lang="en">Layer effects</span></h3><p><span lang="es">Contorno, resplandor, sombra, relieve o temblor sobre el mismo dibujo, sin tocarlo.</span><span lang="en">Outline, glow, shadow, bevel or wobble on the same drawing, without touching it.</span></p><div class="row"><button data-fx="Pegatina" class="on"><span lang="es">Pegatina</span><span lang="en">Sticker</span></button><button data-fx="Neón"><span lang="es">Neón</span><span lang="en">Neon</span></button><button data-fx="Dorado"><span lang="es">Dorado</span><span lang="en">Gold</span></button><button data-fx="Cómic"><span lang="es">Cómic</span><span lang="en">Comic</span></button><label class="sl"><span lang="es">Temblor</span><span lang="en">Wobble</span> <input type="range" id="twA" min="0" max="10" value="3"></label></div></div></div>
     <div class="toy"><canvas id="tk"></canvas><div class="t"><h3><span lang="es">Cámara con profundidad</span><span lang="en">Camera with depth</span></h3><p><span lang="es">Avanza la cámara: lo cercano crece más rápido que el fondo. Arrastra para mirar de lado.</span><span lang="en">Move the camera in: what's near grows faster than the background. Drag to look sideways.</span></p><div class="row"><label class="sl"><span lang="es">Avanzar</span><span lang="en">Move in</span> <input type="range" id="tkA" min="0" max="100" value="0"></label><button id="tk3"><span lang="es">Vista 3D</span><span lang="en">3D view</span></button></div></div></div>
   </div>
 </div></section>
@@ -230,17 +231,17 @@ h1,h2,.say h1,.f h3,.duo h3,.say .m,.say .m b{font-weight:500}h1 em,h2 em,h2 .u,
   <h2><span lang="es">Y <em>todo lo demás</em></span><span lang="en">And <em>everything else</em></span></h2>
   <div class="feats">
     <div class="f"><h3><i>✎</i><span lang="es">Se siente a lápiz</span><span lang="en">Feels like a pencil</span></h3>
-      <p lang="es">Presión e inclinación del Pencil, 10 pinceles (tinta, lápiz, grafito, carboncillo, marcador, aerógrafo, relleno…) y papeles con grano. Cubeta, licuar, cuentagotas y un borrador que limpia hasta el cruce.</p>
-      <p lang="en">Pencil pressure and tilt, 10 brushes (ink, pencil, graphite, charcoal, marker, airbrush, fill…) and papers with grain. Bucket fill, liquify, eyedropper and an eraser that cleans up to the crossing.</p></div>
+      <p lang="es">Presión e inclinación del Pencil, 18 pinceles ordenados por material (lápiz, tinta, fibrón, acuarela, acrílico, aire) y papeles con grano. Cubeta, licuar, cuentagotas y un borrador que limpia hasta el cruce.</p>
+      <p lang="en">Pencil pressure and tilt, 18 brushes sorted by material (pencil, ink, marker, watercolor, acrylic, air) and papers with grain. Bucket fill, liquify, eyedropper and an eraser that cleans up to the crossing.</p></div>
     <div class="f"><h3><i>◐</i><span lang="es">Cuadro a cuadro</span><span lang="en">Frame by frame</span></h3>
       <p lang="es">Papel cebolla, animación a unos o a doses, dibujos que se crean solos al pasar de fotograma, bucle y rango. Duplica, copia y mueve dibujos en la línea de tiempo.</p>
       <p lang="en">Onion skin, animating on ones or twos, new drawings created as you move to the next frame, loop and range. Duplicate, copy and move drawings on the timeline.</p></div>
     <div class="f"><h3><i>▤</i><span lang="es">Capas de verdad</span><span lang="en">Real layers</span></h3>
-      <p lang="es">Grupos, máscaras y recortes, capas que siguen a otras, opacidad y una «línea temblorosa» que da vida al trazo.</p>
-      <p lang="en">Groups, masks and clipping, layers that follow other layers, opacity and a “wiggly line” that brings strokes to life.</p></div>
+      <p lang="es">Grupos, máscaras y recortes, capas que siguen a otras, opacidad y diez efectos que puedes combinar, animar y copiar de una capa a otra.</p>
+      <p lang="en">Groups, masks and clipping, layers that follow other layers, opacity and ten effects you can combine, animate and copy from one layer to another.</p></div>
     <div class="f"><h3><i>⤳</i><span lang="es">Movimiento y cámara</span><span lang="en">Motion and camera</span></h3>
-      <p lang="es">Anima posición, giro y escala con keyframes, curvas y trayectorias. La cámara hace zoom, paneos, giros y foco, y la vista 3D separa las capas para el parallax.</p>
-      <p lang="en">Animate position, rotation and scale with keyframes, curves and paths. The camera zooms, pans, rotates and focuses, and the 3D view spreads layers apart for parallax.</p></div>
+      <p lang="es">Anima posición, giro y escala con keyframes, curvas y trayectorias. Mantén pulsado un keyframe para que llegue suave, salga suave o se quede quieto (Hold). La cámara hace zoom, paneos, giros y foco, y la vista 3D separa las capas para el parallax.</p>
+      <p lang="en">Animate position, rotation and scale with keyframes, curves and paths. Press and hold a keyframe to ease in, ease out or stay still (Hold). The camera zooms, pans, rotates and focuses, and the 3D view spreads layers apart for parallax.</p></div>
     <div class="f"><h3><i>♪</i><span lang="es">Sonido</span><span lang="en">Sound</span></h3>
       <p lang="es">Graba tu voz con cuenta atrás, importa música, corta clips y haz fundidos. En el inicio, notas de voz para guardar ideas.</p>
       <p lang="en">Record your voice with a countdown, import music, cut clips and fade them. At home, voice notes to keep ideas.</p></div>
@@ -259,7 +260,31 @@ h1,h2,.say h1,.f h3,.duo h3,.say .m,.say .m b{font-weight:500}h1 em,h2 em,h2 .u,
   </div>
 </div></section>
 
-<section><div class="wrap duo">
+<section><div class="wrap duo" id="materiales">
+  <div>
+    <h3><span lang="es">Cada pincel se porta como su material</span><span lang="en">Every brush behaves like its material</span></h3>
+    <p lang="es">La tinta cubre y el pincel-pluma se seca al final del trazo. Los fibrones se oscurecen donde se cruzan. La aguada se funde mientras está mojada y deja borde al secar. El acrílico tapa lo de abajo, también lo oscuro.</p>
+    <p lang="en">Ink covers, and the brush pen runs dry at the end of a stroke. Markers get darker where they cross. Washes blend while wet and leave an edge as they dry. Acrylic covers what's underneath, even dark colors.</p>
+  </div>
+  <img class="shot" src="img/pinceles.webp" loading="lazy" width="1600" height="900" alt="Trazos hechos en la app con tinta, fibrones, acuarela y acrílico">
+</div>
+<div class="wrap duo rev" id="efectos">
+  <div>
+    <h3><span lang="es">Efectos que también se animan</span><span lang="en">Effects you can animate too</span></h3>
+    <p lang="es">Sombra, resplandor, contorno, degradado, relieve… Diez efectos como los estilos de capa de un editor de fotos, más el temblor. Pon un keyframe, cambia un ajuste más adelante y la app hace el camino.</p>
+    <p lang="en">Shadow, glow, outline, gradient, bevel… Ten effects like a photo editor's layer styles, plus the wobble. Set a keyframe, change a setting further along, and the app fills in the rest.</p>
+  </div>
+  <img class="shot" src="img/ipad-efectos.webp" loading="lazy" width="1600" height="1118" alt="Panel de efectos con keyframes en la línea de tiempo">
+</div>
+<div class="wrap duo" id="tuyo">
+  <div>
+    <h3><span lang="es">Haz tuyo cada pincel</span><span lang="en">Make every brush yours</span></h3>
+    <p lang="es">Más vetas, menos borde, la punta más ancha: cada pincel tiene sus ajustes y una muestra que cambia mientras los mueves. Tus pinceles favoritos, arriba del panel. Y si un efecto te gusta, guárdalo como estilo y úsalo en cualquier escena.</p>
+    <p lang="en">More streaks, a softer edge, a wider tip: each brush has its own settings and a sample that changes as you move them. Your favorite brushes on top of the panel. And when you like an effect, save it as a style and use it in any scene.</p>
+  </div>
+  <img class="shot" src="img/ipad-ajustes.webp" loading="lazy" width="1600" height="1118" alt="Ajustes de un pincel acrílico, con su muestra grande y lo que se pintó con él">
+</div>
+<div class="wrap duo rev">
   <div>
     <h3><span lang="es">Tus proyectos, de un vistazo</span><span lang="en">Your projects at a glance</span></h3>
     <p lang="es">Cada proyecto guarda sus escenas, styleframes, imágenes, videos y notas de voz. Toca ▶ para ver una escena sin riesgo de cambiarla, o «Seguir donde lo dejaste» para volver a dibujar.</p>
@@ -268,7 +293,7 @@ h1,h2,.say h1,.f h3,.duo h3,.say .m,.say .m b{font-weight:500}h1 em,h2 em,h2 .u,
   <img class="shot" src="img/ipad-inicio.webp" loading="lazy" width="1600" height="1118" alt="Pantalla de inicio con un proyecto, sus escenas y un styleframe">
 </div></section>
 
-<section><div class="wrap duo rev">
+<section><div class="wrap duo">
   <div>
     <h3><span lang="es">Profundidad con la vista 3D</span><span lang="en">Depth with the 3D view</span></h3>
     <p lang="es">Separa las capas y la cámara las ve con parallax: el fondo se mueve menos que lo que está cerca. Arrastra una capa para acercarla o alejarla.</p>
@@ -277,7 +302,7 @@ h1,h2,.say h1,.f h3,.duo h3,.say .m,.say .m b{font-weight:500}h1 em,h2 em,h2 .u,
   <img class="shot" src="img/ipad-3d.webp" loading="lazy" width="1600" height="1118" alt="Vista 3D: el fondo y la pelota en planos separados delante de la cámara">
 </div></section>
 
-<section><div class="wrap duo">
+<section><div class="wrap duo rev">
   <div>
     <h3><span lang="es">También en el iPhone</span><span lang="en">On iPhone too</span></h3>
     <p lang="es">La interfaz se pliega para caber en la pantalla: lo que no cabe va al menú ⋯ y la línea de tiempo se abre cuando la necesitas. Perfecta para bocetos rápidos.</p>
@@ -337,6 +362,7 @@ h1,h2,.say h1,.f h3,.duo h3,.say .m,.say .m b{font-weight:500}h1 em,h2 em,h2 .u,
   <a href="../"><span lang="es">Abrir la app</span><span lang="en">Open the app</span></a>
 </div></footer>
 
+<script src="fx.js"></script>
 <script>
 const $ = s => document.querySelector(s), RM = matchMedia("(prefers-reduced-motion: reduce)").matches, R = document.documentElement;
 const T = (es, en) => R.dataset.l === "en" ? en : es, LL = (es, en) => `<span lang="es">${es}</span><span lang="en">${en}</span>`;
@@ -530,6 +556,7 @@ function drawOnion() { const C = fit($("#to")); if (!C) return; const { x, w, h 
 let ez = "io";
 const EZ = { lin: t => t, io: t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
   back: t => { const c = 1.7, c3 = c + 1; return 1 + c3 * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
+  hold: t => t < 1 ? 0 : 1,
   bounce: t => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + .75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + .9375; return n * (t -= 2.625 / d) * t + .984375; } };
 document.querySelectorAll("[data-ez]").forEach(b => b.addEventListener("click", () => { ez = b.dataset.ez; document.querySelectorAll("[data-ez]").forEach(x => x.classList.toggle("on", x === b)); }));
 function drawCurve(now) {
@@ -547,17 +574,21 @@ function drawCurve(now) {
   x.fillStyle = "#857e73"; x.font = "12px Figtree,system-ui"; x.fillText("keyframe", A - 18, 178); x.textAlign = "right"; x.fillText("keyframe", B + 18, 178); x.textAlign = "start";
 }
 
-// ---- 7) wiggle ----
+// ---- 7) efectos: el motor es el de la app (fx.js) ----
+let fxS = "Pegatina", fxK = "";
+document.querySelectorAll("[data-fx]").forEach(b => b.addEventListener("click", () => { fxS = b.dataset.fx; document.querySelectorAll("[data-fx]").forEach(x => x.classList.toggle("on", x === b)); }));
 function drawWiggle(now) {
-  const C = fit($("#tw")); if (!C) return; const { x, w, h } = C, a = +$("#twA").value, f = RM ? 0 : Math.floor(now / 1000 * 8), word = T("¡Hola!", "Hello!");
-  x.clearRect(0, 0, w, h); x.font = "64px ui-serif,Georgia,serif"; x.fillStyle = "#1d1b18"; x.textBaseline = "middle";
-  const tw = x.measureText(word).width; let px = (w - tw) / 2;
-  for (let i = 0; i < word.length; i++) { const ch = word[i], cw = x.measureText(ch).width, dx = (hash(f * 13 + i) - .5) * a * 1.6, dy = (hash(f * 7 + i * 3) - .5) * a * 1.6, r = (hash(f * 5 + i) - .5) * a * .035;
-    x.save(); x.translate(px + cw / 2 + dx, h / 2 - 10 + dy); x.rotate(r); x.fillText(ch, -cw / 2, 0); x.restore(); px += cw; }
-  x.textBaseline = "alphabetic";
-  // una estrella dibujada que también tiembla
-  const st = []; for (let i = 0; i <= 10; i++) { const ang = -Math.PI / 2 + i / 10 * Math.PI * 2, r = i % 2 ? 9 : 20; st.push([w * .83 + Math.cos(ang) * r + (hash(f * 3 + i) - .5) * a * .9, 40 + Math.sin(ang) * r + (hash(f * 11 + i) - .5) * a * .9, .7]); }
-  ink(x, st, 3, "#ff6a2b");
+  const C = fit($("#tw")); if (!C || typeof LFX === "undefined") return; const { x, w, h } = C, a = +$("#twA").value, f = RM || !a ? 0 : Math.floor(now / 1000 * 8), k = [w, h, f, a, fxS, R.dataset.l, x.canvas.width].join(); if (k === fxK) return; fxK = k;
+  const d = x.canvas.width / w, t = LFX.take(x.canvas.width, x.canvas.height), c = t.getContext("2d"), j = (n, z = 1) => (hash(f * 13 + n) - .5) * a * .7 * z, F = lfWith(LF_P[fxS]);
+  c.setTransform(d, 0, 0, d, 0, 0); c.translate(w / 2 - 20, h / 2); const z = Math.min(1.15, w / 300); c.scale(z, z);
+  // un pez: cuerpo, cola, aleta y ojo
+  const oval = (cx, cy, rx, ry, n0) => Array.from({ length: 12 }, (_, i) => { const q = i / 12 * Math.PI * 2; return [cx + Math.cos(q) * rx * 1.035 + j(n0 + i), cy + Math.sin(q) * ry * 1.035 + j(n0 + 40 + i)]; });
+  const blob = (P, col) => { const m = i => { const a = P[i % P.length], b = P[(i + 1) % P.length]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }; c.fillStyle = col; c.beginPath(); c.moveTo(...m(0)); for (let i = 1; i <= P.length; i++) c.quadraticCurveTo(...P[i % P.length], ...m(i)); c.fill(); };
+  const fill = (P, col) => { c.fillStyle = col; c.beginPath(); P.forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.closePath(); c.fill(); };
+  fill([[58 + j(1), j(2)], [108 + j(3), -44 + j(4)], [96 + j(5), j(6)], [108 + j(7), 44 + j(8)]], "#e0533d"); blob(oval(0, 0, 74, 46, 10), "#ff8a4d"); fill([[-6 + j(90), -40 + j(91)], [22 + j(92), -66 + j(93)], [38 + j(94), -34 + j(95)]], "#e0533d");
+  fill([[6 + j(96), 4 + j(97)], [40 + j(98), 20 + j(99)], [8 + j(89), 30 + j(88)]], "#e0533d"); blob(oval(-38, -12, 11, 12, 120), "#fffdf8"); blob(oval(-40, -11, 5, 6, 170), "#1d1b18"); c.setTransform(1, 0, 0, 1, 0, 0);
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = LF_P[fxS].bg ? "#1b1830" : getComputedStyle(R).getPropertyValue("--tint") || "#f4eee2"; x.clearRect(0, 0, t.width, t.height); if (LF_P[fxS].bg) x.fillRect(0, 0, t.width, t.height); x.restore();
+  LFX.draw(x, t, F, d * z * .62); LFX.give(t);
 }
 
 // ---- 8) cámara con profundidad ----

@@ -89,11 +89,17 @@ button.title:hover{background:var(--p2)}
 .pop.open{display:block}
 .pop h3{margin:2px 0 10px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);font-weight:600}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.bfam{grid-column:1/-1;margin:8px 0 0;font-size:12px;font-weight:600;color:var(--ink)}.bfam:first-child{margin-top:0}.bfam small{font-weight:400;font-size:12px;color:var(--dim);margin-left:6px}
 .bc{background:var(--p2);border:2px solid transparent;border-radius:12px;padding:6px 8px 7px;text-align:left}
 .bc.on{border-color:var(--acc)}
 .bc canvas{width:100%;height:36px;display:block}
 .bc div{font-size:12px;color:var(--dim);margin-top:2px}
 .bc.on div{color:var(--ink)}
+.bw{position:relative;min-width:0}.bw .bc{width:100%;height:100%;display:block}.bw .bc div{padding-right:26px}.bw.own .bc div::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-left:6px;vertical-align:1px}
+.bfv{position:absolute;right:0;bottom:0;width:40px;height:40px;display:grid;place-items:end;padding:0 8px 8px 0;color:var(--dim)}.bfv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}.bfv[aria-pressed=true]{color:var(--acc)}.bfv[aria-pressed=true] svg{fill:currentColor}
+#brSeR[hidden]{display:none}#brFav{display:contents}#brSet{width:100%;height:44px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;text-align:left}#brSet span{overflow:hidden;text-overflow:ellipsis}#brSet b{font-size:18px;font-weight:400;color:var(--dim)}
+.brh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.brh .tb{width:44px;height:44px;padding:0;font-size:22px}.brh b{font-size:15px;font-weight:600}
+#brDemo{width:100%;height:96px;display:block;background:var(--p2);border-radius:var(--r-sm);margin-bottom:12px;clear:both;position:sticky;top:-6px;z-index:2}
 .row{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;align-items:center;gap:10px;margin:10px 0;font-size:13px;color:var(--dim)}
 .row output{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}
@@ -181,6 +187,9 @@ body.clean .selbar,body.home .selbar{display:none}
 #pXf{width:340px;max-height:calc(100dvh - var(--tlh,0px) - 96px);overflow-y:auto;overscroll-behavior:contain}
 #pXf .row{grid-template-columns:84px minmax(0,1fr) 52px}
 #pXf .btnrow .tb{height:40px;font-size:12px}
+.pvw{display:flex;gap:10px;align-items:stretch;margin:4px 0 6px}#fPivG{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:2px;background:var(--p2);border-radius:var(--r-sm);padding:2px;flex:none}
+.pvb{display:grid;place-items:center;border-radius:8px}.pvb i{width:9px;height:9px;border-radius:50%;border:2px solid var(--dim)}.pvb.on i{background:var(--acc);border-color:var(--acc)}
+#fPivMv{flex:1;height:auto;min-height:44px;white-space:normal;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;line-height:1.2;padding:8px 12px}#fPivMv small{font-size:11px;color:var(--dim)}#fPivMv[aria-pressed=true]{background:var(--acc);color:var(--onacc)}#fPivMv[aria-pressed=true] small{color:inherit;opacity:.85}
 .curve{margin:8px 0 4px;background:var(--curve);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .curve canvas{width:100%;height:170px;display:block;touch-action:none;cursor:pointer}
 .curve.off{opacity:.45;pointer-events:none}
@@ -384,6 +393,16 @@ body.home .kbar,body.clean .kbar{display:none}
 #pExport .row{grid-template-columns:64px minmax(0,1fr) 0}
 .xprog{height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin:12px 0 4px;overflow:hidden}
 .xprog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#pFx{width:320px;max-height:calc(100vh - var(--tlh,0px) - 90px)}
+#fxPre{display:grid;grid-auto-flow:column;grid-auto-columns:88px;gap:6px;margin:0 -14px 8px;padding:0 14px;overflow-x:auto;scrollbar-width:none;clear:both;overscroll-behavior-x:contain}#fxPre::-webkit-scrollbar{display:none}
+#fxPre button{background:var(--p2);border-radius:var(--r-sm);padding:4px 4px 6px;font-size:12px;color:var(--ink);line-height:1.2;min-height:44px}#fxPre canvas{width:100%;display:block;border-radius:6px;margin-bottom:4px}
+.fxi{border-radius:var(--r-sm)}.fxi.open{background:var(--p2);padding-bottom:6px;margin-bottom:4px}.fxh{display:grid;grid-template-columns:minmax(0,1fr) 40px 50px;gap:4px;align-items:center;min-height:44px;padding:0 8px}
+.fxh>button:first-child{height:44px;text-align:left;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fxi.act .fxh>button:first-child{font-weight:600}
+.fxh i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}.fxh i:empty[hidden]{display:none}#fxCp{margin:0 0 10px}#fxCopy,#fxSave{flex:none!important;padding:0 12px!important}.fxmy{position:relative;display:grid}#fxPre .fxmy [data-x]{position:absolute;top:0;right:0;width:40px;min-height:40px;padding:4px;background:none;display:grid;place-items:start end}.fxmy [data-x] i{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:600 11px/22px system-ui;text-align:center}#fxPre .fxmy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fxCp .tb{flex:1;overflow:hidden;text-overflow:ellipsis;min-width:0}.fxd{width:40px;height:44px;display:grid;place-items:center}.fxd::before{content:"";width:11px;height:11px;rotate:45deg;border:2px solid var(--dim);border-radius:2px;opacity:.6}.fxd.an::before{border-color:var(--acc);opacity:1}.fxd.here::before{background:var(--acc)}#fxFillR{grid-template-columns:76px minmax(0,1fr) 42px 40px}.fxn{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;margin-top:6px}.fxn button,.fxf button{height:40px;border-radius:var(--r-sm);background:var(--panel);color:var(--ink);font-size:13px}.fxf{display:flex;gap:6px;margin-top:6px}.fxf button{flex:1;padding:0 6px}.fxb{padding:0 10px}.fxb .row{margin:4px 0;min-height:40px;grid-template-columns:92px minmax(0,1fr) 42px}.fxb select{background:var(--panel);width:100%}.fxb input[type=color]{width:52px;height:32px;border:0;padding:0;background:none}
+.fxb input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}.lb.fxk{width:28px;font-size:12px;font-weight:600;color:var(--acc)}
+.ktr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}.ktr[hidden]{display:none}.ktr button{height:40px;border-radius:var(--r-sm);background:var(--p2);color:var(--dim);display:grid;place-items:center}.fxi.open .ktr button{background:var(--panel)}.ktr button.on,.fxi.open .ktr button.on{background:var(--acc);color:var(--onacc)}.ktr small{grid-column:1/-1;font-size:12px;color:var(--dim);text-align:center}
+#kbKt .ktr{display:flex;gap:2px;margin:0 4px}#kbKt .ktr[hidden]{display:none}#kbKt button{width:40px}.kbar{max-width:calc(100% - 16px);width:max-content;flex-wrap:wrap;justify-content:center}
+#kMenu{position:fixed;z-index:30;background:var(--panel);border-radius:var(--r);box-shadow:0 12px 40px var(--shadow);padding:6px;width:212px}#kMenu[hidden]{display:none}#kMenu button{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;border-radius:var(--r-sm);font-size:14px;color:var(--ink);text-align:left}#kMenu button.on{background:var(--sel);color:var(--acc);font-weight:600}#kMenu .danger{color:var(--danger);padding-left:42px}
 #lPcBox .row,#lWgBox .row{grid-template-columns:76px minmax(0,1fr) 56px}
 #pLayer{max-height:calc(100vh - var(--tlh,0px) - 90px);overflow-y:auto}
 #lClip.on,#lMk.on,#lMki.on{background:var(--acc);color:var(--onacc)}
@@ -603,12 +622,23 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
 </div>
 
 <div class="pop" id="pBrushes">
-  <h3>Pinceles</h3>
-  <div class="grid" id="brushGrid"></div>
-  <h3>Trazo</h3>
-  <div class="row"><span>Estabilizador</span><input type="range" id="smooth" min="0" max="0.85" step="0.05"><output id="oSmooth"></output></div>
-  <div class="row"><span>Curva de presión</span><input type="range" id="sens" min="0.4" max="2.5" step="0.05"><output id="oSens"></output></div>
-  <button class="tog" id="penOnly"><span>Solo el Pencil dibuja<small>Los dedos mueven, hacen zoom y deshacen</small></span><span class="sw" id="penSw"></span></button>
+  <div id="brL">
+    <h3>Pinceles</h3>
+    <button class="tb" id="brSet"><span></span><b aria-hidden="true">›</b></button>
+    <div class="grid" id="brushGrid"></div>
+    <button class="tog" id="penOnly"><span>Solo el Pencil dibuja<small>Los dedos mueven, hacen zoom y deshacen</small></span><span class="sw" id="penSw"></span></button>
+  </div>
+  <div id="brE" hidden>
+    <div class="brh"><button class="tb" id="brBack" aria-label="Volver a los pinceles">‹</button><b id="brN"></b></div>
+    <canvas id="brDemo" width="604" height="192" role="img" aria-label="Muestra del pincel con estos ajustes"></canvas>
+    <div class="row"><span>Tamaño</span><input type="range" id="brSz" min="0" max="1" step="0.005" aria-label="Tamaño"><output></output></div>
+    <div class="row"><span>Opacidad</span><input type="range" id="brOp" min="0.03" max="1" step="0.01" aria-label="Opacidad"><output></output></div>
+    <div class="row"><span>Estabilizador</span><input type="range" id="smooth" min="0" max="0.85" step="0.05" aria-label="Estabilizador"><output id="oSmooth"></output></div>
+    <div class="row" id="brSeR"><span>Curva de presión</span><input type="range" id="sens" min="0.4" max="2.5" step="0.05" aria-label="Curva de presión"><output id="oSens"></output></div>
+    <div id="brP"></div>
+    <div class="btnrow"><button class="tb" id="brReset">Como venía de fábrica</button></div>
+    <p class="note">Cambia solo este pincel y lo que dibujes desde ahora.</p>
+  </div>
 </div>
 
 <div class="pop" id="pProj">
@@ -630,12 +660,14 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
   <p class="note">Se guarda solo en este dispositivo. Para una copia de seguridad, usa «Guardar…» en la pantalla del proyecto: como archivo .zip o en GitHub.</p>
 </div>
 
+<div id="kMenu" role="menu" aria-label="Tipo de keyframe" hidden></div>
 <div class="kbar" id="kBar">
   <span id="kCount">0</span>
   <button class="tb" id="kbDup" title="Duplicar a continuación">Duplicar</button>
   <button class="tb" id="kbCopy">Copiar</button>
   <button class="tb" id="kbPaste" title="Pegar donde está el cabezal">Pegar</button>
   <button class="tb danger" id="kbDel">Borrar</button>
+  <div id="kbKt"></div>
   <select id="kbEase" title="Curva de los keyframes de movimiento y cámara"></select>
   <button class="tb" id="kbShrink" title="Juntar: menos tiempo entre ellos">⇥⇤</button>
   <button class="tb" id="kbGrow" title="Separar: más tiempo entre ellos">⇤⇥</button>
@@ -732,7 +764,8 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
   <div class="row"><span>Opacidad</span><input type="range" id="lOp" min="0" max="1" step="0.05"><output id="oLOp"></output></div>
   <div class="row" id="lDpRow" title="Parallax con la cámara: 0 se queda fija al cuadro, menos de 100 % es fondo lejano, más de 100 % es primer plano"><span>Profundidad</span><input type="range" id="lDp" min="0" max="2" step="0.05"><output id="oLDp"></output></div>
   <div class="btnrow"><button class="tb" id="lUp">Subir</button><button class="tb" id="lDown">Bajar</button><button class="tb danger" id="lDel">Borrar capa</button></div>
-  <div class="btnrow"><button class="tb" id="lXf">Movimiento…</button><button class="tb" id="lUngroup">Desagrupar</button></div>
+  <div class="btnrow"><button class="tb" id="lXf">Movimiento…</button><button class="tb" id="lFxB">Efectos…</button></div>
+  <div class="btnrow"><button class="tb" id="lFxC">Copiar efectos</button><button class="tb" id="lFxP">Pegar efectos</button><button class="tb" id="lUngroup">Desagrupar</button></div>
   <div class="btnrow"><button class="tb" id="lGrp" title="Mete esta capa y la de abajo en un grupo (o esta en el grupo de abajo)">📁 Agrupar con la de abajo</button><button class="tb" id="lOut">Sacar del grupo</button></div>
   <div class="row" id="lParRow" title="La capa sigue el movimiento, giro y escala de otra capa"><span>Sigue a</span><select id="lPar"></select><output></output></div>
   <div id="lMaskBox" class="sec">
@@ -740,13 +773,6 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
     <div class="btnrow"><button class="tb" id="lClip" title="Esta capa solo se ve donde hay dibujo en la capa de abajo">↳ Recortar a la de abajo</button></div>
     <div class="btnrow"><button class="tb" id="lMk" title="Esta capa no se ve: solo decide dónde se ven las capas recortadas a ella">◐ Usar como máscara</button><button class="tb" id="lMki" title="Las capas recortadas se ven fuera del dibujo de la máscara en vez de dentro">Invertir</button></div>
     <p class="note" id="lMaskNote"></p>
-  </div>
-  <div id="lWgBox" class="sec">
-    <h3 style="margin-top:14px">Línea temblorosa</h3>
-    <div class="row"><span>Estilo</span><select id="lWgT"><option value="">Ondulado</option><option value="r">Redibujado (fino)</option></select><output></output></div>
-    <div class="row"><span>Intensidad</span><input type="range" id="lWgA" min="0" max="20" step="0.25"><output id="oLWgA"></output></div>
-    <div class="row"><span>Cambia cada</span><select id="lWgN"><option value="1">1 frame</option><option value="2">2 frames</option><option value="3">3 frames</option><option value="4">4 frames</option><option value="6">6 frames</option><option value="8">8 frames</option></select><output></output></div>
-    <div class="row"><span>Ondulación</span><input type="range" id="lWgW" min="4" max="300" step="1"><output id="oLWgW"></output></div>
   </div>
   <div id="lMvBox">
     <h3 style="margin-top:14px">Video</h3>
@@ -761,6 +787,19 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
     <div class="row"><span>Velocidad</span><select id="lPcSp"><option value="0.25">×0.25</option><option value="0.5">×0.5</option><option value="0.75">×0.75</option><option value="1">×1 (normal)</option><option value="1.5">×1.5</option><option value="2">×2</option><option value="3">×3</option></select><output></output></div>
     <div class="btnrow"><button class="tb" id="lPcLoop">En bucle</button><button class="tb" id="lPcOpen">Abrir elemento</button></div>
     <p class="note" id="lPcNote"></p>
+  </div>
+</div>
+
+<div class="pop low" id="pFx">
+  <h3 id="fxH">Efectos</h3>
+  <div class="btnrow" id="fxCp"><button class="tb" id="fxCopy">Copiar</button><button class="tb" id="fxPaste">Pegar</button><button class="tb" id="fxSave">Guardar estilo</button></div>
+  <div id="fxPre" role="group" aria-label="Estilos listos"></div>
+  <div id="fxList"></div>
+  <div id="lWgBox">
+    <div class="row"><span>Estilo</span><select id="lWgT"><option value="">Ondulado</option><option value="r">Redibujado (fino)</option></select><output></output></div>
+    <div class="row"><span>Intensidad</span><input type="range" id="lWgA" min="0" max="20" step="0.25"><output id="oLWgA"></output></div>
+    <div class="row"><span>Cambia cada</span><select id="lWgN"><option value="1">1 frame</option><option value="2">2 frames</option><option value="3">3 frames</option><option value="4">4 frames</option><option value="6">6 frames</option><option value="8">8 frames</option></select><output></output></div>
+    <div class="row"><span>Ondulación</span><input type="range" id="lWgW" min="4" max="300" step="1"><output id="oLWgW"></output></div>
   </div>
 </div>
 
@@ -815,6 +854,7 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
   <div class="row"><span>Zoom</span><input type="range" id="cZ" min="10" max="800" step="1"><output id="oCZ"></output></div>
   <div class="row"><span>Giro</span><input type="range" id="cR" min="-180" max="180" step="1"><output id="oCR"></output></div>
   <div class="row" title="Mueve la cámara hacia dentro de la escena: lo cercano crece más rápido que el fondo, y lo que la cámara atraviesa desaparece"><span>Avanzar</span><input type="range" id="cD" min="-200" max="90" step="1"><output id="oCD"></output></div>
+  <div id="cKt"></div>
   <div class="row"><span>Curva</span><select id="cE"></select><output></output></div>
   <div class="sec"><h3 style="margin-top:14px">Foco y profundidad</h3>
   <div class="row" title="Qué profundidad queda nítida. Anímalo con keyframes para cambiar el foco de un plano a otro"><span>Foco</span><input type="range" id="cF" min="5" max="300" step="5"><output id="oCF"></output></div>
@@ -861,13 +901,20 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
   <div class="row"><span>Giro</span><input type="range" id="fR" min="-720" max="720" step="1"><output id="oFR"></output></div>
   <div class="row"><span>Ancho</span><input type="range" id="fSX" min="5" max="400" step="1"><output id="oFSX"></output></div>
   <div class="row"><span>Alto</span><input type="range" id="fSY" min="5" max="400" step="1"><output id="oFSY"></output></div>
-  <div class="btnrow"><button class="tb" id="fLock">Mantener proporción</button><button class="tb" id="fPivot">Pivote al centro</button></div>
+  <div class="btnrow"><button class="tb" id="fLock">Mantener proporción</button></div>
+  <div class="sec" id="fPivS"><h3 class="ph">Pivote</h3>
+  <div class="pvw"><div id="fPivG" role="group" aria-label="Poner el pivote"><button class="pvb" data-pv="0" aria-label="Pivote arriba a la izquierda"><i></i></button><button class="pvb" data-pv="1" aria-label="Pivote arriba"><i></i></button><button class="pvb" data-pv="2" aria-label="Pivote arriba a la derecha"><i></i></button><button class="pvb" data-pv="3" aria-label="Pivote a la izquierda"><i></i></button><button class="pvb" id="fPivot" data-pv="4" aria-label="Pivote al centro"><i></i></button><button class="pvb" data-pv="5" aria-label="Pivote a la derecha"><i></i></button><button class="pvb" data-pv="6" aria-label="Pivote abajo a la izquierda"><i></i></button><button class="pvb" data-pv="7" aria-label="Pivote abajo"><i></i></button><button class="pvb" data-pv="8" aria-label="Pivote abajo a la derecha"><i></i></button></div>
+  <button class="tb" id="fPivMv" aria-pressed="false">✛ Mover pivote<small>Arrastra en el lienzo: mueve solo el pivote</small></button></div>
+  <div class="row"><span>Pivote X</span><input type="range" id="fPX" min="-50" max="150" step="1" aria-label="Pivote X"><output id="oFPX"></output></div>
+  <div class="row"><span>Pivote Y</span><input type="range" id="fPY" min="-50" max="150" step="1" aria-label="Pivote Y"><output id="oFPY"></output></div>
+  </div>
   <div class="sec"><h3 class="ph">Opacidad y tinte</h3>
   <div class="row"><span>Opacidad</span><input type="range" id="fO" min="0" max="100" step="1"><output id="oFO"></output></div>
   <div class="row"><span>Tinte</span><input type="range" id="fTA" min="0" max="100" step="1"><output id="oFTA"></output></div>
   <div class="btnrow"><button class="tb" id="fTC"><span class="dot" id="fDot"></span>Tinte = color actual</button></div>
   </div><div class="sec"><h3 class="ph">Trayectoria y curva</h3>
   <div class="btnrow"><button class="tb" id="fPath" title="Dibuja una línea: la capa la recorrerá entre sus keyframes">〰 Dibujar trayectoria</button><button class="tb" id="fPathOr" title="La capa gira siguiendo la dirección de la trayectoria">Orientar</button><button class="tb" id="fPathDel">Quitar</button></div>
+  <div id="fKt"></div>
   <div class="row"><span>Curva hacia el siguiente</span><select id="fE"></select><output></output></div>
   <div class="curve" id="fCurveBox"><canvas id="fCurve"></canvas></div>
   <div class="btnrow"><button class="tb" id="fSaveCurve">Guardar curva</button><button class="tb" id="fDelCurve">Borrar curva guardada</button></div>
@@ -982,17 +1029,70 @@ const KEY = "storyboard-proto-1";
 
 // Brush presets, named after Blender Grease Pencil's defaults.
 const BR = {
-  ink:    { name: "Ink Pen",       kind: "line",  min: .12, gamma: 1.2, size: 10, op: 1 },
-  rough:  { name: "Ink Pen Rough", kind: "line",  min: .18, gamma: 1.1, size: 12, op: 1, jitter: .45 },
-  pencil: { name: "Pencil",        kind: "line",  min: .35, gamma: 1,   size: 4,  op: .9, grain: .3 },
-  soft:   { name: "Pencil Soft",   kind: "line",  min: .5,  gamma: .9,  size: 9,  op: .5, grain: .42 },
-  graph:  { name: "Graphite Tilt", kind: "tilt",  size: 5,  op: .85, cover: .45, spread: 7 },
-  charc:  { name: "Charcoal Tilt", kind: "tilt",  size: 9,  op: .95, cover: .3,  spread: 5 },
-  marker: { name: "Marker Bold",   kind: "line",  min: .75, gamma: 1,   size: 24, op: .85 },
-  chisel: { name: "Marker Chisel", kind: "line",  min: .7,  gamma: 1,   size: 26, op: .8, chisel: 1 },
-  air:    { name: "Airbrush",      kind: "air",   size: 70, op: .5 },
-  shape:  { name: "Fill Shape",    kind: "shape", size: 1,  op: 1 },
+  ink:    { fam: "tinta", name: "Ink Pen",       kind: "line",  min: .12, gamma: 1.2, size: 10, op: 1 },
+  rough:  { fam: "tinta", name: "Ink Pen Rough", kind: "line",  min: .18, gamma: 1.1, size: 12, op: 1, jitter: .45 },
+  pencil: { fam: "lapiz", name: "Pencil",        kind: "line",  min: .35, gamma: 1,   size: 4,  op: .9, grain: .3 },
+  soft:   { fam: "lapiz", name: "Pencil Soft",   kind: "line",  min: .5,  gamma: .9,  size: 9,  op: .5, grain: .42 },
+  graph:  { fam: "lapiz", name: "Graphite Tilt", kind: "tilt",  size: 5,  op: .85, cover: .45, spread: 7 },
+  charc:  { fam: "lapiz", name: "Charcoal Tilt", kind: "tilt",  size: 9,  op: .95, cover: .3,  spread: 5 },
+  marker: { fam: "fibron", name: "Marker Bold",   kind: "line",  min: .75, gamma: 1,   size: 24, op: .85 },
+  chisel: { fam: "fibron", name: "Marker Chisel", kind: "line",  min: .7,  gamma: 1,   size: 26, op: .8, chisel: 1 },
+  air:    { fam: "aire", name: "Airbrush",      kind: "air",   size: 70, op: .5 },
+  shape:  { fam: "aire", name: "Fill Shape",    kind: "shape", size: 1,  op: 1 },
+  // kind "rib": punta (nib) × medio (med) × respuesta (p). «old» es el pincel con que lo pinta una versión anterior de la app.
+  bpen:   { fam: "tinta",    name: "Pincel-pluma",     kind: "rib", nib: "round",   med: "ink",   old: "ink",    size: 30, op: 1,   p: { min: .04, gamma: 1.7, dry: .55, taper: .8 } },
+  fude:   { fam: "tinta",    name: "Fude 55°",         kind: "rib", nib: "fude",    med: "ink",   old: "ink",    size: 20, op: 1,   p: { min: .1, lay: 1, taper: .25 } },
+  alcr:   { fam: "fibron",   name: "Fibrón redondo",   kind: "rib", nib: "round",   med: "wash",  old: "marker", size: 26, op: .72, p: { min: .72, bleed: .3, edge: .12, vary: .12, pool: .3 } },
+  alcc:   { fam: "fibron",   name: "Fibrón chato",     kind: "rib", nib: "rect",    med: "wash",  old: "chisel", size: 40, op: .66, p: { min: .9, ang: -45, thin: .22, bleed: .25, edge: .1, vary: .14, pool: .25 } },
+  wash:   { fam: "acuarela", name: "Aguada",           kind: "rib", nib: "round",   med: "wash",  old: "marker", size: 64, op: .95, p: { min: .3, wob: .2, edge: .55, vary: .45, grain: .25, bleed: .06, wet: 1 } },
+  almo:   { fam: "acuarela", name: "Almendrado seco",  kind: "rib", nib: "filbert", med: "wash",  old: "chisel", size: 46, op: .9,  p: { min: .3, dry: .45, load: .5, tooth: .8, follow: .8, ang: -45, edge: .1, vary: .25, wob: .06 } },
+  acrr:   { fam: "acrilico", name: "Acrílico redondo", kind: "rib", nib: "round",   med: "paint", old: "marker", size: 22, op: 1,   p: { min: .88, streak: .35, tex: .4, dry: .1, wob: .05 } },
+  acrc:   { fam: "acrilico", name: "Acrílico chato",   kind: "rib", nib: "rect",    med: "paint", old: "chisel", size: 42, op: 1,   p: { min: .94, ang: -45, thin: .24, streak: .6, tex: .5, dry: .26, wob: .03 } },
 };
+for (const k in BR) if (BR[k].kind === "rib") { BR[k].min = BR[k].p.min; BR[k].gamma = BR[k].p.gamma || 1; }
+const FAMS = [["lapiz", "Lápiz", ""], ["tinta", "Tinta", "cubre"], ["fibron", "Fibrones", "se suman al cruzarse"], ["acuarela", "Acuarela", "se suma"], ["acrilico", "Acrílico", "cubre"], ["aire", "Aire y relleno", ""]];
+// st.nb: pincel nuevo; st.b: el equivalente antiguo. Un pincel que esta versión no conoce se pinta como tinta, pero nunca se tira el trazo.
+const bk0 = st => BR[st.nb] || BR[st.b] || BR.ink;
+// ajustes propios: st.q = solo lo que cambia respecto al pincel ({edge: .9}). Va en cada trazo, así lo ya dibujado no cambia
+// al mover un ajuste; una versión anterior de la app lo ignora y pinta el pincel de fábrica.
+const BQ = { // [nombre, mínimo, máximo, paso]
+  min: ["Grosor sin apretar", .02, 1, .01], lay: ["Ancho al tumbar", .2, 1.5, .05], spread: ["Ancho al tumbar", 0, 12, .5],
+  taper: ["Puntas afinadas", 0, 2, .05], jitter: ["Aspereza", 0, 1, .05], wob: ["Contorno irregular", 0, .6, .02],
+  grain: ["Grano del papel", 0, .8, .05], cover: ["Grano del papel", 0, .8, .05], tooth: ["Grano del papel", 0, 1, .05],
+  dry: ["Seco", 0, 1, .05], load: ["Se gasta", 0, 1, .05], streak: ["Vetas", 0, 1.8, .05], tex: ["Cuerpo", 0, 3, .05],
+  edge: ["Borde oscuro", 0, 1, .05], vary: ["Manchas", 0, 1, .05], bleed: ["Sangrado", 0, 1, .05], pool: ["Charco al parar", 0, 1, .05],
+  thin: ["Grosor de la punta", .06, 1, .02], ang: ["Ángulo de la punta", -90, 90, 5], follow: ["Gira con el trazo", 0, 1, .05],
+};
+// los ajustes que de verdad cambian algo en cada pincel
+function bqOf(k) {
+  const B = BR[k], r = B.nib === "rect" ? ["thin", "ang"] : B.nib === "filbert" ? ["ang", "follow"] : [];
+  if (B.kind === "line") return ["min", "jitter", "grain"];
+  if (B.kind === "tilt") return ["spread", "cover"];
+  if (B.kind !== "rib") return [];
+  if (B.nib === "fude") return ["min", "lay", "taper", "load", "wob"];
+  return ["min", ...(B.med === "ink" ? ["taper", "dry", "load"] : B.med === "paint" ? ["streak", "tex", "dry", "load"] : ["edge", "vary", B.p.tooth ? "tooth" : "grain", "bleed", ...(B.nib === "filbert" ? ["load"] : ["pool"]), "dry"]), "wob", ...r];
+}
+const bq0 = (k, p) => (BR[k].kind === "rib" ? BR[k].p[p] : BR[k][p]) || 0;
+// limpia: solo ajustes conocidos, dentro de rango y distintos de los de fábrica; undefined si no queda ninguno
+function bqFrom(k, q) {
+  const o = {}; if (!q || typeof q !== "object") return;
+  for (const p of bqOf(k)) if (typeof q[p] === "number" && Number.isFinite(q[p])) { const [, a, b, t] = BQ[p], v = Math.round(Math.round(Math.max(a, Math.min(b, q[p])) / t) * t * 1000) / 1000; if (Math.abs(v - bq0(k, p)) > 1e-6) o[p] = v; }
+  return Object.keys(o).length ? o : undefined;
+}
+const bqMem = new WeakMap(), bqAll = new Map();
+const bk = st => {
+  const B = bk0(st), q = st.q; if (!q || typeof q !== "object") return B;
+  let m = bqMem.get(q); if (m && m.B === B) return m.r;
+  const k = Object.keys(BR).find(n => BR[n] === B), c = bqFrom(k, q), id = k + JSON.stringify(c || 0);
+  let r = bqAll.get(id);
+  if (!r) {
+    r = !c ? B : B.kind === "rib" ? { ...B, p: { ...B.p, ...c } } : { ...B, ...c }; if (r.kind === "rib" && c) r.min = r.p.min;
+    if (bqAll.size > 400) bqAll.clear(); bqAll.set(id, r);
+  }
+  bqMem.set(q, { B, r }); return r;
+};
+// estabilizador y presión: los del pincel o, si no los tiene, los de siempre
+const brSm = k => S.set[k].smooth ?? S.smooth, brSe = k => S.set[k].sens ?? S.sens;
 const COLORS = ["#1c1c1c", "#f4f1ea", "#7a756c", "#e0533d", "#ff9500", "#f2cf4a", "#46c46a", "#2f8f6b", "#4c9bff", "#2a4f9e", "#8a5cf6", "#d9779d"];
 
 const TRACE = [];
@@ -1021,7 +1121,7 @@ const trName = e => {
   addEventListener("unhandledrejection", e => { const r = e.reason; if (r && r.name === "AbortError") return tr("aviso", r.message); bad(`promesa: ${r && r.message || r}`, r && r.stack); });
   const ce = console.error; console.error = (...a) => { tr("consola", a.map(x => x && x.message || x).join(" ")); ce.apply(console, a); };
 }
-const S = { tool: "brush", brush: "ink", color: "#1c1c1c", smooth: .35, sens: 1, penOnly: false, penOnlySet: false, recent: [], paper: "drawing", onion: { on: true, b: 1, a: 1, op: .35 }, auto: true, set: {} };
+const S = { tool: "brush", brush: "ink", color: "#1c1c1c", smooth: .35, sens: 1, penOnly: false, penOnlySet: false, recent: [], paper: "drawing", onion: { on: true, b: 1, a: 1, op: .35 }, auto: true, set: {}, favs: [], fxUser: [] };
 Object.keys(BR).forEach(k => S.set[k] = { size: BR[k].size, op: BR[k].op });
 S.set.eraser = { size: 30, op: 1 };
 S.set.bucket = { size: 4, op: 1 };
@@ -1031,10 +1131,11 @@ S.set.liquify = { size: 120, op: .5 };
 const newLayer = (id, name, keys) => ({ id, name, vis: true, lock: false, op: 1, keys });
 let doc = { name: "Escena 1", fps: 24, len: 96, step: 2, frame: 0, active: 1, nextId: 2, loop: true, range: { on: false, a: 0, b: 95 }, layers: [newLayer(1, "Capa 1", [{ f: 0, strokes: [] }])], tracks: [], kind: "scene", w: 1920, h: 1080, paper: "drawing" };
 let undoS = [], redoS = [];
-const okStroke = s => s && BR[s.b] && Array.isArray(s.pts);
+const okStroke = s => s && typeof s.b === "string" && Array.isArray(s.pts);
 let view = { z: .5, x: 0, y: 0 }, W = 0, H = 0, dpr = 1, dirty = true, raf = 0;
 let liq = null;
 let textDrag = null, rotHandle = null, sel = null, selDrag = null, xfDrag = null, clip = null;
+let pivMode = false;
 let drawing = null, erasing = null, panning = null, cursor = null, space = false, penSeen = false;
 const touches = new Map(); let gest = null;
 const paths = new WeakMap(), boxes = new WeakMap(), grains = new Map(), sprites = new Map();
@@ -1049,6 +1150,9 @@ try {
     for (const k of ["brush", "color", "smooth", "sens", "penOnly", "penOnlySet", "paper", "auto", "recent", "selMode", "selCut", "xfLock", "easeUser", "bucketAll", "liqMode", "eraseMode"]) if (k in d.S) S[k] = d.S[k];
     S.easeUser = (Array.isArray(S.easeUser) ? S.easeUser : []).filter(u => u && Array.isArray(u.cb) && u.cb.length === 4 && u.cb.every(Number.isFinite)).map(u => ({ n: String(u.n || "Curva").slice(0, 24), cb: u.cb })).slice(0, 16);
     if (d.S.set) for (const k in d.S.set) if (S.set[k]) Object.assign(S.set[k], d.S.set[k]);
+    for (const k in BR) { const t = S.set[k], q = bqFrom(k, t.q); if (q) t.q = q; else delete t.q; for (const [n, a, b] of [["smooth", 0, .85], ["sens", .4, 2.5]]) if (Number.isFinite(t[n])) t[n] = clampv(t[n], a, b); else delete t[n]; }
+    S.favs = [...new Set(Array.isArray(d.S.favs) ? d.S.favs : [])].filter(k => Object.hasOwn(BR, k));
+    S.fxUser = Array.isArray(d.S.fxUser) ? d.S.fxUser : [];
     if (d.S.onion) Object.assign(S.onion, d.S.onion);
     if (!BR[S.brush]) S.brush = "ink";
     S.recent = (Array.isArray(S.recent) ? S.recent : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 10);
@@ -1142,6 +1246,7 @@ function docFrom(D) {
         ...(Array.isArray(l.pof) && l.pof.length === 6 && l.pof.every(v => Number.isFinite(+v)) ? { pof: l.pof.map(Number) } : {}),
         ...(l.dp != null && Number.isFinite(+l.dp) && +l.dp !== 1 ? { dp: clampv(+l.dp, 0, 3) } : {}),
         ...(l.wg && typeof l.wg === "object" && +l.wg.a > 0 ? { wg: { a: clampv(num(l.wg.a, 3), 0, 40), n: clampv(Math.round(num(l.wg.n, 2)), 1, 12), w: clampv(num(l.wg.w, 60), 3, 600), ...(l.wg.t === "r" ? { t: "r" } : {}) } } : {}),
+        ...lfxFrom(l),
         ...(l.clip ? { clip: true } : {}), ...(l.mk ? { mk: true } : {}), ...(l.mki ? { mki: true } : {}),
         ...(l.vt ? { vt: true, clips: vclipsFrom(l.clips) } : {}),
         ...(l.pc && typeof l.pc === "object" && l.pc.src ? { pc: pcFrom(l.pc) } : {}),
@@ -1179,7 +1284,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(saveNow, 500); }
 // settings go to localStorage; the open scene or styleframe goes to IndexedDB under its id
 function saveNow() {
   clearTimeout(saveT); saveT = 0;
-  try { localStorage.setItem(KEY, JSON.stringify({ v: 4, S: { brush: S.brush, color: S.color, smooth: S.smooth, sens: S.sens, penOnly: S.penOnly, penOnlySet: S.penOnlySet, recent: S.recent, paper: S.paper, onion: S.onion, auto: S.auto, set: S.set, selMode: S.selMode, selCut: S.selCut, xfLock: S.xfLock, easeUser: S.easeUser, bucketAll: S.bucketAll, liqMode: S.liqMode, eraseMode: S.eraseMode } })); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 4, S: { brush: S.brush, color: S.color, smooth: S.smooth, sens: S.sens, penOnly: S.penOnly, penOnlySet: S.penOnlySet, recent: S.recent, paper: S.paper, onion: S.onion, auto: S.auto, set: S.set, selMode: S.selMode, selCut: S.selCut, xfLock: S.xfLock, easeUser: S.easeUser, favs: S.favs, fxUser: S.fxUser, bucketAll: S.bucketAll, liqMode: S.liqMode, eraseMode: S.eraseMode } })); } catch (e) {}
   if (!inEditor) return Promise.resolve();
   return idb.put("docs", doc.id, doc).catch(() => { if (!saveWarned) { saveWarned = true; toast("No se pudo guardar el dibujo en este navegador"); } });
 }
@@ -1188,7 +1293,7 @@ function saveNow() {
 const hash = x => { const s = Math.sin(x * 12.9898) * 43758.5453; return s - Math.floor(s); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function wAt(st, p, i) {
-  const b = BR[st.b];
+  const b = bk(st);
   let w = st.s * (b.min + (1 - b.min) * Math.pow(Math.max(p, .02), (b.gamma || 1) * st.g));
   if (b.jitter) { const f = i / 3, k = Math.floor(f), t = f - k; w *= 1 + b.jitter * ((hash(k + st.seed) * (1 - t) + hash(k + 1 + st.seed) * t) - .5); }
   return Math.max(w, .3);
@@ -1196,7 +1301,7 @@ function wAt(st, p, i) {
 function pathOf(st) {
   let path = paths.get(st);
   if (path) return path;
-  const b = BR[st.b], P = st.pts, n = P.length / 3;
+  const b = bk(st), P = st.pts, n = P.length / 3;
   path = new Path2D();
   if (b.kind === "shape") {
     path.moveTo(P[0], P[1]);
@@ -1364,7 +1469,7 @@ const lerpAng = (a, b, t) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI)
 // Side-of-the-lead brush: each dab is the contact patch of the lead.
 // Upright pencil -> small dark dot; tilted pencil -> long soft ellipse along the azimuth.
 function drawTilt(c, st, col) {
-  const b = BR[st.b], P = st.pts, T = st.tilt || [], n = P.length / 3, gap = Math.max(.7, st.s * .22);
+  const b = bk(st), P = st.pts, T = st.tilt || [], n = P.length / 3, gap = Math.max(.7, st.s * .22);
   c.fillStyle = tooth(col || st.c, b.cover);
   const dab = (x, y, p, alt, az, dir) => {
     const t = clamp(1 - alt / HALF_PI, 0, 1), base = st.s / 2 * (.55 + .65 * p);
@@ -1398,19 +1503,19 @@ function vnoise2(x, y, s) {
   return (top * (1 - uy) + bot * uy) * 2 - 1;
 }
 // adds in-between points where a stroke's points are far apart compared with the wave, so a fine shake stays smooth
-function wigDense(st, w) {
-  const P = st.pts, k = BR[st.b] && BR[st.b].kind;
+function wigDense(st, w, T) {
+  const P = st.pts, Z = T && st.tilt, k = bk(st).kind;
   if (k === "air" || P.length < 6) return P;
   const gap = Math.max(1.5, w / 3);
   let need = 0;
   for (let i = 3; i < P.length; i += 3) need += Math.floor(Math.hypot(P[i] - P[i - 3], P[i + 1] - P[i - 2]) / gap);
   if (!need || P.length / 3 + need > 12000) return P;
-  const o = [P[0], P[1], P[2]];
+  const o = [P[0], P[1], P[2]]; if (Z) T.push(Z[0], Z[1]);
   for (let i = 3; i < P.length; i += 3) {
     const x0 = P[i - 3], y0 = P[i - 2], p0 = P[i - 1], x1 = P[i], y1 = P[i + 1], p1 = P[i + 2];
     const m = Math.floor(Math.hypot(x1 - x0, y1 - y0) / gap);
-    for (let j = 1; j <= m; j++) { const t = j / (m + 1); o.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, p0 + (p1 - p0) * t); }
-    o.push(x1, y1, p1);
+    for (let j = 1; j <= m; j++) { const t = j / (m + 1); o.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, p0 + (p1 - p0) * t); if (Z) T.push(Z[i / 3 * 2 - 2] + (Z[i / 3 * 2] - Z[i / 3 * 2 - 2]) * t, Z[i / 3 * 2 - 1]); }
+    o.push(x1, y1, p1); if (Z) T.push(Z[i / 3 * 2], Z[i / 3 * 2 + 1]);
   }
   return o;
 }
@@ -1418,7 +1523,7 @@ function wiggled(st) {
   const W = wigNow, e = wigCache.get(st);
   if (e && e.k === W.k) return e.st;
   // the shake depends on where a point is, not on which stroke it belongs to: a fill and the line around it shake together
-  const P = wigDense(st, W.w), out = P.slice(), sd = W.b * 31.7 + W.id * 13.1, r = W.t === "r";
+  const Z = [], P = wigDense(st, W.w, Z), out = P.slice(), sd = W.b * 31.7 + W.id * 13.1, r = W.t === "r";
   for (let i = 0; i < P.length; i += 3) {
     const u = P[i] / W.w, v = P[i + 1] / W.w;
     let dx = vnoise2(u, v, sd), dy = vnoise2(u, v, sd + 57.9);
@@ -1426,16 +1531,200 @@ function wiggled(st) {
     if (r) { dx = dx * .55 + vnoise2(u / 5, v / 5, sd + 9.3) * .6; dy = dy * .55 + vnoise2(u / 5, v / 5, sd + 71.1) * .6; }
     out[i] = P[i] + W.a * dx; out[i + 1] = P[i + 1] + W.a * dy;
   }
-  const ns = { ...st, pts: out };
+  const ns = { ...st, pts: out, ...(Z.length ? { tilt: Z } : {}) };
   wigCache.set(st, { k: W.k, st: ns });
   return ns;
 }
-const wigOf = (l, f) => l.wg && l.wg.a > 0 ? { ...l.wg, b: Math.floor(f / l.wg.n), id: l.id, k: `${Math.floor(f / l.wg.n)}:${l.wg.a}:${l.wg.w}:${l.wg.t || ""}:${l.id}` } : null;
+const wigOf = (l, f) => { const W = wgAt(l, f); if (!W || !(W.a > 0)) return null; const b = Math.floor(f / W.n); return { ...W, b, id: l.id, k: `${b}:${W.a}:${W.w}:${W.t || ""}:${l.id}` }; };
+// ---------- pinceles de cinta (kind "rib"): tinta, fibrones, acuarela y acrílico ----------
+// st.tilt guarda [inclinación, azimut] en el fude y [velocidad, 0] en los demás: borrar, cortar y licuar ya saben partirlo.
+// st.q0 = largo que ya llevaba el trazo donde se cortó; st.cut = 1 inicio cortado, 2 final cortado (ahí no se afila ni se deshilacha).
+const isRib = st => bk(st).kind === "rib";
+const ribTilt = k => BR[k].kind === "tilt" || BR[k].nib === "fude";
+function ribCut(ns, st, i0, i1) {
+  if (!isRib(st)) return ns;
+  const P = st.pts, n = P.length / 3, e = Math.min(Math.floor(i0), n - 1); let L = st.q0 || 0;
+  for (let i = 0; i < e; i++) L += Math.hypot(P[i * 3 + 3] - P[i * 3], P[i * 3 + 4] - P[i * 3 + 1]);
+  if (i0 > e && e < n - 1) L += (i0 - e) * Math.hypot(P[e * 3 + 3] - P[e * 3], P[e * 3 + 4] - P[e * 3 + 1]);
+  ns.q0 = Math.round(L * 10) / 10; ns.cut = (st.cut || 0) & ((i0 > 0 ? 2 : 3) & (i1 < n - 1 ? 1 : 3)) | (i0 > 0 ? 1 : 0) | (i1 < n - 1 ? 2 : 0);
+  return ns;
+}
+const RIB = (() => {
+  const n1 = (x, s) => { const i = Math.floor(x), t = x - i, u = t * t * (3 - 2 * t); return hash(i + s * 17.3) * (1 - u) + hash(i + 1 + s * 17.3) * u; };
+  const ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+  // puntos a paso fijo sobre una curva suave: las cerdas no se ven a tramos cuando el trazo va rápido
+  function resample(st, step, fude) {
+    const P = st.pts, n = P.length / 3, Z = st.tilt || [], out = []; let len = st.q0 || 0;
+    const at = i => { i = clamp(i, 0, n - 1); return [P[i * 3], P[i * 3 + 1], P[i * 3 + 2], Z[i * 2] ?? (fude ? .75 : .4), fude ? Z[i * 2 + 1] ?? .8 : 0]; };
+    const put = (x, y, p, z, az) => { const l = out[out.length - 1]; if (l) len += Math.hypot(x - l.x, y - l.y); out.push({ x, y, p, z, az, s: len, dry: 0, k: null }); };
+    for (let i = 0; i < n - 1; i++) {
+      const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), m = Math.max(1, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / step));
+      for (let j = 0; j < m; j++) {
+        const t = j / m, t2 = t * t, t3 = t2 * t, q = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3);
+        put(q(0), q(1), b[2] + (c[2] - b[2]) * t, b[3] + (c[3] - b[3]) * t, lerpAng(b[4], c[4], t));
+      }
+    }
+    put(...at(n - 1)); return out;
+  }
+  // huella de la punta: semiejes a (largo) y b (corto) y su ángulo
+  function foot(st, B, q, dir, s0, s1, live) {
+    const o = B.p, h = st.s / 2; let a = h * (o.min + (1 - o.min) * Math.pow(clamp(q.p, .02, 1), (o.gamma || 1) * (st.g || 1))), b = a, f = 0;
+    if (B.nib === "fude") { const t = clamp((1.5 - q.z) / .85, 0, 1) * o.lay; b = h * (o.min + .1 * q.p); a = Math.max(b, h * (.16 + .84 * t) * (.55 + .45 * q.p)); f = q.az; }
+    if (B.nib === "rect") { b = a * o.thin; f = o.ang * Math.PI / 180; }
+    if (B.nib === "filbert") { b = a * .38; f = o.ang * Math.PI / 180; let d = (dir + HALF_PI - f) % Math.PI; if (d > HALF_PI) d -= Math.PI; if (d < -HALF_PI) d += Math.PI; f += d * o.follow; }
+    if (o.taper) { const L = Math.max(1, st.s * 1.5 * o.taper), e = live || st.cut & 2 ? 1 : ss(0, L, s1 - q.s + .5), k = Math.min(st.cut & 1 ? 1 : ss(-L * .25, L * .6, q.s - s0), e); a *= .06 + .94 * k; b *= .06 + .94 * k; }
+    return [a, b, f];
+  }
+  function sup(rect, [a, b, f], nx, ny) {
+    const c = Math.cos(f), s = Math.sin(f), u = nx * c + ny * s, v = -nx * s + ny * c; let x, y;
+    if (rect) { x = a * Math.sign(u || 1); y = b * Math.sign(v || 1); } else { const d = Math.sqrt(a * a * u * u + b * b * v * v) || 1; x = a * a * u / d; y = b * b * v / d; }
+    return [x * c - y * s, x * s + y * c];
+  }
+  // todos los polígonos giran igual: un solo fill() pinta cada píxel una vez
+  function poly(path, q) {
+    let A = 0; for (let i = 0, n = q.length; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; }
+    if (A < 0) q.reverse(); path.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) path.lineTo(q[i][0], q[i][1]); path.closePath();
+  }
+  // trazo → cinta de cerdas paralelas: con carga, cinta entera; donde va seco, faltan cerdas
+  function build(st, live) {
+    const hit = paths.get(st); if (hit && hit.live === !!live) return hit;
+    const B = bk(st), o = B.p, Q = resample(st, clamp(st.s * .14, 1.6, 6), B.nib === "fude"), n = Q.length, s0 = Q[0].s, s1 = Q[n - 1].s, rect = B.nib === "rect", solid = new Path2D(), hi = new Path2D(), lo = new Path2D();
+    const N = clamp(Math.round(st.s / 1.6), 8, 30), sd = (st.seed || 1) % 997 + 1, F = [], E = []; let bb = [1e9, 1e9, -1e9, -1e9], vs = Q[0].z;
+    const ends = q => Math.min(st.cut & 1 ? 1e9 : q.s - s0, live || st.cut & 2 ? 1e9 : s1 - q.s);
+    for (let i = 0; i < n; i++) {
+      const a = Q[Math.max(0, i - 2)], b = Q[Math.min(n - 1, i + 2)], q = Q[i], dir = Math.atan2(b.y - a.y, b.x - a.x), f = foot(st, B, q, dir, s0, s1, live); F.push(f);
+      const R = Math.max(f[0], f[1]) * 1.3; bb = [Math.min(bb[0], q.x - R), Math.min(bb[1], q.y - R), Math.max(bb[2], q.x + R), Math.max(bb[3], q.y + R)];
+      vs += (q.z - vs) * .2;
+      // seco: ir rápido, apretar poco y gastar la carga
+      if (o.dry || o.load) q.dry = ((o.dry || 0) * (B.nib === "filbert" ? .5 + .5 * ss(.2, 2.2, vs) : 1.1 * ss(.7, 3, vs)) * (1.25 - .5 * q.p) + (o.load || 0) * .55 * ss(.2, 1, q.s / (st.s * 14))) * ss(.6, 3, Math.max(f[0], f[1]));
+      const w = (o.wob || 0) * ss(0, st.s * .6, ends(q)), W = st.s * .8, S = sup(rect, f, -Math.sin(dir), Math.cos(dir)), k = z => w ? 1 + w * 2 * (n1(q.s / W, sd + z) * .7 + n1(q.s / W * 3.7, sd + z + 5) * .3 - .5) : 1, kl = k(0), kr = k(9);
+      E.push([q.x + S[0] * kl, q.y + S[1] * kl, q.x - S[0] * kr, q.y - S[1] * kr]);
+      if (q.dry < .04) {
+        const z = (i === 0 || i === n - 1 ? 1 : .96) * (1 - w * .6), [A, C, g] = f, c = Math.cos(g), s = Math.sin(g);
+        if (rect) { const P = (x, y) => [q.x + (x * c - y * s) * z, q.y + (x * s + y * c) * z]; poly(solid, [P(-A, -C), P(A, -C), P(A, C), P(-A, C)]); }
+        else { solid.moveTo(q.x + A * z * c, q.y + A * z * s); solid.ellipse(q.x, q.y, A * z, C * z, g, 0, Math.PI * 2); solid.closePath(); }
+      }
+      // carga de cada cerda: continua a lo largo del trazo, así las vetas se afinan en vez de cortarse
+      if (o.dry || o.load) { q.k = []; for (let j = 0; j < N; j++) { const t = (j + .5) / N, u = Math.abs(2 * t - 1), cap = (rect ? 0 : st.s * .3 * (1 - Math.sqrt(1 - u * u * .98))) + hash(j * 2.3 + sd) * st.s * .16;
+        const ink = n1(q.s / (st.s * 1.1) + j * 3.1, sd + j * 1.7) * .55 + n1(q.s / (st.s * .3 + 5), sd + j * 5.3) * .2 + hash(j * 4.7 + sd) * .32 - .2 * u ** 3; q.k.push(Math.min(ss(q.dry * .95 - .05, q.dry * .95 + .09, ink), ss(cap - 2, cap + 3, ends(q)))); } }
+    }
+    const at = (q, t) => [q[0] + (q[2] - q[0]) * t, q[1] + (q[3] - q[1]) * t];
+    for (let i = 0; i < n - 1; i++) if (Q[i].dry < .04 && Q[i + 1].dry < .04) poly(solid, [at(E[i], 0), at(E[i], 1), at(E[i + 1], 1), at(E[i + 1], 0)]);
+    // una tira continua por cerda y por tramo con carga
+    const run = (path, t, w) => { let A = null, C = null; const end = () => { if (A && A.length > 1) poly(path, A.concat(C.reverse())); A = C = null; };
+      for (let i = 0; i < n; i++) { const k = w(Q[i], i); if (k * N < .04) { if (A) { A.push(at(E[i], t)); C.push(at(E[i], t)); } end(); continue; } if (!A) { A = []; C = []; if (i) { A.push(at(E[i - 1], t)); C.push(at(E[i - 1], t)); } } A.push(at(E[i], clamp(t - k, 0, 1))); C.push(at(E[i], clamp(t + k, 0, 1))); } end(); };
+    const any = Q.some(q => q.dry >= .04), wetAt = i => Q[i].dry < .04 && (i === 0 || Q[i - 1].dry < .04) && (i === n - 1 || Q[i + 1].dry < .04);
+    if (any || o.streak) for (let j = 0; j < N; j++) { const t = (j + .5) / N;
+      if (any) run(solid, t, (q, i) => wetAt(i) ? 0 : q.dry < .04 ? .64 / N : q.k[j] * .64 / N);
+      if (o.streak) { const K = q => n1(q.s / (st.s * 2) + j * 2.3, sd + j * 2.9) * .5 + hash(j * 9.1 + sd) * .5, ok = q => q.dry < .3 ? .5 / N : 0; run(hi, t, q => ss(.58, .8, K(q)) * ok(q)); run(lo, t, q => (j === 0 || j === N - 1 ? 1 : ss(.4, .2, K(q))) * ok(q)); } }
+    const g = { live: !!live, solid, hi, lo, bb, Q0: Q[0], Q1: Q[n - 1], r0: F[0][0], r1: F[n - 1][0] }; paths.set(st, g); return g;
+  }
+  // texturas repetibles, en coordenadas del dibujo (no nadan al hacer zoom). Se crean la primera vez que hacen falta.
+  const tiles = {};
+  function noise(oct, seed) {
+    const N = 256, R = seeded(seed), h = new Float32Array(N * N);
+    for (const [c, w] of oct) { const g = new Float32Array(c * c).map(R), ks = c / N; for (let y = 0; y < N; y++) { const fy = y * ks, y0 = fy | 0, t = fy - y0, v = t * t * (3 - 2 * t), a = y0 % c * c, b = (y0 + 1) % c * c; for (let x = 0; x < N; x++) { const fx = x * ks, x0 = fx | 0, q = fx - x0, u = q * q * (3 - 2 * q), i = x0 % c, j = (x0 + 1) % c; h[y * N + x] += ((g[a + i] * (1 - u) + g[a + j] * u) * (1 - v) + (g[b + i] * (1 - u) + g[b + j] * u) * v) * w; } } }
+    let mn = 1e9, mx = -1e9; for (const v of h) { if (v < mn) mn = v; if (v > mx) mx = v; } return h.map(v => (v - mn) / (mx - mn));
+  }
+  function tile(k) {
+    if (tiles[k]) return tiles[k];
+    const N = 256, h = k === "vary" ? noise([[5, .6], [11, .4], [25, .2]], 77) : k === "grain" ? noise([[22, .6], [45, .5], [90, .25], [128, .3]], 31) : noise([[45, .25], [85, .5], [128, .5]], 53);
+    const c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"), im = x.createImageData(N, N);
+    for (let i = 0; i < N * N; i++) im.data[i * 4 + 3] = 255 * (k === "vary" ? ss(.25, .8, h[i]) : k === "grain" ? ss(.3, .85, h[i]) : 1 - ss(.38, .55, h[i]));
+    x.putImageData(im, 0, 0); const pt = ctx.createPattern(c, "repeat"); if (k === "vary" && pt.setTransform) pt.setTransform(new DOMMatrix([2, 0, 0, 2, 0, 0])); return tiles[k] = pt;
+  }
+  // desenfoque sin ctx.filter (Safari no lo trae): bajar y subir de tamaño por mitades
+  const pool = [], grab = (i, w, h) => { const c = pool[i] || (pool[i] = document.createElement("canvas")); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
+  function blur(src, r) {
+    const lv = clamp(Math.round(Math.log2(Math.max(2, r))), 1, 6), L = [src];
+    for (let i = 1; i <= lv; i++) { const q = L[i - 1], c = grab(4 + i, Math.ceil(q.width / 2), Math.ceil(q.height / 2)); c.getContext("2d").drawImage(q, 0, 0, c.width, c.height); L.push(c); }
+    let cur = L[lv]; for (let i = lv - 1; i >= 0; i--) { const c = grab(12 + i, L[i].width, L[i].height), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(cur, 0, 0, c.width, c.height); cur = c; }
+    return cur;
+  }
+  // lo que se ve del lienzo de c, en las coordenadas en que se está dibujando
+  function seen(c, m) { const I = m.inverse(), w = c.canvas.width, h = c.canvas.height, q = [[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => [I.a * x + I.c * y + I.e, I.b * x + I.d * y + I.f]), X = q.map(v => v[0]), Y = q.map(v => v[1]); return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)]; }
+  // aguadas y fibrones: se pinta la mancha entera aparte (los solapes del mismo trazo no oscurecen) y se posa multiplicando
+  function wash(c, G, col, live) {
+    const st = G[0], o = bk(st).p, C = col || st.c, gs = G.map(q => build(q, live && q === G[G.length - 1])), m = c.getTransform(), k = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)), pad = st.s * .25 + 6 / k; if (!(k > 1e-4)) return;
+    const V = seen(c, m); let x0 = Math.max(V[0] - pad, Math.min(...gs.map(g => g.bb[0])) - pad), y0 = Math.max(V[1] - pad, Math.min(...gs.map(g => g.bb[1])) - pad), x1 = Math.min(V[2] + pad, Math.max(...gs.map(g => g.bb[2])) + pad), y1 = Math.min(V[3] + pad, Math.max(...gs.map(g => g.bb[3])) + pad); if (x1 <= x0 || y1 <= y0) return;
+    x0 = Math.floor(x0 * k) / k; y0 = Math.floor(y0 * k) / k;
+    const w = Math.ceil((x1 - x0) * k), h = Math.ceil((y1 - y0) * k), S = grab(0, w, h), x = S.getContext("2d"); x.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); x.fillStyle = C; for (const g of gs) x.fill(g.solid);
+    const img = (i, a, op) => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = op; x.globalAlpha = a; x.drawImage(i, 0, 0); x.restore(); };
+    if (o.bleed) img(blur(S, Math.max(2, st.s * .07 * k)), o.bleed, "destination-over");
+    // se aclara el centro y el pigmento queda en el borde: una pasada ancha y otra fina para el filo
+    if (o.edge) { img(blur(S, Math.max(2, st.s * .2 * k)), o.edge * .75, "destination-out"); img(blur(S, Math.max(2, 5 * k)), o.edge * .75, "destination-out"); }
+    x.globalCompositeOperation = "destination-out";
+    for (const t of ["vary", "grain", "tooth"]) if (o[t]) { x.globalAlpha = o[t]; x.fillStyle = tile(t); x.fillRect(x0, y0, w / k, h / k); }
+    c.save(); c.globalCompositeOperation = "multiply"; c.globalAlpha = clamp(st.o, 0, 1);
+    if (!m.b && !m.c && m.a > 0 && m.d > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(S, Math.round(x0 * k + m.e), Math.round(y0 * k + m.f)); } else c.drawImage(S, x0, y0, w / k, h / k);
+    c.restore();
+    // fibrón: donde la punta se queda quieta suelta más tinta
+    if (o.pool) gs.forEach((g, i) => { const [R, A, Z] = rgb(C), q = G[i].cut || 0; for (const [e, r0, off] of [[g.Q0, g.r0, q & 1], [g.Q1, g.r1, q & 2]]) { const a = o.pool * st.o * (1 - ss(.25, 1, e.z)), r = Math.max(2, r0 * 1.25); if (off || a < .01) continue; const z = c.createRadialGradient(e.x, e.y, r * .2, e.x, e.y, r); z.addColorStop(0, `rgba(${R},${A},${Z},${a})`); z.addColorStop(.7, `rgba(${R},${A},${Z},${a * .7})`); z.addColorStop(1, `rgba(${R},${A},${Z},0)`); c.save(); c.clip(g.solid); c.globalCompositeOperation = "multiply"; c.fillStyle = z; c.fillRect(e.x - r, e.y - r, r * 2, r * 2); c.restore(); } });
+  }
+  function group(c, G, col, live) {
+    const B = bk(G[0]), o = B.p; if (B.med === "wash") return wash(c, G, col, live);
+    for (const q of G) {
+      const g = build(q, live), C = col || q.c, O = clamp(q.o, 0, 1); c.globalAlpha = O; c.fillStyle = C; c.fill(g.solid);
+      if (B.med === "paint") {
+        const [r, v, b] = rgb(C), lum = (r * .3 + v * .59 + b * .11) / 255, mix = (t, k) => `rgb(${[r, v, b].map(z => Math.round(z + (t - z) * k)).join()})`;
+        c.globalAlpha = O * o.streak * .55; c.fillStyle = mix(255, .28 - .12 * lum); c.fill(g.hi); c.fillStyle = mix(0, .16 + .06 * lum); c.fill(g.lo);
+        c.globalAlpha = O * o.tex * .16; c.fillStyle = tile("grain"); c.fill(g.solid);
+      }
+      c.globalAlpha = 1;
+    }
+  }
+  // ---- dibujos ya pintados: un dibujo con estos pinceles se pinta una vez y se reutiliza mientras no cambie
+  const pics = new WeakMap(), lru = [], marks = new WeakMap(), MAXPX = 24e6; let px = 0;
+  const mark = st => { let t = marks.get(st); if (!t) marks.set(st, t = {}); return t; };
+  const drop = e => { const i = lru.indexOf(e); if (i < 0) return; lru.splice(i, 1); px -= e.cv.width * e.cv.height; e.cv.width = e.cv.height = 1; const L = pics.get(e.k); if (L) L.splice(L.indexOf(e), 1); };
+  const same = (e, st, i) => { const q = e.sig[i]; return q && q[0] === st && q[1] === marks.get(st) && q[2] === st.c && q[3] === st.o && q[4] === st.s; };
+  function pic(c, k, list, col) {
+    const m = c.getTransform(), sc = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)); if (!(sc > 1e-4)) return;
+    let b = [1e9, 1e9, -1e9, -1e9]; const wp = wigNow ? wigNow.a * 2 : 0;
+    for (const st of list) { const q = bbox(st), kd = bk(st).kind, d = (kd === "tilt" ? st.s * 8 : kd === "shape" ? 2 : st.s * .9 + 4) + wp; b = [Math.min(b[0], q[0] - d), Math.min(b[1], q[1] - d), Math.max(b[2], q[2] + d), Math.max(b[3], q[3] + d)]; }
+    const V = seen(c, m); if (b[0] > V[2] || b[2] < V[0] || b[1] > V[3] || b[3] < V[1]) return;
+    // al reproducir, la escala va por escalones para que un zoom de cámara no obligue a repintar en cada fotograma
+    const ks = playing && !offscreen ? 2 ** (Math.ceil(Math.log2(sc) * 3 - 1e-6) / 3) : sc, big = r => (r[2] - r[0]) * (r[3] - r[1]) * ks * ks > 7e6, cut = r => [Math.max(r[0], V[0]), Math.max(r[1], V[1]), Math.min(r[2], V[2]), Math.min(r[3], V[3])];
+    if (big(b)) b = cut(b);
+    const wk = wigNow ? wigNow.k : "", L = pics.get(k) || [], has = e => e.col === col && e.wk === wk && Math.abs(e.ks / ks - 1) < 1e-6 && e.r[0] <= b[0] + .01 && e.r[1] <= b[1] + .01 && e.r[2] >= b[2] - .01 && e.r[3] >= b[3] - .01;
+    let e = L.find(has), from = 0;
+    if (e) {
+      const n = e.sig.length; let i = 0; while (i < n && i < list.length && same(e, list[i], i)) i++;
+      // solo se añadieron trazos al final: se pintan encima de lo que ya había
+      if (i === n && n <= list.length && !(n < list.length && list[n].wet && list[n - 1].wet === list[n].wet)) from = n; else { drop(e); e = null; }
+    }
+    if (!e) {
+      for (const q of [...(pics.get(k) || [])]) if (q.col === col && (q.wk !== wk || !playing)) drop(q);
+      // en el dibujo en que se trabaja, la hoja entera: así el siguiente trazo cabe sin repintar
+      if (!playing && !offscreen && !col) { const D = [Math.min(b[0], 0), Math.min(b[1], 0), Math.max(b[2], doc.w), Math.max(b[3], doc.h)]; if (!big(D)) b = D; }
+      const x0 = Math.floor(b[0] * ks) / ks, y0 = Math.floor(b[1] * ks) / ks, w = Math.max(1, Math.ceil((b[2] - x0) * ks)), h = Math.max(1, Math.ceil((b[3] - y0) * ks)), t = document.createElement("canvas"); t.width = w; t.height = h;
+      e = { k, col, wk, ks, r: [x0, y0, x0 + w / ks, y0 + h / ks], cv: t, sig: [] }; px += w * h;
+      while (px > MAXPX && lru.length) drop(lru[0]);
+      if (!pics.has(k)) pics.set(k, []); pics.get(k).push(e); lru.push(e);
+    } else { lru.splice(lru.indexOf(e), 1); lru.push(e); }
+    if (from < list.length || !e.sig.length) { const x = e.cv.getContext("2d"); x.setTransform(e.ks, 0, 0, e.ks, -e.r[0] * e.ks, -e.r[1] * e.ks); strokesOn(x, list.slice(from), col); for (const st of list.slice(from)) e.sig.push([st, mark(st), st.c, st.o, st.s]); }
+    const a = c.globalAlpha;
+    if (!playing && !offscreen && !m.b && !m.c && m.a > 0 && m.d > 0 && Math.abs(m.a / m.d - 1) < 1e-6) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a; c.drawImage(e.cv, Math.round(e.r[0] * sc + m.e), Math.round(e.r[1] * sc + m.f)); c.restore(); }
+    else c.drawImage(e.cv, e.r[0], e.r[1], e.cv.width / e.ks, e.cv.height / e.ks);
+  }
+  return { build, group, pic, mark: st => marks.get(st), touch: st => marks.delete(st), stats: () => ({ n: lru.length, px }) };
+})();
+// trazos seguidos de la misma aguada (mismo st.wet) = una sola mancha húmeda
+function strokesOn(c, list, col, live) {
+  for (let i = 0; i < list.length;) {
+    const st = list[i]; let j = i + 1;
+    if (!isRib(st)) { drawStroke(c, st, col); i = j; continue; }
+    if (st.wet) while (j < list.length && list[j].wet === st.wet && list[j].nb === st.nb && list[j].c === st.c && list[j].o === st.o && bk(list[j]) === bk(st)) j++;
+    const G = list.slice(i, j); RIB.group(c, wigNow ? G.map(wiggled) : G, col, live); i = j;
+  }
+}
+let wetAt = -1e9, liveTail = null;
 function drawStroke(c, st, col) {
   if (wigNow) st = wiggled(st);
-  const b = BR[st.b];
+  const b = bk(st);
   if (b.kind === "air") return drawAir(c, st, col);
   if (b.kind === "tilt") return drawTilt(c, st, col);
+  if (b.kind === "rib") return RIB.group(c, [st], col);
   c.globalAlpha = clamp(st.o, 0, 1);
   c.fillStyle = b.grain ? tooth(col || st.c, b.grain) : (col || st.c);
   c.fill(pathOf(st));
@@ -1446,7 +1735,252 @@ function drawStroke(c, st, col) {
 const req = () => { if (!raf) raf = requestAnimationFrame(frame); };
 const tmp = document.createElement("canvas"), tmpx = tmp.getContext("2d");
 function heldKey(l, f) { let k = null; for (const x of l.keys) { if (x.f <= f) k = x; else break; } return k; }
-function drawKey(c, k, col) { for (const s of k.strokes) drawStroke(c, s, col); }
+function drawKey(c, k, col) {
+  const L = liveTail && drawing && drawing.key === k ? k.strokes.filter(s => !liveTail.includes(s)) : k.strokes;
+  if (L.some(isRib)) return RIB.pic(c, k, L, col);
+  for (const s of L) drawStroke(c, s, col);
+}
+// ---------- efectos de capa ----------
+const LFX = (() => {
+  const pool = [], R = Math.PI / 180, X = c => c.getContext("2d");
+  let poolPx = 0, work = 0;
+  // lienzos prestados: se devuelven con give. Hay un tope de memoria, porque en el iPad pasarse de él deja los lienzos en blanco.
+  function take(w, h) {
+    let i = pool.findLastIndex(c => c.width === w && c.height === h), c;
+    if (i < 0 && pool.length > 9) i = 0;
+    if (i >= 0) { c = pool.splice(i, 1)[0]; poolPx -= c.width * c.height; } else c = document.createElement("canvas");
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const x = X(c); if (!x) throw new Error("sin memoria para los efectos");
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.shadowColor = "transparent"; x.shadowBlur = x.shadowOffsetX = x.shadowOffsetY = 0; x.clearRect(0, 0, w, h); x.imageSmoothingQuality = "high"; return c;
+  }
+  const drop = c => { c.width = c.height = 1; };
+  function give(...a) { for (const c of a) if (c && !pool.includes(c)) { pool.push(c); poolPx += c.width * c.height; } while (poolPx > 12e6 || pool.length > 14) { const c = pool.shift(); poolPx -= c.width * c.height; drop(c); } }
+  function flush() { for (const c of pool) drop(c); pool.length = 0; poolPx = 0; }
+  const img = (x, s, ...r) => { work += x.canvas.width * x.canvas.height; x.drawImage(s, ...(r.length ? r : [0, 0])); };
+  const copy = s => { const c = take(s.width, s.height); img(X(c), s); return c; };
+  const op = (c, mode, s) => { const x = X(c); x.globalCompositeOperation = mode; img(x, s, 0, 0, c.width, c.height); x.globalCompositeOperation = "source-over"; return c; };
+  const tint = (c, col) => { const x = X(c); x.globalCompositeOperation = "source-in"; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = "source-over"; return c; };
+  const flat = (w, h, col) => { const c = take(w, h), x = X(c); x.fillStyle = col; x.fillRect(0, 0, w, h); return c; };
+  // casi opaco donde haya dibujo: así un fibrón transparente tiene una silueta clara
+  const solidOf = s => { const c = copy(s), x = X(c); for (let i = 0; i < 4; i++) img(x, c); return c; };
+  const invOf = s => op(flat(s.width, s.height, "#000"), "destination-out", s);
+  // agranda la silueta r px: círculo + círculo = círculo. Cada pasada puede ser más grande que lo ya crecido sin dejar huecos.
+  function grow(s, r) {
+    let c = copy(s), left = r, step = Math.min(1.5, r);
+    while (left > .05) {
+      const q = Math.min(left, step), n = q < 2 ? 8 : q < 8 ? 12 : 16, d = take(s.width, s.height), x = X(d); img(x, c);
+      for (let i = 0; i < n; i++) img(x, c, Math.cos(i / n * 6.2832) * q, Math.sin(i / n * 6.2832) * q);
+      give(c); c = d; left -= q; step *= 3.2;
+    }
+    return c;
+  }
+  // 1 px menos por cada lado: lo de abajo se mete un poco bajo el dibujo y no se ve una raya entre los dos
+  function shrink(s) { const c = copy(s), x = X(c); x.globalCompositeOperation = "destination-in"; for (let i = 0; i < 4; i++) img(x, s, [.9, -.9, 0, 0][i], [0, 0, .9, -.9][i]); x.globalCompositeOperation = "source-over"; return c; }
+  // silueta teñida, desenfocada y movida. Cuanto más desenfoque, menos píxeles hacen falta; full la devuelve a tamaño completo
+  function soft(s, color, blur, dx, dy, full) {
+    const q = blur > 8 ? Math.max(.2, 8 / blur) : 1, w = Math.max(1, Math.ceil(s.width * q)), h = Math.max(1, Math.ceil(s.height * q)), far = w + 400, c = take(w, h), x = X(c);
+    x.shadowColor = color; x.shadowBlur = blur * q; x.shadowOffsetX = far + dx * q; x.shadowOffsetY = dy * q; img(x, s, -far, 0, w, h); x.shadowColor = "transparent"; x.shadowBlur = x.shadowOffsetX = x.shadowOffsetY = 0;
+    if (q === 1 || !full) return c;
+    const o = take(s.width, s.height); img(X(o), c, 0, 0, o.width, o.height); give(c); return o;
+  }
+  // pinta s en c con la fusión y la opacidad de e
+  const put = (c, s, e, a = e.o, x = 0, y = 0, w = c.canvas.width, h = c.canvas.height) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a; c.globalCompositeOperation = e.m || "source-over"; img(c, s, x, y, w, h); c.restore(); };
+  // caja del dibujo cuando no se sabe de antemano. Lienzo aparte: leer píxeles vuelve lento al que se lee
+  let bx = null;
+  function box(s) {
+    const w = 160, h = Math.max(1, Math.round(160 * s.height / s.width)); if (!bx) bx = document.createElement("canvas"); bx.width = w; bx.height = h;
+    const x = bx.getContext("2d", { willReadFrequently: true }); x.drawImage(s, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { if (x < a) a = x; if (x > e) e = x; if (y < b) b = y; if (y > f) f = y; }
+    const k = s.width / w; return e < a ? [0, 0, s.width, s.height] : [a * k, b * k, (e - a + 1) * k, (f - b + 1) * k];
+  }
+  function gradient(x, [bx, by, bw, bh], e) {
+    const cx = bx + bw / 2, cy = by + bh / 2, a = e.a * R, z = e.s / 100;
+    const L = (Math.abs(Math.cos(a)) * bw + Math.abs(Math.sin(a)) * bh) / 2 * z, dx = Math.cos(a) * L, dy = -Math.sin(a) * L;
+    const g = e.t === "r" ? x.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, Math.hypot(bw, bh) / 2 * z)) : x.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+    let C = [e.c, e.c2, e.c3]; if (e.inv) C = C.reverse(); if (e.t === "m") C = [C[0], C[1], C[2], C[1], C[0]];
+    C.forEach((q, i) => g.addColorStop(i / (C.length - 1), q)); return g;
+  }
+  const tiles = new Map();
+  function tile(t, col) {
+    const K = t + col; let c = tiles.get(K); if (c) return c; c = document.createElement("canvas"); const n = t === "grain" ? 128 : 32; c.width = c.height = n; const x = X(c); x.fillStyle = x.strokeStyle = col;
+    if (t === "dots") for (const [a, b] of [[8, 8], [24, 24]]) { x.beginPath(); x.arc(a, b, 5.5, 0, 7); x.fill(); }
+    if (t === "lines" || t === "cross") { x.fillRect(0, 0, 32, 5); x.fillRect(0, 16, 32, 5); } if (t === "cross") { x.fillRect(0, 0, 5, 32); x.fillRect(16, 0, 5, 32); }
+    if (t === "check") { x.fillRect(0, 0, 16, 16); x.fillRect(16, 16, 16, 16); }
+    if (t === "grain") { let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 2600; i++) { x.globalAlpha = .2 + r() * .8; x.fillRect(r() * n | 0, r() * n | 0, 1 + r() * 2 | 0, 1 + r() * 2 | 0); } }
+    if (tiles.size > 40) tiles.clear(); tiles.set(K, c); return c;
+  }
+  const isOn = e => !!e && !!e.on && (e.o > 0 || e.o2 > 0);
+  const has = fx => !!fx && Object.entries(fx).some(([k, e]) => k === "fill" ? e < 1 : k !== "wiggle" && isOn(e));
+  // hasta dónde se salen del dibujo, en px de salida
+  const reach = (fx, k) => Math.ceil(k * Math.max(0, isOn(fx.shadow) ? fx.shadow.d + fx.shadow.b * 1.6 : 0, isOn(fx.outglow) ? fx.outglow.b * 1.6 : 0, isOn(fx.stroke) && fx.stroke.p !== "i" ? fx.stroke.b : 0)) + 3;
+  // src (se lo queda) → { under: [[lienzo, efecto]…], body }: lo que va debajo, con su fusión, y el dibujo con lo de dentro.
+  // o.box = caja del dibujo, o.page = caja de la hoja y o.org = origen de la capa, en px de src
+  function make(src, fx, k, o = {}) {
+    const E = n => isOn(fx[n]) ? fx[n] : null, w = src.width, h = src.height, fill = fx.fill ?? 1, under = [], mine = [];
+    const own = c => (mine.push(c), c), done = c => { mine.splice(mine.indexOf(c), 1); give(c); };
+    let sol = null, core = null, inv = null; const SOL = () => sol || (sol = own(solidOf(src))), INV = () => inv || (inv = own(invOf(SOL()))), CORE = () => core || (core = own(shrink(SOL())));
+    const off = e => [-Math.cos(e.a * R) * e.d * k, Math.sin(e.a * R) * e.d * k]; // el ángulo es de dónde viene la luz
+    try {
+      // --- por fuera
+      for (const n of ["shadow", "outglow"]) { const e = E(n); if (!e) continue; const sp = e.sp / 100, b = e.b * k, g = sp > 0 && b > 0 ? own(grow(SOL(), b * sp)) : null, [dx, dy] = n === "shadow" ? off(e) : [0, 0], s = own(soft(g || (n === "outglow" ? SOL() : src), e.c, b * (1 - sp), dx, dy, !e.thru)); if (n === "outglow") img(X(s), s); if (!e.thru) op(s, "destination-out", CORE()); if (g) done(g); under.push([s, e]); }
+      const st = E("stroke"), r = st ? st.b * k * (st.p === "c" ? .5 : 1) : 0;
+      if (st && st.p !== "i") { const g = own(grow(SOL(), r)); tint(g, st.c); op(g, "destination-out", CORE()); under.push([g, st]); }
+      // --- por dentro: se trabaja sobre la silueta opaca y al final se devuelve la transparencia del dibujo
+      let body = src;
+      if (fill < 1 || st && st.p !== "o" || ["pattern", "grad", "color", "satin", "inglow", "inshadow", "bevel"].some(E)) {
+        const b = own(take(w, h)), x = X(b); x.globalAlpha = fill; img(x, SOL()); x.globalAlpha = 1; body = b;
+        const paint = (e, style) => { x.save(); x.globalAlpha = e.o; x.globalCompositeOperation = e.m || "source-over"; x.fillStyle = style; x.fillRect(0, 0, w, h); x.restore(); };
+        let e;
+        if (e = E("pattern")) { const p = x.createPattern(tile(e.t, e.c), "repeat"), z = e.s / 100 * k, g = o.org || [0, 0]; p.setTransform(new DOMMatrix().translate(g[0], g[1]).rotate(-e.a).scale(Math.max(.02, z))); paint(e, p); }
+        if (e = E("grad")) paint(e, gradient(x, e.al ? o.box || box(src) : o.page || [0, 0, w, h], e));
+        if (e = E("color")) paint(e, e.c);
+        if (e = E("satin")) { const [dx, dy] = off(e), s = own(soft(INV(), e.c, e.b * k, dx, dy)), t = own(soft(INV(), e.c, e.b * k, -dx, -dy)); op(s, "xor", t); done(t); if (e.inv) { const q = own(op(flat(s.width, s.height, e.c), "destination-out", s)); put(x, q, e); done(q); } else put(x, s, e); done(s); }
+        if (e = E("inglow")) { const sp = e.sp / 100, g = sp > 0 ? own(grow(INV(), e.b * k * sp)) : null; let s = own(soft(g || INV(), e.c, e.b * k * (1 - sp), 0, 0)); img(X(s), s); if (e.ctr) { const q = own(op(flat(s.width, s.height, e.c), "destination-out", s)); done(s); s = q; } put(x, s, e); done(s); if (g) done(g); }
+        if (e = E("inshadow")) { const sp = e.sp / 100, g = sp > 0 ? own(grow(INV(), e.b * k * sp)) : null, [dx, dy] = off(e), s = own(soft(g || INV(), e.c, e.b * k * (1 - sp), dx, dy)); put(x, s, e); done(s); if (g) done(g); }
+        if (e = E("bevel")) {
+          const D = e.b * k * .55, dx = -Math.cos(e.a * R) * D, dy = Math.sin(e.a * R) * D, B = e.b * k * (.25 + e.sf / 100 * 1.2), P = own(soft(INV(), "#000", B, dx, dy)), N = own(soft(INV(), "#000", B, -dx, -dy));
+          for (const [hi, lo, col, a, m] of [[N, P, e.c2, e.o2, "multiply"], [P, N, e.c, e.o, "screen"]]) { if (!(a > 0)) continue; const g = own(copy(hi)); op(g, "destination-in", hi); op(g, "destination-out", lo); tint(g, col); img(X(g), g); put(x, g, { m, o: a }); done(g); }
+          done(P); done(N);
+        }
+        if (st && st.p !== "o") { const g = own(tint(grow(INV(), r), st.c)); put(x, g, st); done(g); }
+        op(b, "destination-in", src);
+      }
+      for (const c of [body, ...under.map(u => u[0])]) if (mine.includes(c)) mine.splice(mine.indexOf(c), 1);
+      give(...mine); if (body !== src) give(src);
+      return { under, body };
+    } catch (err) { give(...mine); give(src); throw err; }
+  }
+  const lay = (c, r, al = 1, x = 0, y = 0, w = c.canvas.width, h = c.canvas.height) => { for (const [s, e] of r.under) put(c, s, e, e.o * al, x, y, w, h); put(c, r.body, {}, al, x, y, w, h); };
+  const free = r => give(r.body, ...r.under.map(u => u[0]));
+  const draw = (c, src, fx, k = 1) => { const r = make(copy(src), has(fx) ? fx : {}, k); lay(c, r); free(r); };
+  return { draw, has, take, give, make, lay, free, reach, flush, work: () => { const w = work; work = 0; return w; } };
+})();
+// un campo dentro de sus límites; undefined si no vale
+function lfVal(k, p, v) {
+  if (k === "fill") return Number.isFinite(+v) ? clamp(+v, 0, 1) : undefined;
+  const s = LF_D[k] && LF_D[k][2].find(q => q[0] === p); if (!s || v == null) return undefined;
+  const [, , t, b] = s;
+  if (t === "col") return /^#[0-9a-f]{6}$/i.test(v) ? v : undefined;
+  if (t === "sel") return Object.hasOwn(b, v) ? v : undefined;
+  if (t === "ck") return v ? 1 : 0;
+  return Number.isFinite(+v) ? t === "pct" ? clamp(+v, 0, 1) : t === "deg" ? clamp(+v, -3600, 3600) : clamp(+v, k === "wiggle" ? 0 : t, b) : undefined;
+}
+const lfPick = (k, e) => { const q = {}; for (const [p] of LF_D[k][2]) { const v = lfVal(k, p, e[p]); if (v !== undefined && !(k === "wiggle" && p === "n")) q[p] = v; } return q; };
+// limpia lo que llega de un archivo: solo efectos y campos conocidos
+function lfxFrom(l) {
+  const o = {}, F = l.fx && typeof l.fx === "object" ? l.fx : {}, out = {};
+  if (F.fill != null && Number.isFinite(+F.fill) && +F.fill < 1) o.fill = clamp(+F.fill, 0, 1);
+  for (const k in LF_D) if (k !== "wiggle" && F[k] && typeof F[k] === "object") o[k] = { on: F[k].on ? 1 : 0, ...LF_D[k][1], ...lfPick(k, F[k]) };
+  if (Object.keys(o).length) out.fx = o;
+  // keyframes: cada uno guarda solo los efectos que anima
+  if (l.fxk && Array.isArray(l.fxk.keys)) {
+    const ks = l.fxk.keys.filter(k => k && Number.isFinite(+k.f) && k.v && typeof k.v === "object").map(k => {
+      const v = {}, c = xfFrom({ keys: [k] }).keys[0];
+      for (const n in k.v) if (n === "fill") { const q = lfVal("fill", "", k.v.fill); if (q !== undefined) v.fill = q; } else if (Object.hasOwn(LF_D, n) && k.v[n] && typeof k.v[n] === "object") v[n] = lfPick(n, k.v[n]);
+      const ez = {}; if (k.ez && typeof k.ez === "object") for (const n in v) if (k.ez[n] && typeof k.ez[n] === "object") { const q = xfFrom({ keys: [{ f: 0, ...k.ez[n] }] }).keys[0]; ez[n] = { e: q.e, ...(q.cb ? { cb: q.cb } : {}) }; }
+      return { f: c.f, e: c.e, ...(c.cb ? { cb: c.cb } : {}), v, ...(Object.keys(ez).length ? { ez } : {}) };
+    }).filter(k => Object.keys(k.v).length).sort((a, b) => a.f - b.f).filter((k, i, A) => !i || k.f !== A[i - 1].f);
+    if (ks.length) out.fxk = { keys: ks };
+  }
+  return out;
+}
+const fxKs = (l, n) => l.fxk ? l.fxk.keys.filter(k => k.v[n] !== undefined) : [];
+// los valores del efecto n en el fotograma f (null = sin keyframes)
+function fxTw(l, n, f) {
+  const K = fxKs(l, n); if (!K.length) return null;
+  let i = -1; for (let j = 0; j < K.length; j++) if (K[j].f <= f) i = j; else break;
+  const a = K[Math.max(0, i)], b = K[i + 1]; if (i < 0 || !b || a.f === f) return a.v[n];
+  const t = easeK(eG(a, n), (f - a.f) / (b.f - a.f)); if (n === "fill") return clamp(a.v.fill + (b.v.fill - a.v.fill) * t, 0, 1);
+  const o = { ...a.v[n] };
+  for (const p in o) { const x = o[p], y = b.v[n][p]; if (y === undefined) continue; if (typeof x === "string") { if (x[0] === "#" && y[0] === "#") o[p] = mixHex(x, y, clamp(t, 0, 1)); } else if (LF_D[n][2].find(s => s[0] === p)[2] !== "ck") o[p] = lfVal(n, p, x + (y - x) * t); }
+  return o;
+}
+// los efectos de la capa tal como están en el fotograma f
+function fxAt(l, f) {
+  if (!l.fxk || !l.fxk.keys.length) return l.fx || null;
+  const o = { ...(l.fx || {}) }, fi = fxTw(l, "fill", f); if (fi != null) o.fill = fi;
+  for (const n in o) if (n !== "fill" && o[n].on) { const v = fxTw(l, n, f); if (v) o[n] = { ...o[n], ...v }; }
+  return o;
+}
+const wgAt = (l, f) => { if (!l.wg) return null; const v = fxTw(l, "wiggle", Math.floor(f / l.wg.n) * l.wg.n); return v ? { ...l.wg, a: Math.round(v.a * 20) / 20, w: Math.max(3, Math.round(v.w)) } : l.wg; };
+// ----- una capa con efectos se pinta aparte, recortada a su dibujo, y el resultado se guarda mientras no cambie -----
+const LFMAX = navigator.maxTouchPoints > 1 ? 20e6 : 32e6; // tope de píxeles guardados (4 bytes cada uno)
+let lfxOff = null, onionOnly = false, lfBad = 0, lfQ = 1, lfUntil = 0, lfT = 0, lfFull = 0, lfLast = 0, lfSlow = 0;
+const lfMem = []; let lfPx = 0, lfTick = 0, lfMany = 1; // lfMany: capas con efectos a la vista
+const lfArea = r => (r.under.length + 1) * r.body.width * r.body.height;
+function lfDrop(i) { const e = lfMem.splice(i, 1)[0]; lfPx -= e.px; LFX.free(e.r); }
+function lfClear() { while (lfMem.length) lfDrop(0); LFX.flush(); }
+addEventListener("visibilitychange", () => { if (document.hidden && !xJob) lfClear(); });
+// si la escena pesa, mientras se mueve algo se ve con menos detalle y se afina al parar
+const lfFast = () => !offscreen && (playing || performance.now() < lfUntil);
+const lfSize = () => offscreen ? 0 : lfFast() ? lfQ : 2; // con qué detalle se guardó: lo de otro detalle es lo primero que sobra
+function lfBusy() { if (lfFull < 120e6) return; lfUntil = performance.now() + 150; clearTimeout(lfT); lfT = setTimeout(() => { dirty = true; req(); }, 170); }
+// al reproducir: si los cuadros llegan tarde, baja un escalón la calidad de los efectos; al volver a empezar prueba uno más
+function lfPace() {
+  const t = performance.now(), d = t - lfLast; lfLast = t; if (d > 1500) { lfSlow = 0; return; }
+  lfSlow = clamp(lfSlow + (d > 1000 / doc.fps * 1.25 + 2 ? 1 : -.25), 0, 9); if (lfSlow >= 3 && lfQ > .05) { lfQ = Math.max(.05, lfQ * clamp(1000 / doc.fps / d, .25, .6)); lfSlow = 0; }
+}
+const r5 = v => Math.round(v * 1e5) / 1e5;
+function lfMat(l, cam, m) { const cm = cam ? camMatD(cam, l.dp ?? 1) : null, w = worldM(l); let M = m; if (cm) M = M.multiply(cm); return w ? M.multiply(w) : M; }
+// caja de la capa en px de salida: null = no se sabe, false = no hay nada
+function lfRect(n, cam, m, wg) {
+  const l = n.l; wg = wigOf(l, doc.frame) || wg;
+  if (n.kids) { let b = false; for (const q of n.kids) { if (!q.l.vis || q.l.ref) continue; const r = lfRect(q, cam, m, wg); if (r === null) return null; if (!r) continue; const F = fxAt(q.l, doc.frame), e = F && LFX.has(F) ? LFX.reach(F, matScale(m) * 2) : 0; b = b || [1e9, 1e9, -1e9, -1e9]; b = [Math.min(b[0], r[0] - e), Math.min(b[1], r[1] - e), Math.max(b[2], r[2] + e), Math.max(b[3], r[3] + e)]; } return b; }
+  if (l.text || l.pc || l.mv || l.vt || l.ref || sel && l.id === doc.active) return null;
+  const k = heldKey(l, doc.frame); if (!k || !k.strokes.length) return false;
+  if (cam && camMatD(cam, l.dp ?? 1) === false) return false;
+  let b = [1e9, 1e9, -1e9, -1e9]; const wp = wg ? wg.a * 2 : 0;
+  for (const st of k.strokes) { const q = bbox(st), kd = bk(st).kind, d = (kd === "tilt" ? st.s * 8 : kd === "shape" ? 2 : st.s * .9 + 4) + wp; b = [Math.min(b[0], q[0] - d), Math.min(b[1], q[1] - d), Math.max(b[2], q[2] + d), Math.max(b[3], q[3] + d)]; }
+  const M = lfMat(l, cam, m), o = [1e9, 1e9, -1e9, -1e9]; for (const [x, y] of [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]) { const X = M.a * x + M.c * y + M.e, Y = M.b * x + M.d * y + M.f; o[0] = Math.min(o[0], X); o[1] = Math.min(o[1], Y); o[2] = Math.max(o[2], X); o[3] = Math.max(o[3], Y); }
+  return o.every(Number.isFinite) ? o : null;
+}
+// todo lo que decide cómo se ve la capa; false = no se puede guardar
+function lfSig(n, cam, m, T, A, wg) {
+  const l = n.l, w = wigOf(l, doc.frame) || wg, v = n.kids || l.vt ? null : xfAt(l, doc.frame), M = lfMat(l, cam, m);
+  if (l.pc || l.mv || l.vt || l.ref || l.text && playing || l.id === doc.active && (sel || liq)) return false;
+  A.push(l.id, l.vis, r5(M.a), r5(M.b), r5(M.c), r5(M.d), Math.round((M.e - T[0]) * 50), Math.round((M.f - T[1]) * 50), v ? v.ta : 0, v ? v.tc : 0, l.clip, l.mk, l.mki);
+  if (n.kids) { for (const q of n.kids) { A.push(q.l.op, JSON.stringify(fxAt(q.l, doc.frame))); if (!lfSig(q, cam, m, T, A, w)) return false; } return true; }
+  if (l.text) { A.push(JSON.stringify(l.text), doc.frame); return true; }
+  const k = heldKey(l, doc.frame); A.push(w ? w.k : "", liveTail && drawing && drawing.key === k ? liveTail : 0);
+  if (k) for (const st of k.strokes) A.push(st, RIB.mark(st), st.c, st.o, st.s);
+  return true;
+}
+function lfxNode(c, n, cam, fx, F) {
+  const l = n.l, cw = c.canvas.width, ch = c.canvas.height, m = c.getTransform(), v = n.kids || l.vt ? null : xfAt(l, doc.frame), al = l.vt ? 1 : (l.text ? 1 : l.op) * (v ? v.o : 1), cm = cam ? camMatD(cam, l.dp ?? 1) : null, keep = lfxOff;
+  if (al <= .001 || cm === false || !cw || !ch) return;
+  if (!n.kids && !l.text && !l.pc && !l.mv && !l.vt && !offscreen && !playing && l.id === doc.active) { onionOnly = true; try { drawL(c, l, cam); } finally { onionOnly = false; } }
+  const k = matScale(m) * (cm ? matScale(cm) : 1), e = LFX.reach(F, k), V = [-Math.min(e, 400), -Math.min(e, 400), cw + Math.min(e, 400), ch + Math.min(e, 400)], B = fx ? null : lfRect(n, cam, m, wigNow);
+  if (B === false) return;
+  let r = B ? [B[0] - e, B[1] - e, B[2] + e, B[3] + e] : V, cut = !B;
+  if (r[0] < V[0] || r[1] < V[1] || r[2] > V[2] || r[3] > V[3]) { cut = true; r = [Math.max(r[0], V[0]), Math.max(r[1], V[1]), Math.min(r[2], V[2]), Math.min(r[3], V[3])]; if (r[2] <= r[0] || r[3] <= r[1]) return; }
+  // con muchas capas cada una guarda menos detalle, para que quepan todas; al exportar va entero
+  const x0 = Math.floor(r[0]), y0 = Math.floor(r[1]), w = Math.ceil((r[2] - r[0] + 2) / 32) * 32, h = Math.ceil((r[3] - r[1] + 2) / 32) * 32, fast = lfFast();
+  const q = Math.min(1, Math.sqrt((offscreen ? 8.3e6 : Math.min(fast ? 1.2e6 : 4e6, LFMAX * .7 / lfMany) * (fast ? lfQ : 1)) / (w * h))), tw = Math.max(1, Math.round(w * q)), th = Math.max(1, Math.round(h * q)), a = tw / w, b = th / h, o = lfMat(l, cam, m), T = [o.e, o.f], fixed = cut || F.grad && F.grad.on && !F.grad.al;
+  const A = [JSON.stringify(F), tw, th, fixed ? `${x0},${y0},${Math.round(T[0] * 50)},${Math.round(T[1] * 50)}` : ""], can = !fx && !maskPass && lfSig(n, cam, m, T, A, wigNow), id = `${doc.id}:${l.id}`;
+  if (can) for (let i = lfMem.length - 1; i >= 0; i--) {
+    const z = lfMem[i]; if (z.id !== id || z.A.length !== A.length || !z.A.every((p, j) => p === A[j])) continue;
+    const dx = T[0] + z.dx, dy = T[1] + z.dy; if (!playing && (Math.abs(dx - Math.round(dx)) > .03 || Math.abs(dy - Math.round(dy)) > .03)) continue;
+    z.u = lfTick; return LFX.lay(c, z.r, al, playing ? dx : Math.round(dx), playing ? dy : Math.round(dy), w, h);
+  }
+  let R = null;
+  try {
+    const t = LFX.take(tw, th), x = t.getContext("2d"); x.setTransform(m.a * a, m.b * b, m.c * a, m.d * b, (m.e - x0) * a, (m.f - y0) * b);
+    lfxOff = l; try { drawNode(x, n, cam, fx); } finally { lfxOff = keep; }
+    const P = m.transformPoint({ x: 0, y: 0 }), Q = m.transformPoint({ x: doc.w, y: doc.h });
+    R = LFX.make(t, F, k * a, { box: B && [(B[0] - x0) * a, (B[1] - y0) * b, (B[2] - B[0]) * a, (B[3] - B[1]) * b], page: [(P.x - x0) * a, (P.y - y0) * b, (Q.x - P.x) * a, (Q.y - P.y) * b], org: [(T[0] - x0) * a, (T[1] - y0) * b] });
+  } catch (err) {
+    // sin memoria o un lienzo que falló: la capa se ve sin efectos en vez de dejar la pantalla congelada
+    lfClear(); lfxOff = l; try { if (al < 1) composite(c, al, x => drawNode(x, n, cam, fx)); else drawNode(c, n, cam, fx); } finally { lfxOff = keep; }
+    if (performance.now() - lfBad > 20000 || !lfBad) { lfBad = performance.now(); toast("Faltó memoria para los efectos: la capa se ve sin ellos"); tr("efectos", String(err && err.message || err).slice(0, 80)); } return;
+  }
+  LFX.lay(c, R, al, x0, y0, w, h);
+  const px = lfArea(R); if (!can || px > LFMAX * .6) return LFX.free(R);
+  // al editar solo interesa el último resultado de cada capa; al reproducir, uno por dibujo
+  if (!playing && !offscreen) for (let i = lfMem.length - 1; i >= 0; i--) if (lfMem[i].id === id && lfMem[i].A[0] !== A[0]) lfDrop(i);
+  // si no cabe, sale lo que lleva rato sin usarse. Lo que se usa en cada vuelta no se toca: mejor unas capas guardadas siempre que todas a medias
+  const old = playing || offscreen ? doc.len * 2 : 1; while (lfPx + px > LFMAX) { let i = -1; lfMem.forEach((z, j) => { if ((lfTick - z.u > old || z.q !== lfSize()) && (i < 0 || z.u < lfMem[i].u)) i = j; }); if (i < 0) return LFX.free(R); lfDrop(i); }
+  lfMem.push({ id, A, r: R, px, dx: x0 - T[0], dy: y0 - T[1], u: lfTick, q: lfSize() }); lfPx += px;
+}
 // draw into a scratch canvas, then lay it down at one opacity (layer opacity, onion skin)
 const tmps = [tmp];
 let compDepth = 0;
@@ -1599,10 +2133,11 @@ function renderNodes(c, N, cam, fx) {
 }
 // a group draws its layers together: its opacity once over all of them, its wiggle on those without their own
 function drawNode(c, n, cam, fx) {
+  if ((n.l.fx || n.l.fxk) && !maskPass && !n.l.ref && lfxOff !== n.l) { const F = fxAt(n.l, doc.frame); if (LFX.has(F)) return lfxNode(c, n, cam, fx, F); }
   if (!n.kids) return drawL(c, n.l, cam, fx);
   const g = n.l, pw = wigNow; wigNow = wigOf(g, doc.frame) || pw;
   try {
-    if (g.op >= .999) renderNodes(c, n.kids, cam, fx);
+    if (g.op >= .999 || lfxOff === g) renderNodes(c, n.kids, cam, fx);
     else if (g.op > .001) composite(c, g.op, x => renderNodes(x, n.kids, cam, fx));
   } finally { wigNow = pw; }
 }
@@ -1612,7 +2147,8 @@ function renderLayer(c, l) {
   if (l.pc) { const pw = wigNow; wigNow = wigOf(l, doc.frame) || pw; try { return paintLayer(c, l, v, m, x => drawPc(x, l)); } finally { wigNow = pw; } }
   if (l.mv) return paintLayer(c, l, v, m, x => drawMv(x, l));
   if (l.text) return paintLayer(c, l, v, m, x => drawText(x, l, doc.frame), true);
-  if (!offscreen && !playing && !viewing && !maskPass && S.onion.on && l.id === doc.active) { c.save(); if (m) c.transform(m.a, m.b, m.c, m.d, m.e, m.f); onion(c, l, doc.frame); c.restore(); }
+  if (!offscreen && !playing && !viewing && !maskPass && S.onion.on && l.id === doc.active && lfxOff !== l) { c.save(); if (m) c.transform(m.a, m.b, m.c, m.d, m.e, m.f); onion(c, l, doc.frame); c.restore(); }
+  if (onionOnly) return;
   const k = heldKey(l, doc.frame);
   if (!k || !k.strokes.length) return;
   const pw = wigNow; wigNow = wigOf(l, doc.frame) || pw;
@@ -1770,13 +2306,15 @@ function frame() {
   raf = 0;
   if (v3) { if (document.body.classList.contains("home") || doc.kind === "film") v3Set(false); else return v3Draw(); }
   const { z, x, y } = view;
+  if (playing) lfPace();
   if (dirty) {
     cctx.setTransform(1, 0, 0, 1, 0, 0);
     cctx.clearRect(0, 0, cache.width, cache.height);
     cctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
     mvCtl = true;
+    const slow = lfFast(); LFX.work(); lfTick++; lfMany = Math.max(1, doc.layers.filter(l => l.vis && (l.fx || l.fxk)).length);
     try { renderScene(cctx); } finally { mvCtl = false; }
-    dirty = false;
+    dirty = false; if (!slow) lfFull = Math.max(LFX.work(), lfFull * .97);
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
@@ -1784,7 +2322,7 @@ function frame() {
   ctx.fillRect(-x / z, -y / z, W / z, H / z);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(cache, 0, 0);
-  if (drawing) { ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y); if (drawing.m) { const m = drawing.m; ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f); } drawStroke(ctx, drawing.st); }
+  if (drawing) { ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y); if (drawing.m) { const m = drawing.m; ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f); } if (isRib(drawing.st)) RIB.group(ctx, [...(liveTail || []), drawing.st], null, true); else drawStroke(ctx, drawing.st); ctx.globalAlpha = 1; }
   // dim everything outside the camera, then draw the viewfinder
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const fw = doc.w * z, fh = doc.h * z;
@@ -1875,22 +2413,23 @@ function fitView() {
 }
 
 // ---------- history ----------
-function pushUndo(prev) { undoS.push(prev); if (undoS.length > 150) undoS.shift(); redoS = []; }
+function pushUndo(prev) { if (clipPrev && clipPrev !== prev) undoS.push(clipPrev); clipPrev = null; undoS.push(prev); if (undoS.length > 150) undoS.shift(); redoS = []; }
 // a snapshot copies layers and keyframes; strokes are never changed in place, so they can be shared
-const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })), ...(l.text ? { text: { ...l.text } } : {}), ...(l.xf ? { xf: { ...l.xf, keys: l.xf.keys.map(k => ({ ...k })) } } : {}), ...(l.vt ? { clips: l.clips.map(c => ({ ...c, xf: { ...c.xf, keys: c.xf.keys.map(k => ({ ...k })) } })) } : {}) })), T: JSON.parse(JSON.stringify(doc.tracks)), C: doc.cam ? { ...doc.cam, keys: doc.cam.keys.map(k => ({ ...k })) } : null });
+const snap = () => ({ L: doc.layers.map(l => ({ ...l, keys: l.keys.map(k => ({ ...k })), ...(l.text ? { text: { ...l.text } } : {}), ...(l.xf ? { xf: { ...l.xf, keys: l.xf.keys.map(k => ({ ...k })) } } : {}), ...(l.fxk ? { fxk: { keys: l.fxk.keys.map(k => ({ ...k })) } } : {}), ...(l.vt ? { clips: l.clips.map(c => ({ ...c, xf: { ...c.xf, keys: c.xf.keys.map(k => ({ ...k })) } })) } : {}) })), T: JSON.parse(JSON.stringify(doc.tracks)), C: doc.cam ? { ...doc.cam, keys: doc.cam.keys.map(k => ({ ...k })) } : null });
 function restore(s) {
-  doc.layers = s.L; doc.tracks = s.T; selClip = null; kSet([]);
+  kmClose(); doc.layers = s.L; doc.tracks = s.T; selClip = null; kSet([]);
   if (s.C !== undefined) doc.cam = s.C || xfFrom({});
   if ($("#pCam").classList.contains("open")) syncCam();
   if (!doc.tracks.some(t => t.id === actTrack)) actTrack = null;
   $("#pClip").classList.remove("open"); $("#pTrack").classList.remove("open");
   if (!doc.layers.some(l => l.id === doc.active)) doc.active = doc.layers[doc.layers.length - 1].id;
   if (curLayer().text) syncText(); else $("#pText").classList.remove("open");
+  syncFx();
   if ($("#pXf").classList.contains("open")) { if (curLayer().ref) $("#pXf").classList.remove("open"); else syncXf(); }
   dirty = true; req(); buildLayers(); tlDirty(); save();
 }
-function undo() { if (!undoS.length) return toast("Nada que deshacer"); redoS.push(snap()); restore(undoS.pop()); toast("Deshacer"); }
-function redo() { if (!redoS.length) return toast("Nada que rehacer"); undoS.push(snap()); restore(redoS.pop()); toast("Rehacer"); }
+function undo() { editEnd(); tlp = null; if (!undoS.length) return toast("Nada que deshacer"); redoS.push(snap()); restore(undoS.pop()); toast("Deshacer"); }
+function redo() { editEnd(); tlp = null; if (!redoS.length) return toast("Nada que rehacer"); undoS.push(snap()); restore(redoS.pop()); toast("Rehacer"); }
 
 // ---------- input ----------
 const toWorld = (cx, cy) => [(cx - view.x) / view.z, (cy - view.y) / view.z];
@@ -1997,18 +2536,19 @@ function addPt(d, cx, cy, p, tl) {
   let [x, y] = toWorld(cx, cy), [alt, az] = tl || [HALF_PI, 0];
   if (d.inv) { const q = d.inv.transformPoint({ x, y }); x = q.x; y = q.y; }
   if (d.lx !== undefined) {
-    const k = 1 - S.smooth;
+    const k = 1 - brSm(S.brush);
     x = d.lx + (x - d.lx) * k; y = d.ly + (y - d.ly) * k; p = d.lp + (p - d.lp) * .5;
     alt = d.la + (alt - d.la) * .35; az = lerpAng(d.lz, az, .35);
     if (Math.hypot(x - d.lx, y - d.ly) < .6 / view.z) return;
   }
   d.lx = x; d.ly = y; d.lp = p; d.la = alt; d.lz = az;
   P.push(Math.round(x * 100) / 100, Math.round(y * 100) / 100, Math.round(p * 1000) / 1000);
-  if (d.st.tilt) d.st.tilt.push(Math.round(alt * 1000) / 1000, Math.round(az * 1000) / 1000);
+  if (d.vel) { const t = d.evT || performance.now(), v = d.vp ? Math.hypot(cx - d.vp[0], cy - d.vp[1]) / Math.max(1, t - d.vp[2]) : .3; d.vv = d.vp ? d.vv + (Math.min(v, 12) - d.vv) * .3 : v; d.vp = [cx, cy, t]; d.st.tilt.push(Math.round(d.vv * 100) / 100, 0); }
+  else if (d.st.tilt) d.st.tilt.push(Math.round(alt * 1000) / 1000, Math.round(az * 1000) / 1000);
 }
 function addPoints(e) {
   const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-  for (const ev of list.length ? list : [e]) { const tl = tiltOf(ev); drawing.raw = [ev.clientX, ev.clientY, pres(ev), tl]; addPt(drawing, ev.clientX, ev.clientY, pres(ev), tl); }
+  for (const ev of list.length ? list : [e]) { const tl = tiltOf(ev); drawing.evT = ev.timeStamp; drawing.raw = [ev.clientX, ev.clientY, pres(ev), tl]; addPt(drawing, ev.clientX, ev.clientY, pres(ev), tl); }
   paths.delete(drawing.st); req();
 }
 function startStroke(e) {
@@ -2021,33 +2561,45 @@ function startStroke(e) {
     l.keys.push(key); sortKeys(l); created = true; dirty = true; tlDirty();
   }
   addRecent(S.color);
-  drawing = { id: e.pointerId, touch: e.pointerType === "touch", prev, key, created, st: { b: k, c: S.color, s: S.set[k].size, o: S.set[k].op, g: S.sens, seed: Math.floor(Math.random() * 1000), pts: [] } };
-  if (b.kind === "tilt") drawing.st.tilt = [];
+  drawing = { id: e.pointerId, touch: e.pointerType === "touch", prev, key, created, st: { b: k, c: S.color, s: S.set[k].size, o: S.set[k].op, g: brSe(k), ...(S.set[k].q ? { q: S.set[k].q } : {}), seed: Math.floor(Math.random() * 1000), pts: [] } };
+  if (ribTilt(k)) drawing.st.tilt = [];
+  if (b.kind === "rib") {
+    const st = drawing.st; st.nb = k; st.b = b.old;
+    if (b.nib !== "fude") { st.tilt = []; drawing.vel = true; }
+    if (b.p.wet) {
+      // húmedo: si el trazo anterior es de la misma aguada y aún no secó, es la misma mancha
+      const L = key.strokes[key.strokes.length - 1];
+      if (L && L.wet && L.nb === k && L.c === st.c && L.o === st.o && bk(L) === bk(st) && performance.now() - wetAt < 1500) { st.wet = L.wet; let i = key.strokes.length; while (i && key.strokes[i - 1].wet === L.wet) i--; liveTail = key.strokes.slice(i); dirty = true; }
+      else st.wet = Math.random().toString(36).slice(2, 8);
+    }
+  }
   const lm = sceneMat(l);
   if (lm) { drawing.m = lm; drawing.inv = lm.inverse(); drawing.st.s = Math.max(.3, drawing.st.s / matScale(lm)); }
   addPoints(e);
 }
 function abortStroke(d) {
+  if (liveTail) { liveTail = null; dirty = true; }
   if (d && d.created && !d.key.strokes.length) { const l = curLayer(); l.keys = l.keys.filter(x => x !== d.key); dirty = true; tlDirty(); }
   req();
 }
 function endStroke() {
-  const d = drawing; drawing = null;
+  const d = drawing; drawing = null; liveTail = null;
   if (d.raw) for (let i = 0; i < 4; i++) addPt(d, d.raw[0], d.raw[1], d.raw[2] * .5, d.raw[3]);
   const st = d.st; paths.delete(st);
-  if (st.pts.length < 3 || (BR[st.b].kind === "shape" && st.pts.length < 9)) return abortStroke(d);
+  if (st.pts.length < 3 || (bk(st).kind === "shape" && st.pts.length < 9)) return abortStroke(d);
+  if (st.wet) wetAt = performance.now();
   d.key.strokes = [...d.key.strokes, st];
   pushUndo(d.prev);
   dirty = true; req(); save(); tlDirty();
 }
 // ----- borrador «hasta el cruce» (como CLIP Studio) y «trazo entero»: se toca una línea, no se pasa la goma -----
 const eraseTap = () => S.eraseMode === "cross" || S.eraseMode === "whole";
-function halfW(st, i) { const P = st.pts, k = BR[st.b].kind; return k === "tilt" ? st.s / 2 : k === "air" ? st.s * (.35 + .65 * P[i * 3 + 2]) / 8 : wAt(st, P[i * 3 + 2], i) / 2; }
+function halfW(st, i) { const P = st.pts, k = bk(st).kind; return k === "tilt" ? st.s / 2 : k === "air" ? st.s * (.35 + .65 * P[i * 3 + 2]) / 8 : wAt(st, P[i * 3 + 2], i) / 2; }
 // la línea (no relleno) más cercana al punto, a menos de r de su borde: { st, s: posición a lo largo (índice + fracción), d }
 function nearStroke(strokes, x, y, r) {
   let best = null;
   for (const st of strokes) {
-    if (BR[st.b].kind === "shape") continue;
+    if (bk(st).kind === "shape") continue;
     const bb = bbox(st), pad = r + st.s;
     if (x < bb[0] - pad || x > bb[2] + pad || y < bb[1] - pad || y > bb[3] + pad) continue;
     const P = st.pts, n = P.length / 3;
@@ -2067,7 +2619,7 @@ function pickAt(strokes, x, y, r) {
   if (h) return h.st;
   for (let i = strokes.length - 1; i >= 0; i--) {
     const st = strokes[i];
-    if (BR[st.b].kind !== "shape") continue;
+    if (bk(st).kind !== "shape") continue;
     const bb = bbox(st);
     if (x < bb[0] || x > bb[2] || y < bb[1] || y > bb[3]) continue;
     const poly = []; for (let k = 0; k < st.pts.length; k += 3) poly.push([st.pts[k], st.pts[k + 1]]);
@@ -2086,7 +2638,7 @@ function segX(ax, ay, bx, by, cx, cy, dx, dy) {
 function crossings(st, strokes) {
   const P = st.pts, n = P.length / 3, out = [], bb = bbox(st);
   for (const o of strokes) {
-    if (BR[o.b].kind === "shape" || o.pts.length < 6) continue;
+    if (bk(o).kind === "shape" || o.pts.length < 6) continue;
     const ob = bbox(o);
     if (ob[0] > bb[2] || ob[2] < bb[0] || ob[1] > bb[3] || ob[3] < bb[1]) continue;
     const Q = o.pts, m = Q.length / 3;
@@ -2110,7 +2662,7 @@ function piece(st, a, b) {
   pts.push(...ptAt(P, 3, b, n)); if (tl) tl.push(...ptAt(st.tilt, 2, b, n));
   const ns = { ...st, pts };
   if (tl) ns.tilt = tl; else delete ns.tilt;
-  return ns;
+  return ribCut(ns, st, a, b);
 }
 function eraseCut(e) {
   const E = erasing, l = curLayer(), lm = sceneMat(l), [x, y] = toLayer(l, e.clientX, e.clientY), sc = view.z * (lm ? matScale(lm) : 1);
@@ -2143,7 +2695,7 @@ function eraseAt(e) {
   for (const st of erasing.key.strokes) {
     const bb = bbox(st), pad = r + st.s;
     if (x < bb[0] - pad || x > bb[2] + pad || y < bb[1] - pad || y > bb[3] + pad) { out.push(st); continue; }
-    const P = st.pts, n = P.length / 3, kind = BR[st.b].kind, runs = [];
+    const P = st.pts, n = P.length / 3, kind = bk(st).kind, runs = [];
     let run = [], hit = false;
     for (let i = 0; i < n; i++) {
       const px = P[i * 3], py = P[i * 3 + 1];
@@ -2159,6 +2711,7 @@ function eraseAt(e) {
       if (rn.length < 2) continue;
       const ns = { ...st, pts: rn.flatMap(i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]) };
       if (st.tilt) ns.tilt = rn.flatMap(i => [st.tilt[i * 2], st.tilt[i * 2 + 1]]);
+      ribCut(ns, st, rn[0], rn[rn.length - 1]);
       out.push(ns);
     }
   }
@@ -2534,13 +3087,13 @@ cv.addEventListener("wheel", e => {
 // ---------- UI ----------
 let toastT = 0;
 function toast(m) { tr("mensaje", m); const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1600); }
-function closePops() { const a = document.activeElement; if (a && a.closest && a.closest(".pop")) a.blur(); $$(".pop").forEach(p => p.classList.remove("open")); }
+function closePops(keep) { kmClose(); const a = document.activeElement; if (a && a.closest && a.closest(".pop")) a.blur(); $$(".pop").forEach(p => { if (p !== keep) p.classList.remove("open"); }); }
 function togglePop(id) { const p = $(id), open = !p.classList.contains("open"); closePops(); p.classList.toggle("open", open); }
 function toggleUI() { if (viewing) { viewOff(); document.body.classList.remove("clean"); updVar(); syncMtr(true); fitView(); return; } document.body.classList.toggle("clean"); closePops(); updVar(); syncMtr(true); }
 function setTool(t) {
   eyeArm = false;
   if (t !== "cam") lastTool = t;
-  S.tool = t; cursor = null;
+  S.tool = t; cursor = null; if (t !== "move" && pivMode) setPivMode(false);
   if (t === "cam" && !camLook && doc.kind !== "frame") setLook(true);
   else if (t !== "cam" && camLook) setLook(false);
   $$(".tool").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
@@ -2556,6 +3109,7 @@ function syncSliders() {
   const set = (el, v, txt) => { el.querySelector("i").style.height = `${v * 100}%`; el.querySelector("b").style.bottom = `${v * 100}%`; el.querySelector("em").textContent = txt; el.style.opacity = hand ? .35 : 1; };
   set($("#vsSize"), sizeToV(c.size), `${c.size} px`);
   set($("#vsOp"), c.op, `${Math.round(c.op * 100)} %`);
+  if (!$("#brE").hidden) syncBr();
 }
 function vslider(el, apply) {
   let id = null;
@@ -2568,25 +3122,90 @@ function vslider(el, apply) {
 vslider($("#vsSize"), v => cur().size = vToSize(v));
 vslider($("#vsOp"), v => cur().op = Math.round(clamp(v, .03, 1) * 100) / 100);
 
-function preview(k) {
-  const c = document.createElement("canvas"), cw = 150, ch = 36, r = Math.min(window.devicePixelRatio || 1, 2);
+// muestra de un pincel con sus ajustes: la del panel (pequeña) o la grande de «Ajustes», con su tamaño de verdad
+function preview(k, big) {
+  const c = big || document.createElement("canvas"), cw = big ? 302 : 150, ch = big ? 96 : 36, r = big ? 2 : Math.min(window.devicePixelRatio || 1, 2), T = S.set[k];
   c.width = cw * r; c.height = ch * r;
-  const x = c.getContext("2d"), b = BR[k], pts = [];
+  const x = c.getContext("2d"), b = BR[k], pts = [], my = ch / 2, am = big ? 20 : 7, x0 = big ? 26 : 10, n = 60;
   if (b.kind === "shape") {
-    for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; pts.push(75 + Math.cos(a) * 58 * (1 + .08 * Math.sin(a * 3)), 18 + Math.sin(a) * 11, 1); }
-  } else for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(10 + t * 130, 18 + Math.sin(t * Math.PI * 2) * 7, Math.sin(t * Math.PI) * .95 + .05); }
-  const tilt = b.kind === "tilt" ? pts.filter((v, i) => i % 3 === 0).flatMap((v, i) => [HALF_PI * (1 - i / 60 * .8), 1.1]) : undefined;
-  const size = b.kind === "tilt" ? 4 : b.kind === "air" ? 22 : Math.min(b.size, b.kind === "line" && b.size > 14 ? 12 : b.size * 1.1);
+    for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; pts.push(cw / 2 + Math.cos(a) * cw * .387 * (1 + .08 * Math.sin(a * 3)), my + Math.sin(a) * ch * .3, 1); }
+  } else for (let i = 0; i <= n; i++) { const t = i / n; pts.push(x0 + t * (cw - x0 * 2), my + Math.sin(t * Math.PI * 2) * am, Math.sin(t * Math.PI) * .95 + .05); }
+  const tilt = b.kind === "rib" ? pts.filter((v, i) => i % 3 === 0).flatMap((v, i) => b.nib === "fude" ? [1.3 - i / 60 * .7, .8] : [i > 34 ? 2.4 : .4, 0]) : b.kind === "tilt" ? pts.filter((v, i) => i % 3 === 0).flatMap((v, i) => [HALF_PI * (1 - i / 60 * .8), 1.1]) : undefined;
+  const size = big ? Math.min(T.size, b.kind === "tilt" ? 14 : 52) : b.kind === "rib" ? clamp(b.size * .5, 13, 19) : b.kind === "tilt" ? 4 : b.kind === "air" ? 22 : Math.min(b.size, b.kind === "line" && b.size > 14 ? 12 : b.size * 1.1);
   x.setTransform(r, 0, 0, r, 0, 0);
-  drawStroke(x, { b: k, c: "#ece9e4", s: size, o: b.kind === "air" ? 1 : Math.max(b.op, .6), g: 1, seed: 3, pts, tilt });
+  drawStroke(x, { b: b.old || k, nb: b.old && k, c: normHex(th().ink) || "#808080", s: size, o: big ? T.op : b.kind === "air" ? 1 : Math.max(b.op, .6), g: brSe(k), seed: 3, pts, tilt, ...(T.q ? { q: T.q } : {}) });
   return c;
 }
-const grid = $("#brushGrid");
-grid.innerHTML = Object.keys(BR).map(k => `<button class="bc" data-b="${k}"><div>${BR[k].name}</div></button>`).join("");
-$$(".bc").forEach(btn => btn.prepend(preview(btn.dataset.b)));
+const grid = $("#brushGrid"), STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1L3.2 9.8l6.1-.8z"/></svg>';
+const brTile = k => `<div class="bw"><button class="bc" data-b="${k}"><canvas width="150" height="36"></canvas><div>${BR[k].name}</div></button><button class="bfv" data-f="${k}" aria-label="Favorito: ${BR[k].name}">${STAR}</button></div>`;
+grid.innerHTML = `<div id="brFav"></div>` + FAMS.map(([f, n, how]) => `<h4 class="bfam" data-fam="${f}">${n}${how ? `<small>${how}</small>` : ""}</h4>` + Object.keys(BR).filter(k => BR[k].fam === f).map(brTile).join("")).join("");
+// las muestras van en la tinta del tema: se pintan al abrir el panel, y otra vez si el tema o los ajustes cambiaron
+let prevInk = "";
+const prevOf = k => `${th().ink}|${brSe(k)}|${JSON.stringify(S.set[k].q || 0)}`, prevs = new Map();
+function paintPreviews() {
+  if (!$("#brE").hidden && $("#brE").offsetParent && prevInk !== th().ink) { prevInk = th().ink; preview(S.brush, $("#brDemo")); }
+  if (!grid.offsetParent) return;
+  for (const btn of $$(".bc")) {
+    const k = btn.dataset.b, id = prevOf(k), c = btn.firstChild; if (c.dataset.id === id) continue;
+    let o = prevs.get(k); if (!o || o.id !== id) prevs.set(k, o = { id, c: preview(k) });
+    c.width = o.c.width; c.height = o.c.height; c.getContext("2d").drawImage(o.c, 0, 0); c.dataset.id = id;
+  }
+}
+new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) paintPreviews(); }).observe(grid);
+function buildFavs() {
+  $("#brFav").innerHTML = S.favs.length ? `<h4 class="bfam" data-fam="fav">Favoritos</h4>` + S.favs.map(brTile).join("") : "";
+  paintPreviews();
+}
+const brOwn = k => { const t = S.set[k]; return !!(t.q || t.smooth !== undefined || t.sens !== undefined); };
 grid.addEventListener("click", e => {
+  const f = e.target.closest(".bfv");
+  if (f) {
+    const k = f.dataset.f, p = $("#pBrushes"), y = f.getBoundingClientRect().top, up = !!f.closest("#brFav"), on = S.favs.includes(k);
+    S.favs = on ? S.favs.filter(q => q !== k) : [...S.favs, k];
+    buildFavs(); syncUI(); save();
+    // lo que se tocó se queda bajo el dedo aunque la lista de arriba crezca
+    if (!up) p.scrollTop += f.getBoundingClientRect().top - y;
+    return;
+  }
   const b = e.target.closest(".bc"); if (!b) return;
+  if (S.brush === b.dataset.b && S.tool === "brush") return brView(true); // tocar el que ya está elegido abre sus ajustes
   S.brush = b.dataset.b; setTool("brush"); syncUI(); save();
+});
+// ----- ajustes propios del pincel -----
+let brOld = null; // lo que había antes de «Como venía de fábrica», para poder volver
+function brView(on) {
+  brOld = null; $("#brL").hidden = on; $("#brE").hidden = !on; $("#pBrushes").scrollTop = 0;
+  if (!on) return paintPreviews();
+  const k = S.brush, B = BR[k]; $("#brN").textContent = B.name; $("#brSeR").hidden = !["line", "rib"].includes(B.kind) || B.kind === "rib" && B.nib === "fude";
+  $("#brP").innerHTML = bqOf(k).map(p => { const [n, a, b, t] = BQ[p]; return `<div class="row"><span>${n}</span><input type="range" data-p="${p}" min="${a}" max="${b}" step="${t}" aria-label="${n}"><output></output></div>`; }).join("");
+  syncUI();
+}
+function openBrushes() { if (!$("#pBrushes").classList.contains("open")) brView(false); togglePop("#pBrushes"); }
+let brRaf = 0;
+function syncBr() {
+  const k = S.brush, T = S.set[k], B = BR[k], set = (e, v, t) => { if (+e.value !== v) e.value = v; e.parentElement.querySelector("output").textContent = t; };
+  $("#brSet span").textContent = `Ajustes de ${B.name}`; $$(".bw").forEach(w => w.classList.toggle("own", brOwn(w.firstChild.dataset.b)));
+  $$(".bfv").forEach(f => f.setAttribute("aria-pressed", S.favs.includes(f.dataset.f)));
+  if ($("#brE").hidden) return;
+  if ($("#brN").textContent !== B.name) return brView(true);
+  set($("#brSz"), Math.round(sizeToV(T.size) * 200) / 200, `${T.size}`); set($("#brOp"), T.op, `${Math.round(T.op * 100)}%`);
+  for (const e of $$("#brP input")) { const p = e.dataset.p, v = T.q && T.q[p] !== undefined ? T.q[p] : bq0(k, p); set(e, v, p === "ang" ? `${v}°` : `${Math.round(v / BQ[p][2] * 100)}%`); }
+  const R = $("#brReset"), mod = brOwn(k) || T.size !== B.size || T.op !== B.op; R.textContent = brOld ? "Volver a mis ajustes" : "Como venía de fábrica"; R.disabled = !brOld && !mod;
+  if (!brRaf) brRaf = requestAnimationFrame(() => { brRaf = 0; prevInk = th().ink; if (!$("#brE").hidden) preview(S.brush, $("#brDemo")); });
+}
+$("#brSet").addEventListener("click", () => brView(true));
+$("#brBack").addEventListener("click", () => brView(false));
+$("#brE").addEventListener("input", e => {
+  const t = e.target, v = +t.value, k = S.brush, T = S.set[k]; brOld = null;
+  if (t.id === "brSz") T.size = vToSize(v); else if (t.id === "brOp") T.op = v;
+  else if (t.id === "smooth") T.smooth = v; else if (t.id === "sens") T.sens = v;
+  else { const q = bqFrom(k, { ...(T.q || {}), [t.dataset.p]: v }); if (q) T.q = q; else delete T.q; } // objeto nuevo: los trazos ya hechos guardan el suyo
+  syncUI(); save();
+});
+$("#brReset").addEventListener("click", () => {
+  const k = S.brush, was = S.set[k];
+  if (brOld) { S.set[k] = brOld; brOld = null; } else { S.set[k] = { size: BR[k].size, op: BR[k].op }; brOld = was; }
+  syncUI(); save();
 });
 // ---------- color: wheel (hue ring + saturation/brightness square), hex, recent colors, project palette ----------
 const swatches = list => list.map(c => `<button class="c" data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join("");
@@ -2685,29 +3304,28 @@ $("#cEdit").addEventListener("click", () => {
   $("#cEdit").textContent = on ? "Listo" : "Quitar";
   if (on) toast("Toca un color de la paleta para quitarlo");
 });
-$("#smooth").addEventListener("input", e => { S.smooth = +e.target.value; syncUI(); save(); });
-$("#sens").addEventListener("input", e => { S.sens = +e.target.value; syncUI(); save(); });
 $("#penOnly").addEventListener("click", () => { S.penOnly = !S.penOnly; S.penOnlySet = true; syncUI(); save(); });
 function syncUI() {
   $$(".pp").forEach(b => b.classList.toggle("on", b.dataset.p === doc.paper));
   $$(".bc").forEach(b => b.classList.toggle("on", b.dataset.b === S.brush));
   $("#swatch").style.background = S.color;
   if ($("#pColor").classList.contains("open")) syncColor();
-  $("#smooth").value = S.smooth; $("#oSmooth").textContent = S.smooth.toFixed(2);
-  $("#sens").value = S.sens; $("#oSens").textContent = S.sens.toFixed(2);
+  const sm = brSm(S.brush), se = brSe(S.brush); $("#smooth").value = sm; $("#oSmooth").textContent = sm.toFixed(2);
+  $("#sens").value = se; $("#oSens").textContent = se.toFixed(2); syncBr();
   $("#penSw").classList.toggle("on", S.penOnly);
   syncSliders();
 }
 
 $$(".tool").forEach(b => b.addEventListener("click", () => {
-  if (b.dataset.tool === "brush" && S.tool === "brush") return togglePop("#pBrushes");
+  if (b.dataset.tool === "brush" && S.tool === "brush") return openBrushes();
   if (b.dataset.tool === "bucket" && S.tool === "bucket") { syncToolPops(); return togglePop("#pBucket"); }
   if (b.dataset.tool === "liquify" && S.tool === "liquify") { syncToolPops(); return togglePop("#pLiq"); }
   if (b.dataset.tool === "eraser" && S.tool === "eraser") { syncToolPops(); return togglePop("#pEraser"); }
   if (b.dataset.tool === "cam" && S.tool === "cam") { syncCam(); return togglePop("#pCam"); }
   closePops(); setTool(b.dataset.tool);
 }));
-$("#tBrushes").addEventListener("click", () => togglePop("#pBrushes"));
+$("#tBrushes").addEventListener("click", openBrushes);
+buildFavs();
 let papersBuilt = false;
 function buildPapers() {
   if (papersBuilt) return;
@@ -2842,7 +3460,7 @@ function canEdit() {
 }
 function setFrame(f, fromPlay) {
   f = clamp(Math.round(f), 0, doc.len - 1);
-  if (f !== doc.frame) { doc.frame = f; dirty = true; req(); if (!fromPlay) save(); }
+  if (f !== doc.frame) { doc.frame = f; dirty = true; req(); if (!fromPlay) { lfBusy(); save(); } }
   const x = X(f), w = tlc.clientWidth;
   if (w && (x < PAD || x > w - PAD)) scrollX = clamp(f * pxf - w / 2, 0, maxScroll());
   tlDirty(); syncMtr();
@@ -2850,6 +3468,7 @@ function setFrame(f, fromPlay) {
   if ($("#pVClip").classList.contains("open")) syncVClip();
   if ($("#pCam").classList.contains("open")) syncCam();
   if (camLook) syncCamHud();
+  if (!playing) syncFx();
 }
 function jumpKey(dir) {
   const fs = curLayer().keys.map(k => k.f);
@@ -2893,6 +3512,12 @@ function delKeyHere() {
     if ($("#pXf").classList.contains("open")) syncXf();
     return toast(`Keyframe de movimiento del fotograma ${f + 1} borrado · puedes deshacer`);
   }
+  if (l.fxk && l.fxk.keys.some(x => x.f === f)) {
+    if (l.lock) return toast("La capa está bloqueada");
+    const prev = snap(); l.fxk.keys = l.fxk.keys.filter(x => x.f !== f); if (!l.fxk.keys.length) delete l.fxk;
+    pushUndo(prev); dirty = true; req(); save(); tlDirty(); syncFx();
+    return toast(`Keyframe de efectos del fotograma ${f + 1} borrado · puedes deshacer`);
+  }
   if (doc.cam && doc.cam.keys.some(x => x.f === f) && (S.tool === "cam" || camLook || !l.keys.length)) {
     const prev = snap();
     doc.cam.keys = doc.cam.keys.filter(x => x.f !== f);
@@ -2913,7 +3538,7 @@ function setRange(which) {
   toast(r.b > r.a ? `Rango: fotogramas ${r.a + 1} a ${r.b + 1}` : `El rango es de un solo fotograma (${r.a + 1}): se reproduce la escena entera hasta que marques el otro extremo`);
 }
 function start() {
-  closePops(); playing = true; mvUnlock();
+  closePops($("#pFx")); playing = true; lfQ = Math.min(1, lfQ * 2); lfSlow = 0; lfLast = performance.now(); mvUnlock();
   const [a, b] = bounds();
   playF0 = doc.frame < a || doc.frame >= b ? a : doc.frame;
   // with audio, the audio clock drives the frames so picture and sound stay together
@@ -2993,7 +3618,7 @@ function drawTL() {
   // rows: top layer first
   if (doc.cam && doc.cam.keys.length) {
     c.fillStyle = T["tl-cam"]; c.strokeStyle = T["tl-sep"]; c.lineWidth = 1;
-    for (const k of doc.cam.keys) { const kx = X(k.f); if (kx < -8 || kx > w + 8) continue; const ks = kSel.has(k); c.fillStyle = ks ? T["tl-keysel"] : T["tl-cam"]; c.strokeStyle = ks ? T["tl-keyedge"] : T["tl-sep"]; c.beginPath(); c.moveTo(kx, RUL - 12); c.lineTo(kx + 5, RUL - 6); c.lineTo(kx, RUL); c.lineTo(kx - 5, RUL - 6); c.closePath(); c.fill(); c.stroke(); }
+    for (const k of doc.cam.keys) { const kx = X(k.f); if (kx < -8 || kx > w + 8) continue; const ks = kSel.has(k); c.fillStyle = ks ? T["tl-keysel"] : T["tl-cam"]; c.strokeStyle = ks ? T["tl-keyedge"] : T["tl-sep"]; ktPath(c, kx, RUL - 6, 5, { k, t: "c", l: null }); c.fill(); c.stroke(); }
   }
   c.save(); c.beginPath(); c.rect(0, RUL, w, h - RUL); c.clip();
   [...doc.layers].reverse().forEach((l, i) => {
@@ -3008,6 +3633,7 @@ function drawTL() {
     if (l.pc) drawPcBar(c, l, y, act);
     if (l.mv) drawMvBar(c, l, y, act);
     if (l.xf && l.xf.keys.length) drawXfKeys(c, l, y, act);
+    if (l.fxk && l.fxk.keys.length) drawFxKeys(c, l, y, act);
     l.keys.forEach((k, j) => {
       const x0 = X(k.f), x1 = X(j + 1 < l.keys.length ? l.keys[j + 1].f : doc.len);
       if (k.strokes.length) { c.fillStyle = col; c.globalAlpha = .15; c.fillRect(x0, cy - 6, Math.max(0, x1 - x0), 12); c.globalAlpha = 1; }
@@ -3039,7 +3665,7 @@ function drawTL() {
 const avgX = () => { let s = 0; for (const v of tlTouches.values()) s += v; return s / tlTouches.size; };
 const spanX = () => { const v = [...tlTouches.values()]; return v.length > 1 ? Math.max(...v) - Math.min(...v) : 0; };
 tlc.addEventListener("pointerdown", e => {
-  e.preventDefault(); closePops(); stop();
+  e.preventDefault(); closePops($("#pFx")); stop();
   try { tlc.setPointerCapture(e.pointerId); } catch (err) {}
   const r = tlc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (e.pointerType === "touch") {
@@ -3074,6 +3700,10 @@ tlc.addEventListener("pointerdown", e => {
           selV = { l, c: cl }; tlp = { mode: "vclip", sub, id: e.pointerId, l, c: cl, x, o: { t: cl.t, d: cl.d, a: cl.a }, moved: false, snap: null }; tlDirty(); return;
         }
         if (selV) { selV = null; tlDirty(); }
+      }
+      if (l.fxk && l.fxk.keys.length && !l.lock && y - RUL + $("#llist").scrollTop - r * ROW < 15) {
+        const xk = l.fxk.keys.find(k => Math.abs(X(k.f) - x) < 10);
+        if (xk) { if (kHit(e, xk, "f", l, x)) return; tlp = { mode: "xkey", fx: 1, id: e.pointerId, l, k: xk, x, moved: false, snap: null }; setFrame(xk.f); return; }
       }
       if (l.mv && !l.lock && y - RUL + $("#llist").scrollTop - r * ROW <= ROW - 15) {
         const sp = mvSpan(l);
@@ -3157,7 +3787,7 @@ tlc.addEventListener("pointermove", e => {
   if (tlp.mode === "xkey") {
     if (!tlp.moved && Math.abs(x - tlp.x) < 6) return;
     if (!tlp.moved) { tlp.moved = true; tlp.snap = snap(); }
-    const f = clamp(xToF(x), 0, doc.len - 1), ks = tlp.l.xf.keys;
+    const f = clamp(xToF(x), 0, doc.len - 1), ks = tlp.fx ? tlp.l.fxk.keys : tlp.l.xf.keys;
     if (f !== tlp.k.f && !ks.some(k => k.f === f)) { tlp.k.f = f; ks.sort((a, b) => a.f - b.f); setFrame(f); dirty = true; req(); tlDirty(); }
     return;
   }
@@ -3188,7 +3818,7 @@ const tlUp = e => {
   if (tlp.mode === "marq") { tlp = null; tlDirty(); syncKBar(); return; }
   if (tlp.mode === "kgrp") { const p = tlp; tlp = null; kgrpUp(p); return; }
   if (tlp.mode === "tbar") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else setFrame(xToF(tlp.x)); }
-  if (tlp.mode === "xkey") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else openXf(); }
+  if (tlp.mode === "xkey") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else if (tlp.fx) openFx(); else openXf(); }
   if (tlp.mode === "pcbar") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else { setFrame(xToF(tlp.x)); openLayerMenu(); } }
   if (tlp.mode === "mvbar") { if (tlp.moved) { if (fitLen(mvEnd(tlp.l) / doc.fps)) toast("Alargué la escena para que quepa el video"); pushUndo(tlp.snap); save(); } else { setFrame(xToF(tlp.x)); openLayerMenu(); } }
   if (tlp.mode === "ckey") { if (tlp.moved) { pushUndo(tlp.snap); save(); } else { setFrame(tlp.k.f); if (S.tool !== "cam") setTool("cam"); syncCam(); closePops(); $("#pCam").classList.add("open"); } }
@@ -3213,8 +3843,9 @@ for (const t of ["touchstart", "touchmove"]) tlc.addEventListener(t, e => e.prev
 function buildLayers() {
   // keep each group's layers right under its row
   if (doc.layers.some(q => q.fold || q.in != null)) doc.layers = flatTree(treeOf(doc.layers));
+  syncFx();
   const rows = [...doc.layers].reverse();
-  $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span><button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
+  $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span>${l.wg || l.fx && LFX.has(l.fx) ? `<button class="lb fxk" data-a="fx" aria-label="Efectos de la capa" title="Efectos de la capa">fx</button>` : ""}<button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
     + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
     + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:var(--rec)">● Grabando…</span></div>` : "");
@@ -3248,6 +3879,8 @@ $("#llist").addEventListener("click", e => {
   else if (a && a.dataset.a === "lock") l.lock = !l.lock;
   buildLayers(); dirty = true; req(); save();
   if (a && a.dataset.a === "menu") openLayerMenu();
+  if (a && a.dataset.a === "fx") openFx();
+  else if (!a && $("#pFx").classList.contains("open")) openFx();
 });
 $("#llist").addEventListener("dblclick", e => { if (e.target.closest(".lr[data-id]")) openLayerMenu(); else if (e.target.closest(".lr[data-t]")) openTrack(); });
 $("#llist").addEventListener("scroll", tlDirty);
@@ -3476,7 +4109,7 @@ function applyTheme() {
   const m = $('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#121212";
   $$("#uiThemes [data-th]").forEach(b => b.classList.toggle("on", b.dataset.th === (UI.theme || "estudio")));
   if (typeof tlDirty === "function") tlDirty();
-  try { drawTL(); req(); } catch (e) {}
+  try { drawTL(); req(); paintPreviews(); } catch (e) {}
 }
 mqLight.addEventListener && mqLight.addEventListener("change", () => { if (UI.theme === "auto") applyTheme(); });
 function applyMore() {
@@ -3562,7 +4195,7 @@ applyTheme(); applyRight(); applyFocus(); fitTop();
 // en el teléfono los paneles son hojas de media pantalla: ✕ siempre a la vista y secciones que se abren de una en una
 for (const p of $$(".pop")) {
   if (p.id === "pTop") continue;
-  const x = document.createElement("button"); x.className = "pclose"; x.setAttribute("aria-label", "Cerrar"); x.textContent = "✕"; x.addEventListener("click", closePops); p.prepend(x);
+  const x = document.createElement("button"); x.className = "pclose"; x.setAttribute("aria-label", "Cerrar"); x.textContent = "✕"; x.addEventListener("click", () => closePops()); p.prepend(x);
 }
 for (const b of $$(".pop .sec")) {
   const h = b.querySelector("h3");
@@ -3590,7 +4223,7 @@ new ResizeObserver(() => { updVar(); tlDirty(); }).observe($("#tl"));
 
 
 // ---------- motion: layers and groups with animated position, rotation, size, opacity and tint ----------
-const EASES = [["io", "Suave (entra y sale)"], ["soft", "Natural"], ["lin", "Lineal"], ["out", "Frenar al llegar"], ["in", "Acelerar al salir"], ["back", "Pasarse y volver"], ["anti", "Anticipación"], ["hold", "Salto (sin transición)"]];
+const EASES = [["io", "Suave (entra y sale)"], ["soft", "Natural"], ["lin", "Lineal"], ["out", "Frenar al llegar"], ["in", "Acelerar al salir"], ["back", "Pasarse y volver"], ["anti", "Anticipación"], ["hold", "Hold (sin transición)"]];
 const EASE_CB = { lin: [0, 0, 1, 1], io: [.65, 0, .35, 1], soft: [.25, .1, .25, 1], out: [.33, 1, .68, 1], in: [.32, 0, .67, 0], back: [.34, 1.56, .64, 1], anti: [.36, 0, .66, -.56] };
 // y of a cubic Bézier (0,0)-(x1,y1)-(x2,y2)-(1,1) at x = p
 function bez(cb, p) {
@@ -3601,6 +4234,57 @@ function bez(cb, p) {
 }
 const curveOf = k => k.e === "custom" && k.cb ? k.cb : EASE_CB[k.e] || EASE_CB.io;
 const easeK = (k, t) => k.e === "hold" ? 0 : bez(curveOf(k), t);
+// ---------- tipos de keyframe ----------
+// Cada keyframe tiene dos lados: cómo llega (final de la curva del anterior) y cómo sale (principio de la suya). «Hold» mantiene el valor hasta el siguiente.
+// En los de efectos, k.ez[n] es la curva propia del efecto n cuando no es la común.
+const KT = [["lin", "Lineal", "velocidad pareja"], ["ease", "Suave", "llega y sale despacio"], ["ein", "Suave al llegar", "frena al llegar"], ["eout", "Suave al salir", "arranca despacio"], ["hold", "Hold", "se queda quieto hasta el siguiente"]];
+const eG = (k, n) => n && k.ez && k.ez[n] || k;
+function eS(k, n, E) {
+  const o = { e: E.e, ...(E.cb ? { cb: [...E.cb] } : {}) };
+  if (n && Object.keys(k.v).length > 1) k.ez = { ...(k.ez || {}), [n]: o };
+  else { k.e = o.e; if (o.cb) k.cb = o.cb; else delete k.cb; delete k.ez; }
+}
+const cbE = cb => { const n = Object.keys(EASE_CB).find(q => EASE_CB[q].every((v, i) => Math.abs(v - cb[i]) < 1e-3)); return n ? { e: n } : { e: "custom", cb }; };
+const softOut = E => { const c = curveOf(E); return c[0] > .05 && c[1] < c[0] * .45; }, softIn = E => { const c = curveOf(E); return c[2] < .95 && 1 - c[3] < (1 - c[2]) * .45; };
+const ktNames = o => o.t === "f" ? o.n ? [o.n] : Object.keys(o.k.v) : [""];
+const ktPrev = (o, n) => { const L = o.t === "f" ? fxKs(o.l, n) : kList(o); return L[L.indexOf(o.k) - 1] || null; };
+// [cómo llega, cómo sale]: true = suave, null = no hay nada antes
+function ktSides(o) { const N = ktNames(o), n = N.length > 1 && o.l === curLayer() && N.includes(fxOpen) ? fxOpen : N[0], p = ktPrev(o, n), E = eG(o.k, n); return { hold: E.e === "hold", L: p ? eG(p, n).e === "hold" ? false : softIn(eG(p, n)) : null, R: E.e !== "hold" && softOut(E) }; }
+function ktOf(o) { const { hold, L, R } = ktSides(o); return hold ? "hold" : L === null ? R ? "ease" : "lin" : L && R ? "ease" : L ? "ein" : R ? "eout" : "lin"; }
+function ktSet(o, t) {
+  for (const n of ktNames(o)) {
+    const E = eG(o.k, n), c = E.e === "hold" ? EASE_CB.lin : curveOf(E), p = ktPrev(o, n);
+    if (t === "hold") { eS(o.k, n, { e: "hold" }); continue; }
+    eS(o.k, n, cbE(t === "ease" || t === "eout" ? [EASE_CB.io[0], 0, c[2], c[3]] : [0, 0, c[2], c[3]]));
+    if (p && eG(p, n).e !== "hold") { const q = curveOf(eG(p, n)); eS(p, n, cbE(t === "ease" || t === "ein" ? [q[0], q[1], EASE_CB.io[2], 1] : [q[0], q[1], 1, 1])); }
+  }
+  // si todos los efectos del keyframe quedaron iguales, la curva vuelve a ser común
+  const k = o.k; if (k.ez) { const A = Object.keys(k.v).map(n => eG(k, n)), j = E => JSON.stringify([E.e, E.cb || 0]); if (A.every(E => j(E) === j(A[0]))) { const E = A[0]; k.e = E.e; if (E.cb) k.cb = [...E.cb]; else delete k.cb; delete k.ez; } }
+}
+// la forma dice el tipo (rombo, reloj de arena, cuadrado) y el color, la pista
+function ktPath(c, x, y, r, o) {
+  const { hold, L, R } = ktSides(o); c.beginPath();
+  if (hold) { const q = r * .88; c.rect(x - q, y - q, q * 2, q * 2); return; }
+  const half = (d, soft) => soft ? [[d * r, -r], [d * r * .3, 0], [d * r, r]] : [[d * r * 1.1, 0]];
+  const v = L || R ? r : r * 1.1, P = [[0, -v], ...half(1, R), [0, v], ...half(-1, L ?? R).reverse()];
+  P.forEach(([a, b], i) => i ? c.lineTo(x + a, y + b) : c.moveTo(x + a, y + b)); c.closePath();
+}
+const ktSvg = t => { const L = t === "ease" || t === "ein", R = t === "ease" || t === "eout", h = (d, q) => q ? `${9 + d * 6},3 ${9 + d * 2},9 ${9 + d * 6},15` : `${9 + d * 7},9`, rv = q => q.split(" ").reverse().join(" "); return `<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">${t === "hold" ? '<rect x="3.5" y="3.5" width="11" height="11" fill="currentColor"/>' : `<polygon fill="currentColor" points="9,${L || R ? 3 : 2} ${h(1, R)} 9,${L || R ? 15 : 16} ${rv(h(-1, L))}"/>`}</svg>`; };
+const ktRow = (id, cap = true) => `<div class="ktr" data-kt="${id}" role="group" aria-label="Tipo de keyframe">${KT.map(([t, n, d]) => `<button data-y="${t}" title="${n}: ${d}" aria-label="${n}: ${d}">${ktSvg(t)}</button>`).join("")}${cap ? '<small></small>' : ""}</div>`;
+function ktSync(el, o) {
+  if (!el) return; el.hidden = !o; if (!o) return;
+  const t = ktOf(o); for (const b of el.querySelectorAll("[data-y]")) { b.classList.toggle("on", b.dataset.y === t); b.setAttribute("aria-pressed", b.dataset.y === t); }
+  const s = el.querySelector("small"); if (s) { const q = KT.find(q => q[0] === t); s.textContent = `Fotograma ${o.k.f + 1} · ${q[1]}: ${q[2]}`; }
+}
+function ktApply(list, t) {
+  stop();
+  list = list.filter(o => o && o.t !== "d"); if (!list.length) return;
+  const prev = snap(); for (const o of list) ktSet(o, t);
+  pushUndo(prev); dirty = true; req(); tlDirty(); syncKBar(); syncFx(); if ($("#pXf").classList.contains("open")) syncXf(); if ($("#pCam").classList.contains("open")) syncCam(); save();
+}
+// el keyframe de aquí o, si no hay, el último antes
+const ktHere = L => L.findLast(k => k.f <= doc.frame) || null;
+const ktXf = () => { const l = curLayer(), k = l && l.xf && ktHere(l.xf.keys); return k ? { k, t: "x", l } : null; }, ktCam = () => { const k = doc.cam && ktHere(doc.cam.keys); return k ? { k, t: "c", l: null } : null; }, ktFx = n => { const l = curLayer(), k = ktHere(fxKs(l, n)); return k ? { k, t: "f", l, n } : null; };
 function mixHex(a, b, t) {
   const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), ch = s => Math.round(((A >> s) & 255) * (1 - t) + ((B >> s) & 255) * t);
   return "#" + ((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0");
@@ -3679,7 +4363,7 @@ function toLayer(l, cx, cy) {
 }
 // draws one layer's content with its motion, opacity and tint
 function paintLayer(c, l, v, m, fn, isText) {
-  const a = (isText ? 1 : l.op) * (v ? v.o : 1), ta = v ? v.ta : 0;
+  const a = lfxOff === l ? 1 : (isText ? 1 : l.op) * (v ? v.o : 1), ta = v ? v.ta : 0;
   const body = x => {
     if (m) { x.save(); x.transform(m.a, m.b, m.c, m.d, m.e, m.f); fn(x); x.restore(); } else fn(x);
     if (ta > 0) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-atop"; x.globalAlpha = ta; x.fillStyle = v.tc; x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.restore(); }
@@ -3777,10 +4461,8 @@ function dropSel() { sel = null; selDrag = null; syncSelBar(); dirty = true; req
 function setSel(l, key, items) { sel = { l, key, set: new Set(items), box: strokesBox(items), M: null }; syncSelBar(); dirty = true; req(); }
 function drawSelKey(c, k) {
   if (offscreen || !sel || sel.key !== k || !sel.M) return drawKey(c, k);
-  for (const st of k.strokes) if (!sel.set.has(st)) drawStroke(c, st);
-  const M = sel.M; c.save(); c.transform(M.a, M.b, M.c, M.d, M.e, M.f);
-  for (const st of k.strokes) if (sel.set.has(st)) drawStroke(c, st);
-  c.restore();
+  const M = sel.M, put = c => { strokesOn(c, k.strokes.filter(st => !sel.set.has(st))); c.save(); c.transform(M.a, M.b, M.c, M.d, M.e, M.f); strokesOn(c, k.strokes.filter(st => sel.set.has(st))); c.restore(); };
+  k.strokes.some(isRib) ? composite(c, c.globalAlpha, put) : put(c);
 }
 function selHandles() {
   const L = sceneMat(sel.l), W = L ? (sel.M ? L.multiply(sel.M) : L) : sel.M;
@@ -3862,7 +4544,7 @@ function selUp(e) {
     for (let i = 0; i < n; i++) if ((ins[i] = inPoly(poly, P[i * 3], P[i * 3 + 1]))) cnt++;
     if (!cnt) { out.push(st); continue; }
     if (cnt === n) { out.push(st); picked.push(st); continue; }
-    if (!cut || BR[st.b].kind === "shape" || n < 3) { out.push(st); if (cnt / n >= .5) picked.push(st); continue; }
+    if (!cut || bk(st).kind === "shape" || n < 3) { out.push(st); if (cnt / n >= .5) picked.push(st); continue; }
     split = true;
     for (let i = 0; i < n;) {
       let j = i;
@@ -3871,6 +4553,7 @@ function selUp(e) {
       if (e > i) {
         const ns = { ...st, pts: P.slice(i * 3, e * 3 + 3) };
         if (st.tilt) ns.tilt = st.tilt.slice(i * 2, e * 2 + 2);
+        ribCut(ns, st, i, e);
         out.push(ns); if (ins[i]) picked.push(ns);
       }
       i = j + 1;
@@ -4070,7 +4753,7 @@ function drawMoveOverlay() {
   const l = curLayer();
   if (!l || l.ref || !l.vis) return;
   const H = moveHandles(l);
-  if (H) drawHandles(H, "#ff9500", H.pivot);
+  if (H) drawHandles(H, pivMode ? "#2f7cf6" : "#ff9500", H.pivot);
 }
 function moveDown(e, l) {
   if (l.ref) return toast("Las referencias no se mueven con esta herramienta");
@@ -4078,7 +4761,7 @@ function moveDown(e, l) {
   if (l.lock) return toast("La capa está bloqueada");
   const H = moveHandles(l);
   if (!H) return toast("No hay nada en esta capa en este fotograma");
-  const big = Math.hypot(H.corners[2][0] - H.corners[0][0], H.corners[2][1] - H.corners[0][1]) > 90, nearPivot = big && Math.hypot(e.clientX - H.pivot[0], e.clientY - H.pivot[1]) < 10;
+  const big = Math.hypot(H.corners[2][0] - H.corners[0][0], H.corners[2][1] - H.corners[0][1]) > 90, nearPivot = pivMode || big && Math.hypot(e.clientX - H.pivot[0], e.clientY - H.pivot[1]) < (e.pointerType === "touch" ? 22 : 12);
   const h = nearPivot ? { k: "pivot" } : hitHandle(H, e.clientX, e.clientY) || { k: "move" }, [wx, wy] = toScene(l, e.clientX, e.clientY);
   const X = ensureXf(l), v0 = curXf(l);
   if (nearPivot) { xfDrag = { id: e.pointerId, touch: e.pointerType === "touch", l, h, X0: { px: X.px, py: X.py, keys: X.keys.map(k => ({ ...k })) }, inv: xfMat(l, v0).inverse(), b: layerBounds(l), sx: e.clientX, sy: e.clientY, prev: snap(), moved: false, hadXf: true }; return; }
@@ -4122,6 +4805,18 @@ function moveUp(e) {
   } else if (e.type !== "pointercancel" && (!gest || gest.max < 2)) openXf();
   req();
 }
+// «Mover pivote»: mientras está puesto, arrastrar con Mover cambia solo el pivote
+function setPivMode(on) { pivMode = !!on; $("#fPivMv").setAttribute("aria-pressed", pivMode); document.body.classList.toggle("pivmode", pivMode); req(); }
+// pone el pivote en un punto del dibujo: u, v = 0..1 de su caja (0,0 arriba a la izquierda)
+function pivotTo(u, v, quiet) {
+  const l = curLayer(); if (!l || l.ref) return;
+  const b = layerBounds(l); if (!b) return toast("No hay contenido en este fotograma");
+  const X = ensureXf(l), prev = snap();
+  rebasePivot(l, { px: X.px, py: X.py, keys: X.keys.map(k => ({ ...k })) }, [b[0] + (b[2] - b[0]) * u, b[1] + (b[3] - b[1]) * v]);
+  if (!quiet) pushUndo(prev); dirty = true; req(); syncXf(); save(); return prev;
+}
+// dónde está el pivote, en 0..1 de la caja del dibujo
+function pivotUV(l) { const b = layerBounds(l), X = l.xf; if (!b || !X) return null; const w = b[2] - b[0] || 1, h = b[3] - b[1] || 1; return [((X.px ?? (b[0] + b[2]) / 2) - b[0]) / w, ((X.py ?? (b[1] + b[3]) / 2) - b[1]) / h]; }
 // moves the pivot without moving the drawing: every keyframe's position is corrected for its own rotation and size
 function rebasePivot(l, X0, p) {
   const X = l.xf; X.px = Math.round(p[0] * 10) / 10; X.py = Math.round(p[1] * 10) / 10;
@@ -4130,13 +4825,17 @@ function rebasePivot(l, X0, p) {
     k.x = o.x + dx * Math.cos(a) - dy * Math.sin(a); k.y = o.y + dx * Math.sin(a) + dy * Math.cos(a);
   });
 }
-function centerPivot() {
-  const l = curLayer(), b = layerBounds(l);
-  if (!b) return toast("No hay contenido en este fotograma");
-  const X = ensureXf(l), prev = snap(), m = layerMat(l);
-  let c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
-  rebasePivot(l, { px: X.px, py: X.py, keys: X.keys.map(k => ({ ...k })) }, c);
-  pushUndo(prev); dirty = true; req(); syncXf(); save(); toast("Pivote en el centro");
+function centerPivot() { if (pivotTo(.5, .5)) toast("Pivote en el centro"); }
+function drawFxKeys(c, l, y, act) {
+  const ks = l.fxk.keys, yy = y + 7;
+  c.save(); c.strokeStyle = act ? "rgba(150,96,220,.75)" : "rgba(150,96,220,.4)"; c.lineWidth = 2;
+  for (let i = 0; i < ks.length - 1; i++) { c.setLineDash(eG(ks[i], Object.keys(ks[i].v)[0]).e === "hold" ? [3, 3] : []); c.beginPath(); c.moveTo(X(ks[i].f), yy); c.lineTo(X(ks[i + 1].f), yy); c.stroke(); }
+  c.setLineDash([]);
+  for (const k of ks) {
+    const on = act && k.f === doc.frame, q = kSel.has(k), r = q ? 6 : 5;
+    ktPath(c, X(k.f), yy, r, { k, t: "f", l }); c.fillStyle = q ? "#ffd36b" : on ? "#ff9500" : "#a46be0"; c.fill(); c.lineWidth = q ? 2 : 1.5; c.strokeStyle = q ? "#fff" : "#1c1c1c"; c.stroke();
+  }
+  c.restore();
 }
 function drawXfKeys(c, l, y, act) {
   const ks = l.xf.keys, yy = y + ROW - 6;
@@ -4146,7 +4845,7 @@ function drawXfKeys(c, l, y, act) {
   c.setLineDash([]);
   for (const k of ks) {
     const on = act && k.f === doc.frame, ks = kSel.has(k);
-    c.beginPath(); c.arc(X(k.f), yy, ks ? 5.5 : 4.5, 0, Math.PI * 2);
+    ktPath(c, X(k.f), yy, ks ? 6 : 5, { k, t: "x", l });
     c.fillStyle = ks ? "#ffd36b" : on ? "#ff9500" : "#5ab0ff"; c.fill(); c.lineWidth = ks ? 2 : 1.5; c.strokeStyle = ks ? "#fff" : "#1c1c1c"; c.stroke();
   }
   c.restore();
@@ -4470,7 +5169,7 @@ function liqApply(cx, cy, dx, dy) {
       else { const a = w * .12, cs = Math.cos(a), sn = Math.sin(a); P[i] = cx + ox * cs - oy * sn; P[i + 1] = cy + ox * sn + oy * cs; }
       hit = true;
     }
-    if (hit) { paths.delete(s2); boxes.delete(s2); changed = true; }
+    if (hit) { paths.delete(s2); boxes.delete(s2); RIB.touch(s2); changed = true; }
     return s2;
   });
   if (changed) { d.changed = true; dirty = true; req(); }
@@ -4764,7 +5463,7 @@ let xFmt = "mp4", xJob = null, xResult = null;
 const even = v => Math.max(2, Math.round(v / 2) * 2);
 function exportFrame(x, k, f, flat) {
   const keep = doc.frame, ko = offscreen;
-  offscreen = true; doc.frame = f;
+  offscreen = true; doc.frame = f; lfTick++;
   try {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, x.canvas.width, x.canvas.height);
     x.setTransform(x.canvas.width / doc.w, 0, 0, x.canvas.height / doc.h, 0, 0);
@@ -5428,11 +6127,12 @@ function kAll() {
     const y = RUL + i * ROW - sy;
     if (!l.lock) for (const k of l.keys) out.push({ k, t: "d", l, x: X(k.f), y: y + ROW / 2 });
     if (!l.lock && l.xf) for (const k of l.xf.keys) out.push({ k, t: "x", l, x: X(k.f), y: y + ROW - 6 });
+    if (!l.lock && l.fxk) for (const k of l.fxk.keys) out.push({ k, t: "f", l, x: X(k.f), y: y + 7 });
   });
   if (doc.cam) for (const k of doc.cam.keys) out.push({ k, t: "c", l: null, x: X(k.f), y: RUL - 6 });
   return out;
 }
-const kList = o => o.t === "d" ? o.l.keys : o.t === "x" ? o.l.xf.keys : doc.cam.keys;
+const kList = o => o.t === "d" ? o.l.keys : o.t === "x" ? o.l.xf.keys : o.t === "f" ? o.l.fxk.keys : doc.cam.keys;
 const kSort = o => kList(o).sort((a, b) => a.f - b.f);
 // a tap on a key: in select mode (or with shift) it joins or leaves the selection; a selected key drags the whole group
 function kHit(e, k, t, l, x) {
@@ -5480,7 +6180,8 @@ function syncKBar() {
   for (const id of ["#kbDup", "#kbCopy", "#kbDel", "#kbShrink", "#kbGrow"]) $(id).disabled = !n;
   $("#kbPaste").disabled = !kClip;
   const eased = [...kSel.values()].filter(o => o.t !== "d");
-  $("#kbEase").style.display = eased.length ? "" : "none";
+  $("#kbEase").style.display = eased.length ? "" : "none"; ktSync($("#kbKt .ktr"), eased[0]);
+  if (eased.length > 1 && new Set(eased.map(ktOf)).size > 1) for (const b of $$("#kbKt [data-y]")) b.classList.remove("on");
   if (eased.length) {
     fillEaseSelect($("#kbEase"));
     const vals = [...new Set(eased.map(o => easeValue(o.k)))];
@@ -5492,6 +6193,26 @@ $("#kSelB").addEventListener("click", () => {
   kSelMode = !kSelMode; $("#kSelB").classList.toggle("on", kSelMode);
   if (!kSelMode) kSet([]); else { syncKBar(); toast("Toca keyframes para sumarlos o quitarlos, o arrastra un recuadro en un hueco"); }
 });
+$("#fKt").innerHTML = ktRow("x"); $("#cKt").innerHTML = ktRow("c"); $("#kbKt").innerHTML = ktRow("s", false);
+$("#fKt").addEventListener("click", e => { const b = e.target.closest("[data-y]"); if (b) ktApply([ktXf()], b.dataset.y); });
+$("#cKt").addEventListener("click", e => { const b = e.target.closest("[data-y]"); if (b) ktApply([ktCam()], b.dataset.y); });
+$("#kbKt").addEventListener("click", e => { const b = e.target.closest("[data-y]"); if (b) ktApply([...kSel.values()], b.dataset.y); });
+// mantener pulsado un keyframe (o clic derecho) abre el menú de tipos
+let kmO = null, kmT = 0, kmP = null;
+function kmAt(e) { const r = tlc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return kAll().filter(o => o.t !== "d" && Math.abs(o.x - x) < 11 && Math.abs(o.y - y) < 11 && (o.t === "c" ? y <= RUL : y > RUL)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0] || null; }
+function kmClose() { $("#kMenu").hidden = true; kmO = null; }
+function kmOpen(o, x) {
+  if (tlp && tlp.moved) return; if (tlp && tlp.hold) clearTimeout(tlp.hold); tlp = null; kmO = kSel.size > 1 && kSel.has(o.k) ? [...kSel.values()] : [o]; if (o.l && o.l.id !== doc.active) { doc.active = o.l.id; buildLayers(); } setFrame(o.k.f);
+  const t = ktOf(o), M = $("#kMenu"); M.innerHTML = KT.map(([k, n]) => `<button role="menuitemradio" aria-checked="${k === t}" data-y="${k}" class="${k === t ? "on" : ""}">${ktSvg(k)}${n}</button>`).join("") + '<button role="menuitem" class="danger" data-del>Borrar keyframe</button>';
+  M.hidden = false; const w = M.offsetWidth, h = M.offsetHeight, top = tlc.getBoundingClientRect().top + o.y; M.style.left = `${clamp(x - w / 2, 8, innerWidth - w - 8)}px`; M.style.top = `${clamp(top - h - 16, 8, innerHeight - h - 8)}px`;
+}
+tlc.addEventListener("pointerdown", e => { clearTimeout(kmT); kmP = [e.clientX, e.clientY]; const o = kmAt(e); if (o && e.button === 0 && !kSelMode) kmT = setTimeout(() => { if (tlTouches.size < 2) kmOpen(o, e.clientX); }, 450); });
+tlc.addEventListener("pointermove", e => { if (kmP && Math.hypot(e.clientX - kmP[0], e.clientY - kmP[1]) > 6) clearTimeout(kmT); });
+for (const t of ["pointerup", "pointercancel"]) tlc.addEventListener(t, () => clearTimeout(kmT));
+tlc.addEventListener("contextmenu", e => { e.preventDefault(); clearTimeout(kmT); const o = kmAt(e); if (o) kmOpen(o, e.clientX); });
+addEventListener("pointerdown", e => { if (kmO && !e.target.closest("#kMenu")) kmClose(); }, true);
+addEventListener("keydown", e => { if (e.key === "Escape" && kmO) { e.stopPropagation(); kmClose(); } else if (e.key === "F9" && kSel.size) { e.preventDefault(); ktApply([...kSel.values()], "ease"); } }, true);
+$("#kMenu").addEventListener("click", e => { const b = e.target.closest("button"), L = kmO; if (!b || !L) return; kmClose(); if (b.dataset.y) ktApply(L, b.dataset.y); else { kSet(L); kDelete(); syncFx(); } });
 $("#kbX").addEventListener("click", () => { kSet([]); if (kSelMode) $("#kSelB").click(); });
 const kCopyOf = o => o.t === "d" ? { f: o.k.f, strokes: o.k.strokes.map(st => ({ ...st, pts: [...st.pts] })) } : { ...o.k, ...(o.k.cb ? { cb: [...o.k.cb] } : {}) };
 function kCopy() {
@@ -5511,6 +6232,7 @@ function kPaste(at) {
     if (c.t !== "c" && (!l || l.lock)) { skipped++; continue; }
     if (c.t === "x" && !l.xf) { skipped++; continue; }
     if (c.t === "c" && !doc.cam) doc.cam = xfFrom({});
+    if (c.t === "f") { l.fxk = l.fxk || { keys: [] }; for (const n in c.k.v) if (n !== "fill" && n !== "wiggle" && !(l.fx && l.fx[n])) l.fx = { ...(l.fx || {}), [n]: { ...LF_D[n][1], ...c.k.v[n], on: 1 } }; }
     const o = { t: c.t, l }, list = kList(o), k = { ...kCopyOf({ t: c.t, k: c.k }), f };
     const i = list.findIndex(q => q.f === f);
     if (i >= 0) list.splice(i, 1, k); else list.push(k);
@@ -5524,7 +6246,8 @@ function kDelete() {
   if (!kSel.size) return;
   const prev = snap(), n = kSel.size;
   for (const o of kSel.values()) { const list = kList(o), i = list.indexOf(o.k); if (i >= 0) list.splice(i, 1); }
-  pushUndo(prev); kSet([]); dirty = true; req(); save();
+  for (const l of doc.layers) if (l.fxk && !l.fxk.keys.length) delete l.fxk;
+  pushUndo(prev); kSet([]); syncFx(); dirty = true; req(); save();
   toast(`${n} keyframe(s) borrados · puedes deshacer`);
 }
 function kScale(s) {
@@ -5552,7 +6275,7 @@ $("#kbEase").addEventListener("change", e => {
   const prev = snap();
   for (const o of list) {
     const k = o.k;
-    if (v.startsWith("u:")) { k.e = "custom"; k.cb = [...S.easeUser[+v.slice(2)].cb]; } else if (v === "custom") { k.cb = [...curveOf(k)]; k.e = "custom"; } else { k.e = v; delete k.cb; }
+    delete k.ez; if (v.startsWith("u:")) { k.e = "custom"; k.cb = [...S.easeUser[+v.slice(2)].cb]; } else if (v === "custom") { k.cb = [...curveOf(k)]; k.e = "custom"; } else { k.e = v; delete k.cb; }
   }
   pushUndo(prev); dirty = true; req(); tlDirty(); save(); syncKBar();
   toast(`Curva cambiada en ${list.length} keyframe(s)`);
@@ -5568,10 +6291,10 @@ function syncLayerFx(l) {
   $("#lMaskNote").textContent = l.mk
     ? (n ? `Muestra ${n === 1 ? "la capa recortada" : `las ${n} capas recortadas`} ${l.mki ? "fuera" : "dentro"} de su dibujo. Mientras la editas se ve tenue.` : "Pon encima una capa con «Recortar a la de abajo» para que esta la enmascare. Mientras la editas se ve tenue.")
     : l.clip && clipped(l) ? "Solo se ve donde hay dibujo en la capa de abajo." : n ? `${n === 1 ? "Una capa se recorta" : `${n} capas se recortan`} a esta.` : "";
-  const W = l.wg || { a: 0, n: 2, w: 60 };
-  $("#lWgBox").style.display = l.vt || l.ref || l.text ? "none" : "";
+  const W = wgAt(l, doc.frame) || { a: 0, n: 2, w: 60 };
   $("#lWgA").value = W.a; $("#oLWgA").textContent = W.a ? `${W.a} px` : "no";
   $("#lWgN").value = W.n; $("#lWgW").value = W.w; $("#oLWgW").textContent = `${W.w} px`; $("#lWgT").value = W.t || "";
+  syncFxClip();
 }
 const fxToggle = (key, msg) => () => {
   const l = curLayer(), prev = snap();
@@ -5585,10 +6308,11 @@ $("#lMk").addEventListener("click", fxToggle("mk", "Máscara: recorta encima las
 $("#lMki").addEventListener("click", fxToggle("mki"));
 const wgEdit = (fn, done) => e => {
   const l = curLayer(); editStart();
-  const W = { a: 0, n: 2, w: 60, ...(l.wg || {}), ...fn(e) };
+  const P = fn(e), W = { a: 0, n: 2, w: 60, ...(l.wg || {}), ...P };
   if (!W.t) delete W.t;
-  if (W.a > 0) l.wg = W; else delete l.wg;
-  syncLayerFx(l); dirty = true; req(); if (done) editEnd(); else save();
+  if (l.wg && fxKs(l, "wiggle").length && !("t" in P) && !("n" in P)) fxKeySet(l, "wiggle", P);
+  else if (W.a > 0) l.wg = W; else { delete l.wg; fxStrip(l, "wiggle"); }
+  syncLayerFx(l); syncFx(); dirty = true; req(); if (done) editEnd(); else save();
 };
 $("#lWgA").addEventListener("input", wgEdit(e => ({ a: +e.target.value })));
 $("#lWgA").addEventListener("change", wgEdit(e => ({ a: +e.target.value }), true));
@@ -5597,6 +6321,204 @@ $("#lWgW").addEventListener("change", wgEdit(e => ({ w: +e.target.value }), true
 $("#lWgN").addEventListener("change", wgEdit(e => ({ n: +e.target.value, ...(curLayer().wg ? {} : { a: 3 }) }), true));
 // each style starts from values that suit it; the sliders still tune it
 $("#lWgT").addEventListener("change", wgEdit(e => e.target.value === "r" ? { t: "r", a: 1.5, w: 14 } : { t: undefined, a: 4, w: 60 }, true));
+
+// ----- efectos de capa: el panel -----
+const LF_M = { "source-over": "Normal", multiply: "Multiplicar", screen: "Trama", overlay: "Superponer", "soft-light": "Luz suave", "hard-light": "Luz fuerte", "color-dodge": "Sobreexponer", color: "Color", luminosity: "Luminosidad", difference: "Diferencia" };
+const lfM = ["m", "Fusión", "sel", LF_M], lfC = ["c", "Color", "col"], lfO = ["o", "Opacidad", "pct"], lfA = ["a", "Luz desde", "deg"], lfS = ["sp", "Extender", 0, 100, 1, "%"];
+const LF_D = {
+  wiggle:   ["Temblor", { a: 4, n: 2, w: 60 }, [["a", "Cantidad", 0, 20, .5, ""], ["w", "Tamaño de onda", 8, 200, 1, ""], ["n", "Cambia cada", 1, 6, 1, " f"]]],
+  bevel:    ["Bisel y relieve", { b: 14, sf: 35, a: 120, c: "#ffffff", o: .8, c2: "#3a1d00", o2: .5 }, [["b", "Tamaño", 1, 60, 1, ""], ["sf", "Suavizar", 0, 100, 1, "%"], lfA, ["c", "Luz", "col"], ["o", "Fuerza luz", "pct"], ["c2", "Sombra", "col"], ["o2", "Fuerza sombra", "pct"]]],
+  stroke:   ["Trazo (contorno)", { b: 8, p: "o", c: "#ffffff", o: 1 }, [["b", "Grosor", 1, 50, 1, ""], ["p", "Posición", "sel", { o: "Por fuera", c: "Centrado", i: "Por dentro" }], lfC, lfO]],
+  inshadow: ["Sombra interior", { b: 16, d: 8, a: 120, sp: 0, c: "#1a0f2e", o: .55, m: "multiply" }, [["b", "Tamaño", 0, 80, 1, ""], ["d", "Distancia", 0, 60, 1, ""], lfA, lfS, lfC, lfO, lfM]],
+  inglow:   ["Resplandor interior", { b: 24, sp: 0, c: "#fff3b0", o: .8, m: "screen", ctr: 0 }, [["b", "Tamaño", 1, 120, 1, ""], lfS, ["ctr", "Desde el centro", "ck"], lfC, lfO, lfM]],
+  satin:    ["Satinado", { b: 24, d: 22, a: 20, c: "#000000", o: .35, m: "multiply", inv: 0 }, [["b", "Tamaño", 0, 100, 1, ""], ["d", "Distancia", 1, 100, 1, ""], ["a", "Ángulo", "deg"], ["inv", "Invertir", "ck"], lfC, lfO, lfM]],
+  color:    ["Superponer color", { c: "#e0533d", o: 1, m: "source-over" }, [lfC, lfO, lfM]],
+  grad:     ["Superponer degradado", { t: "l", c: "#5b2a86", c2: "#e0533d", c3: "#f2cf4a", a: 90, s: 100, al: 1, inv: 0, o: 1, m: "source-over" }, [["t", "Forma", "sel", { l: "Lineal", r: "Radial", m: "Reflejado" }], ["c", "Color 1", "col"], ["c2", "Color 2", "col"], ["c3", "Color 3", "col"], ["a", "Ángulo", "deg"], ["s", "Escala", 10, 200, 1, "%"], ["al", "Sigue al dibujo", "ck"], ["inv", "Invertir", "ck"], lfO, lfM]],
+  pattern:  ["Superponer motivo", { t: "dots", c: "#1c1c1c", s: 60, a: 0, o: .5, m: "source-over" }, [["t", "Motivo", "sel", { dots: "Puntos", lines: "Rayas", cross: "Trama", check: "Cuadros", grain: "Grano" }], lfC, ["s", "Escala", 15, 200, 1, "%"], ["a", "Ángulo", "deg"], lfO, lfM]],
+  outglow:  ["Resplandor exterior", { b: 40, sp: 5, c: "#ffd34d", o: .9, m: "source-over", thru: 0 }, [["b", "Tamaño", 1, 150, 1, ""], lfS, lfC, lfO, lfM]],
+  shadow:   ["Sombra paralela", { b: 18, d: 14, a: 120, sp: 0, c: "#1c1230", o: .45, m: "multiply", thru: 0 }, [["b", "Tamaño", 0, 100, 1, ""], ["d", "Distancia", 0, 120, 1, ""], lfA, lfS, ["thru", "Ver a través", "ck"], lfC, lfO, lfM]],
+};
+const LF_P = {
+  "Sin efectos": {},
+  "Pegatina": { stroke: { b: 12, c: "#ffffff" }, shadow: { b: 14, d: 8, o: .4 } },
+  "Neón": { bg: "noche", color: { c: "#3a0f35", o: .9 }, inglow: { b: 30, sp: 10, c: "#ff3d9a", o: 1, m: "source-over" }, stroke: { b: 6, p: "i", c: "#ffe9f4" }, outglow: { b: 60, sp: 8, c: "#ff2f92", o: 1, m: "screen" } },
+  "Recorte": { pattern: { t: "grain", o: .22, s: 100, m: "soft-light" }, bevel: { b: 4, sf: 10, o: .55, o2: .25 }, shadow: { b: 22, d: 16, o: .5 } },
+  "Dorado": { grad: { c: "#7a4a06", c2: "#f7d774", c3: "#b87912", a: 100 }, satin: { b: 18, d: 14, o: .3, c: "#5a3000" }, bevel: { b: 14, sf: 25, o: .95, o2: .6, c: "#fff6d0", c2: "#3a1d00" }, shadow: { b: 12, d: 8 } },
+  "Gelatina": { inglow: { b: 34, c: "#ffffff", o: .6, m: "soft-light" }, inshadow: { b: 34, d: 16, a: 290, o: .5 }, bevel: { b: 26, sf: 60, o: .9, o2: .3 }, shadow: { b: 26, d: 12, o: .35 } },
+  "Cómic": { pattern: { t: "dots", o: .35, s: 45, a: 15 }, stroke: { b: 7, c: "#1c1c1c" }, shadow: { b: 0, d: 18, a: 135, c: "#1c1c1c", o: 1, m: "source-over" } },
+  "Vidrio": { fill: .15, inglow: { b: 18, c: "#ffffff", o: .7, m: "source-over" }, bevel: { b: 18, sf: 40, o: 1, o2: .35, c2: "#12304a" }, shadow: { b: 20, d: 10, o: .3 } },
+  "Atardecer": { grad: {}, wiggle: { a: 3 } },
+};
+const lfClone = o => JSON.parse(JSON.stringify(o)), lfBase = () => { const o = { fill: 1 }; for (const k in LF_D) o[k] = { on: 0, ...LF_D[k][1] }; return o; };
+const lfWith = p => { const o = lfBase(); for (const k in p) { if (k === "fill") o.fill = p.fill; else if (k !== "bg") Object.assign(o[k], p[k], { on: 1 }); } return o; };
+let fxOpen = "", fxWg = { a: 3, n: 2, w: 60 };
+const fxFmt = (s, v) => s[2] === "pct" ? Math.round(v * 100) + "%" : s[2] === "deg" ? Math.round(v) + "°" : `${Math.round(v * 10) / 10}${s[5] || ""}`;
+const fxVal = (l, k) => ({ on: 0, ...LF_D[k][1], ...(l.fx && l.fx[k] || {}) });
+function fxBuild() {
+  if ($("#fxList").firstChild) return;
+  const ctl = (k, s) => {
+    const d = `data-k="${k}" data-p="${s[0]}" aria-label="${s[1]}"`;
+    if (s[2] === "col") return `<div class="row"><span>${s[1]}</span><input type="color" ${d}></div>`;
+    if (s[2] === "ck") return `<div class="row"><span>${s[1]}</span><input type="checkbox" ${d}></div>`;
+    if (s[2] === "sel") return `<div class="row"><span>${s[1]}</span><select ${d}>${Object.entries(s[3]).map(([a, n]) => `<option value="${a}">${n}</option>`).join("")}</select></div>`;
+    const [a, b, t] = s[2] === "pct" ? [0, 1, .01] : s[2] === "deg" ? [0, 360, 5] : [s[2], s[3], s[4]];
+    return `<div class="row"><span>${s[1]}</span><input type="range" ${d} min="${a}" max="${b}" step="${t}"><output></output></div>`;
+  };
+  $("#fxList").innerHTML = `<div class="fxb" style="padding:0 8px"><div class="row" id="fxFillR" title="Cuánto se ve la pintura; los efectos no bajan"><span>Relleno</span><input type="range" id="fxFill" min="0" max="1" step=".01" aria-label="Relleno"><output></output><button class="fxd" data-d="fill" aria-label="Keyframe de Relleno"></button></div></div>`
+    + Object.entries(LF_D).map(([k, [n, , P]]) => `<div class="fxi" data-e="${k}"><div class="fxh"><button data-o="${k}" aria-expanded="false"><i></i>${n}</button><button class="fxd" data-d="${k}" aria-label="Keyframe de ${n}"></button><button class="sw" role="switch" data-t="${k}" aria-label="${n}"></button></div><div class="fxb" hidden>${k === "wiggle" ? "" : P.map(s => ctl(k, s)).join("")}<div class="fxan" hidden>${ktRow(k)}<div class="fxn"><button data-j="-1" aria-label="Keyframe anterior">◀</button><select data-z aria-label="Curva hasta el siguiente keyframe"></select><button data-j="1" aria-label="Keyframe siguiente">▶</button></div></div><div class="fxf"><button data-c>Copiar solo este</button><button data-u>Quitar animación</button></div></div></div>`).join("");
+  $('[data-e="wiggle"] .fxb').prepend($("#lWgBox"));
+  // muestras de los estilos, con el motor de verdad
+  for (const k in LF_P) { const b = document.createElement("button"), F = lfWith(LF_P[k]); delete F.wiggle; b.dataset.s = k; b.append(fxThumb(F, LF_P[k].bg), k); $("#fxPre").append(b); }
+  fxMyBuild();
+}
+function fxThumb(F, dark) {
+  const c = document.createElement("canvas"), t = LFX.take(172, 100), x = t.getContext("2d"), o = c.getContext("2d"); c.width = 172; c.height = 100;
+  o.fillStyle = dark ? "#171427" : "#f6f1e7"; o.fillRect(0, 0, 172, 100); x.fillStyle = "#e0533d"; x.beginPath(); x.arc(62, 50, 27, 0, 7); x.fill(); x.strokeStyle = "#2a4f9e"; x.lineWidth = 15; x.lineCap = "round"; x.beginPath(); x.moveTo(108, 70); x.quadraticCurveTo(112, 10, 124, 50); x.quadraticCurveTo(134, 88, 142, 30); x.stroke();
+  LFX.draw(o, t, F, .55); LFX.give(t); return c;
+}
+// ----- estilos propios: {n, fx, wg, ks}. Los keyframes van contados desde el primero y se ponen desde el fotograma actual -----
+const FXMAX = 24; let fxMyOk = false;
+function fxMine() {
+  if (fxMyOk) return S.fxUser; fxMyOk = true;
+  return S.fxUser = S.fxUser.filter(u => u && typeof u === "object").map(u => {
+    const q = lfxFrom({ fx: u.fx, fxk: { keys: u.ks } }), w = u.wg, n = v => Number.isFinite(+v);
+    return { n: String(u.n || "Estilo").slice(0, 24), fx: q.fx || null, ks: q.fxk ? q.fxk.keys : [], wg: w && typeof w === "object" && n(w.a) && n(w.n) && n(w.w) && +w.a > 0 ? { a: clamp(+w.a, 0, 40), n: clamp(Math.round(+w.n), 1, 12), w: clamp(+w.w, 3, 600), ...(w.t === "r" ? { t: "r" } : {}) } : null };
+  }).filter(u => u.fx || u.wg || u.ks.length).slice(0, FXMAX);
+}
+function fxMyBuild() {
+  $$("#fxPre .fxmy").forEach(e => e.remove()); let at = $("#fxPre").firstChild;
+  fxMine().forEach((u, i) => {
+    const d = document.createElement("div"), b = document.createElement("button"), x = document.createElement("button"), t = document.createElement("span"), F = lfBase(); delete F.wiggle;
+    for (const k in u.fx || {}) if (k === "fill") F.fill = u.fx.fill; else if (F[k]) F[k] = { ...F[k], ...u.fx[k] };
+    for (const q of [...u.ks].reverse()) for (const k in q.v) if (k === "fill") F.fill = q.v.fill; else if (F[k]) F[k] = { ...F[k], ...q.v[k] };
+    d.className = "fxmy"; b.dataset.m = i; t.textContent = u.n; b.append(fxThumb(F, F.outglow.on && u.fx && u.fx.outglow), t); x.dataset.x = i; x.setAttribute("aria-label", `Borrar el estilo ${u.n}`); x.innerHTML = "<i>✕</i>"; d.append(b, x); at.after(d); at = d;
+  });
+}
+$("#fxSave").addEventListener("click", () => {
+  const l = curLayer(), U = fxMine(); if (!fxAny(l)) return;
+  if (U.length >= FXMAX) return toast(`Máximo ${FXMAX} estilos guardados · borra alguno con su ✕`);
+  const name = prompt("Nombre del estilo", `Mi estilo ${U.length + 1}`); if (name === null) return;
+  const ks = l.fxk ? fxPlain(l.fxk.keys) : [], f0 = ks.length ? ks[0].f : 0; for (const k of ks) k.f -= f0;
+  S.fxUser = [...U, { n: name.trim().slice(0, 24) || `Mi estilo ${U.length + 1}`, fx: fxPlain(l.fx || null), wg: fxPlain(l.wg || null), ks }];
+  fxMyBuild(); save(); $("#fxPre .fxmy:nth-child(" + (U.length + 2) + ")").scrollIntoView({ block: "nearest", inline: "center" });
+  toast(`Estilo guardado${ks.length ? ", con sus keyframes" : ""}: lo tienes en todas tus escenas`);
+});
+function syncFx() {
+  const l = curLayer(); if (!$("#pFx").classList.contains("open")) return;
+  $("#fxH").textContent = `Efectos · ${l.text ? "Texto" : l.name}`; const F = $("#fxFill"), A = fxAt(l, doc.frame) || {}, fi = A.fill ?? 1; F.value = fi; F.nextElementSibling.textContent = Math.round(fi * 100) + "%";
+  for (const el of $$("#fxList .fxi")) {
+    const k = el.dataset.e, w = k === "wiggle", e = w ? { on: !!l.wg } : { ...fxVal(l, k), ...(A[k] || {}) }, o = k === fxOpen;
+    if (w) el.hidden = !!(l.text || l.vt || l.ref);
+    el.classList.toggle("act", !!e.on); el.classList.toggle("open", o); el.querySelector(".fxb").hidden = !o; el.querySelector("[data-o]").setAttribute("aria-expanded", o);
+    const t = el.querySelector("[data-t]"); t.classList.toggle("on", !!e.on); t.setAttribute("aria-checked", !!e.on);
+    const dt = el.querySelector("i"); dt.hidden = !(e.on && e.c); if (!dt.hidden) dt.style.background = k === "grad" ? `linear-gradient(90deg,${e.c},${e.c2},${e.c3})` : e.c;
+    const K = fxKs(l, k), an = el.querySelector(".fxan"); an.hidden = !K.length; el.querySelector("[data-u]").hidden = !K.length; el.querySelector("[data-c]").disabled = !e.on;
+    if (K.length && o) { const z = el.querySelector("[data-z]"), g = fxSeg(l, k); fillEaseSelect(z); z.disabled = !g; z.value = g ? easeValue(eG(g, k)) : "io"; ktSync(el.querySelector(".ktr"), ktFx(k)); el.querySelector('[data-j="-1"]').disabled = !K.some(q => q.f < doc.frame); el.querySelector('[data-j="1"]').disabled = !K.some(q => q.f > doc.frame); }
+    if (!w && o) for (const s of LF_D[k][2]) { const q = el.querySelector(`[data-p="${s[0]}"]`); if (q === document.activeElement && q.type === "color") continue; if (s[2] === "ck") q.checked = !!e[s[0]]; else q.value = e[s[0]]; if (q.type === "range") q.nextElementSibling.textContent = fxFmt(s, e[s[0]]); }
+  }
+  for (const b of $$("#fxList .fxd")) { const K = fxKs(l, b.dataset.d), h = K.some(k => k.f === doc.frame); b.classList.toggle("an", !!K.length); b.classList.toggle("here", h); b.setAttribute("aria-pressed", h); b.title = doc.kind === "frame" ? "" : h ? "Quitar el keyframe de aquí" : "Poner un keyframe aquí"; b.style.visibility = doc.kind === "frame" ? "hidden" : ""; }
+  syncLayerFx(l); syncFxClip();
+}
+// ----- keyframes de efectos -----
+const fxSeg = (l, n) => { const K = fxKs(l, n), i = K.findLastIndex(k => k.f <= doc.frame); return i >= 0 && i < K.length - 1 ? K[i] : null; };
+const fxNow = (l, n) => n === "fill" ? (fxAt(l, doc.frame) || {}).fill ?? 1 : n === "wiggle" ? lfPick(n, wgAt(l, doc.frame) || fxWg) : lfPick(n, { ...fxVal(l, n), ...(fxTw(l, n, doc.frame) || {}) });
+// escribe en el keyframe de este fotograma (lo crea si falta). La base guarda lo último, por si luego se borran los keyframes.
+function fxKeySet(l, n, patch) {
+  const v = n === "fill" ? patch ?? fxNow(l, n) : { ...fxNow(l, n), ...(patch || {}) }, f = doc.frame;
+  if (!l.fxk) l.fxk = { keys: [] };
+  let k = l.fxk.keys.find(q => q.f === f);
+  if (!k) { const p = l.fxk.keys.findLast(q => q.f < f); k = { f, e: p ? p.e : "io", ...(p && p.cb ? { cb: [...p.cb] } : {}), v: {} }; l.fxk.keys.push(k); l.fxk.keys.sort((a, b) => a.f - b.f); }
+  const nw = k.v[n] === undefined, pk = nw && fxKs(l, n).findLast(q => q.f < f); k.v = { ...k.v, [n]: v }; if (pk) eS(k, n, eG(pk, n));
+  if (n === "wiggle") { if (v.a > 0) l.wg = { ...(l.wg || fxWg), ...v }; } else l.fx = { ...(l.fx || {}), [n]: n === "fill" ? v : { ...fxVal(l, n), ...v } };
+}
+// quita los keyframes de un efecto (todos, o solo el del fotograma f)
+function fxStrip(l, n, f) {
+  if (!l.fxk) return;
+  for (const k of l.fxk.keys) if (f === undefined || k.f === f) { const { [n]: _, ...v } = k.v; k.v = v; }
+  l.fxk.keys = l.fxk.keys.filter(k => Object.keys(k.v).length); if (!l.fxk.keys.length) delete l.fxk;
+}
+function fxBake(l, n) { const v = fxNow(l, n); fxStrip(l, n); if (n === "fill") l.fx = { ...(l.fx || {}), fill: v }; else if (n === "wiggle") { if (v.a > 0) l.wg = { ...l.wg, ...v }; } else l.fx = { ...(l.fx || {}), [n]: { ...fxVal(l, n), ...v } }; }
+const fxName = n => n === "fill" ? "Relleno" : LF_D[n][0];
+function fxDiamond(n) {
+  stop();
+  const l = curLayer(), prev = snap(), K = fxKs(l, n), here = K.some(k => k.f === doc.frame);
+  if (here) { if (K.length === 1) fxBake(l, n); else fxStrip(l, n, doc.frame); }
+  else { if (n === "wiggle") { if (!l.wg) l.wg = { ...fxWg }; } else if (n !== "fill") l.fx = { ...(l.fx || {}), [n]: { ...fxVal(l, n), on: 1 } }; fxKeySet(l, n); if (n !== "fill") fxOpen = n; }
+  pushUndo(prev); fxPaint(true); tlDirty(); save();
+  if (!K.length) toast(`Keyframe de ${fxName(n)}. Ve a otro fotograma y cambia un ajuste: el siguiente se crea solo`);
+}
+// ----- copiar y pegar -----
+let fxClip = null;
+const fxAny = l => !l.ref && !!(l.wg || LFX.has(l.fx) || l.fxk);
+const fxPlain = v => JSON.parse(JSON.stringify(v));
+function syncFxClip() {
+  const l = curLayer(), any = fxAny(l), t = !fxClip ? "Pegar" : fxClip.n ? `Pegar «${fxName(fxClip.n)}»` : "Pegar efectos", no = !fxClip || !!l.ref || fxClip.n === "wiggle" && !!(l.text || l.vt);
+  for (const id of ["#fxCopy", "#fxSave", "#lFxC"]) $(id).disabled = !any; for (const id of ["#fxPaste", "#lFxP"]) { $(id).disabled = no; $(id).textContent = t; }
+}
+function fxCopyTo(n) {
+  const l = curLayer(), ks = (n ? fxKs(l, n).map(k => ({ f: k.f, e: eG(k, n).e, ...(eG(k, n).cb ? { cb: eG(k, n).cb } : {}), v: { [n]: k.v[n] } })) : l.fxk ? l.fxk.keys : []);
+  fxClip = fxPlain({ n: n || "", fx: n ? n === "wiggle" ? null : { [n]: fxVal(l, n) } : l.fx || null, wg: !n || n === "wiggle" ? l.wg || null : null, ks });
+  syncFxClip(); toast(`${n ? `«${fxName(n)}» copiado` : `Efectos de «${l.name}» copiados`}${ks.length ? ", con sus keyframes" : ""} · elige otra capa y toca «Pegar»`);
+}
+function fxPasteTo() {
+  if (fxClip) fxPut(fxPlain(fxClip), "Pegado");
+}
+// pone en la capa lo copiado o un estilo propio
+function fxPut(C, say) {
+  const l = curLayer(); if (l.ref) return;
+  const prev = snap(), noW = !!(l.text || l.vt), ks = C.ks.filter(k => k.f < doc.len);
+  if (C.n) { fxStrip(l, C.n); if (C.fx) l.fx = { ...(l.fx || {}), ...C.fx }; }
+  else { if (C.fx) l.fx = C.fx; else delete l.fx; delete l.fxk; if (!noW) delete l.wg; }
+  if (C.wg && !noW) l.wg = C.wg;
+  for (const k of ks) { if (noW) delete k.v.wiggle; if (doc.kind === "frame" || !Object.keys(k.v).length) continue; if (!l.fxk) l.fxk = { keys: [] }; const q = l.fxk.keys.find(o => o.f === k.f); if (q) { q.v = { ...q.v, ...k.v }; for (const n in k.v) eS(q, n, eG(k, n)); } else l.fxk.keys.push(k); }
+  if (l.fxk) l.fxk.keys.sort((a, b) => a.f - b.f);
+  pushUndo(prev); buildLayers(); syncFx(); dirty = true; req(); tlDirty(); save(); toast(`${say} en «${l.text ? "Texto" : l.name}» · puedes deshacer`);
+}
+function openFx() { if (curLayer().ref) return; fxBuild(); closePops(); $("#pFx").classList.add("open"); syncFx(); }
+const fxPaint = rows => { lfBusy(); syncFx(); if (rows) buildLayers(); dirty = true; req(); };
+$("#lFxB").addEventListener("click", openFx);
+for (const id of ["#fxCopy", "#lFxC"]) $(id).addEventListener("click", () => fxCopyTo(""));
+for (const id of ["#fxPaste", "#lFxP"]) $(id).addEventListener("click", fxPasteTo);
+$("#fxList").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const n = b.closest(".fxi")?.dataset.e;
+  if (b.dataset.d) return fxDiamond(b.dataset.d);
+  if (b.dataset.j) { const K = fxKs(curLayer(), n), k = +b.dataset.j < 0 ? K.findLast(q => q.f < doc.frame) : K.find(q => q.f > doc.frame); if (k) { stop(); setFrame(k.f); } return; }
+  if (b.dataset.y) return ktApply([ktFx(n)], b.dataset.y);
+  if ("c" in b.dataset) return fxCopyTo(n);
+  if ("u" in b.dataset) { const prev = snap(); fxBake(curLayer(), n); pushUndo(prev); fxPaint(true); tlDirty(); return save(); }
+  if (b.dataset.o) { fxOpen = fxOpen === b.dataset.o ? "" : b.dataset.o; return syncFx(); }
+  const k = b.dataset.t, l = curLayer(), prev = snap();
+  if (k === "wiggle") { if (l.wg) { fxWg = l.wg; delete l.wg; } else { l.wg = { ...fxWg }; fxOpen = k; } }
+  else { const on = fxVal(l, k).on ? 0 : 1; l.fx = { ...(l.fx || {}), [k]: { ...fxVal(l, k), on } }; if (on) fxOpen = k; }
+  pushUndo(prev); fxPaint(true); save();
+});
+$("#fxList").addEventListener("input", e => {
+  const l = curLayer(), q = e.target, { k, p } = q.dataset; if (q.id !== "fxFill" && !k) return;
+  if (playing && fxKs(l, k || "fill").length) stop();
+  editStart();
+  if (!k) { if (fxKs(l, "fill").length) fxKeySet(l, "fill", +q.value); else l.fx = { ...(l.fx || {}), fill: +q.value }; }
+  else { const t = LF_D[k][2].find(s => s[0] === p)[2], v = t === "ck" ? +q.checked : t === "col" || t === "sel" ? q.value : +q.value; if (fxKs(l, k).length) { l.fx = { ...(l.fx || {}), [k]: { ...fxVal(l, k), on: 1 } }; fxKeySet(l, k, { [p]: v }); tlDirty(); } else l.fx = { ...(l.fx || {}), [k]: { ...fxVal(l, k), [p]: v, on: 1 } }; }
+  fxPaint();
+});
+$("#fxList").addEventListener("change", e => {
+  if ("z" in e.target.dataset) {
+    const n = e.target.closest(".fxi").dataset.e, k = fxSeg(curLayer(), n), v = e.target.value; if (!k) return;
+    const prev = snap(); eS(k, n, v.startsWith("u:") ? { e: "custom", cb: S.easeUser[+v.slice(2)].cb } : v === "custom" ? { e: "custom", cb: curveOf(eG(k, n)) } : { e: v });
+    pushUndo(prev); fxPaint(); tlDirty(); return save();
+  }
+  if (e.target.id === "fxFill" || e.target.dataset.k) { editEnd(); buildLayers(); } });
+$("#fxPre").addEventListener("click", e => {
+  const m = e.target.closest("[data-m],[data-x]");
+  if (m && "x" in m.dataset) { const u = fxMine()[+m.dataset.x]; if (u && confirm(`¿Borrar el estilo «${u.n}»? Las capas que lo usan no cambian.`)) { S.fxUser = S.fxUser.filter(q => q !== u); fxMyBuild(); save(); } return; }
+  if (m) { const u = fxMine()[+m.dataset.m]; if (!u) return; const C = fxPlain(u); stop(); for (const k of C.ks) k.f += doc.frame; fxOpen = ""; return fxPut({ ...C, n: "" }, `«${u.n}»`); }
+  const b = e.target.closest("[data-s]"); if (!b) return;
+  const l = curLayer(), prev = snap(), P = LF_P[b.dataset.s], F = lfWith(P), o = {}; for (const k in F) if (k !== "wiggle" && k !== "fill" && F[k].on) o[k] = F[k]; if (F.fill < 1) o.fill = F.fill;
+  for (const k of ["fill", ...Object.keys(LF_D)]) if (k !== "wiggle" || P.wiggle || b.dataset.s === "Sin efectos") fxStrip(l, k);
+  if (Object.keys(o).length) l.fx = o; else { delete l.fx; delete l.wg; }
+  if (P.wiggle && !l.text && !l.vt) l.wg = { a: F.wiggle.a, n: F.wiggle.n, w: F.wiggle.w };
+  fxOpen = ""; pushUndo(prev); fxPaint(true); tlDirty(); save();
+});
 
 // ----- camera editing -----
 const dpLabel = d => d === 0 ? "fija" : Math.abs(d - 1) < .001 ? "100 %" : `${Math.round(d * 100)} % · ${d < 1 ? "lejos" : "cerca"}`;
@@ -5677,7 +6599,7 @@ function camUp() {
 }
 function syncCam() {
   const v = camAt(doc.frame) || CAM_REST(), keys = doc.cam ? doc.cam.keys : [], here = keys.find(k => k.f === doc.frame);
-
+  ktSync($("#cKt .ktr"), ktCam());
   $("#cX").min = -doc.w; $("#cX").max = doc.w * 2; $("#cY").min = -doc.h; $("#cY").max = doc.h * 2;
   $("#cX").value = v.x; $("#oCX").textContent = Math.round(v.x); $("#cY").value = v.y; $("#oCY").textContent = Math.round(v.y);
   $("#cZ").value = v.sx * 100; $("#oCZ").textContent = `${Math.round(v.sx * 100)} %`; $("#cR").value = v.r; $("#oCR").textContent = `${Math.round(v.r)}°`;
@@ -5849,18 +6771,20 @@ function syncXf() {
   $("#fX").min = -doc.w; $("#fX").max = doc.w * 2; $("#fY").min = -doc.h; $("#fY").max = doc.h * 2;
   set("#fX", "#oFX", cx, Math.round(cx)); set("#fY", "#oFY", cy, Math.round(cy));
   set("#fR", "#oFR", vv.r, `${Math.round(vv.r)}°`);
+  { const q = pivotUV(l); $$("#fPivG .pvb").forEach(e => { const i = +e.dataset.pv; e.classList.toggle("on", !!q && Math.abs(q[0] - i % 3 / 2) < .01 && Math.abs(q[1] - Math.floor(i / 3) / 2) < .01); });
+    const u = q ? q[0] : .5, w = q ? q[1] : .5; if (!pivEdit) { set("#fPX", "#oFPX", Math.round(u * 100), `${Math.round(u * 100)} %`); set("#fPY", "#oFPY", Math.round(w * 100), `${Math.round(w * 100)} %`); } else { $("#oFPX").textContent = `${Math.round(u * 100)} %`; $("#oFPY").textContent = `${Math.round(w * 100)} %`; } }
   set("#fSX", "#oFSX", Math.abs(vv.sx) * 100, `${Math.round(vv.sx * 100)} %`); set("#fSY", "#oFSY", Math.abs(vv.sy) * 100, `${Math.round(vv.sy * 100)} %`);
   set("#fO", "#oFO", vv.o * 100, `${Math.round(vv.o * 100)} %`); set("#fTA", "#oFTA", vv.ta * 100, `${Math.round(vv.ta * 100)} %`);
   $("#fDot").style.background = vv.tc; $("#fLock").classList.toggle("on", S.xfLock !== false);
   const seg = segKey(l);
   $("#fE").value = seg ? easeValue(seg) : "io"; $("#fE").disabled = !segOk(l, seg);
   $("#fSaveCurve").disabled = !segOk(l, seg) || seg.e === "hold"; $("#fDelCurve").disabled = !(S.easeUser || []).length;
-  requestAnimationFrame(drawCurve);
+  requestAnimationFrame(drawCurve); ktSync($("#fKt .ktr"), ktXf());
   $("#fDelKey").disabled = !here; $("#fClear").disabled = !keys.length && !(X && X.path);
   const pa = X && X.path; $("#fPath").textContent = pa ? "〰 Redibujar trayectoria" : "〰 Dibujar trayectoria";
   $("#fPathOr").style.display = $("#fPathDel").style.display = pa ? "" : "none"; $("#fPathOr").classList.toggle("on", !!(pa && pa.or));
   $("#fNote").textContent = !keys.length ? "Sin animación todavía. Pon un keyframe aquí, ve a otro fotograma y cambia la posición, el giro o el tamaño: el movimiento entre los dos se calcula solo."
-    : here ? `Keyframe en el fotograma ${doc.frame + 1}. Los puntos azules de la línea de tiempo son los keyframes de movimiento: arrástralos para cambiar el tiempo.`
+    : here ? `Keyframe en el fotograma ${doc.frame + 1}. Las marcas azules de la línea de tiempo son los keyframes de movimiento: arrástralos para cambiar el tiempo.`
     : "Entre keyframes: lo que ves está calculado. Si cambias algo aquí se crea un keyframe nuevo en este fotograma.";
   $("#fNote").textContent += " El círculo con cruz es el pivote: arrástralo para girar y escalar desde otro punto.";
   if (X && X.path) $("#fNote").textContent += " Con trayectoria, el pivote recorre la línea punteada: al arrastrar la capa se desliza por ella, y la curva de cada keyframe da el ritmo.";
@@ -5914,7 +6838,13 @@ $("#fClear").addEventListener("click", () => {
   const prev = snap(); l.xf.keys = []; delete l.xf.path; pushUndo(prev); dirty = true; req(); tlDirty(); syncXf(); save();
 });
 $("#lXf").addEventListener("click", () => openXf());
-$("#fPivot").addEventListener("click", () => centerPivot());
+$("#fPivG").addEventListener("click", e => { const b = e.target.closest("[data-pv]"); if (!b) return; const i = +b.dataset.pv; pivotTo(i % 3 / 2, Math.floor(i / 3) / 2); });
+$("#fPivMv").addEventListener("click", () => { setPivMode(!pivMode); if (pivMode && S.tool !== "move") setTool("move"); if (pivMode) toast("Arrastra en el lienzo para mover el pivote · toca otra vez para terminar"); });
+let pivEdit = null; // un solo paso de deshacer por arrastre del deslizador
+for (const id of ["#fPX", "#fPY"]) {
+  $(id).addEventListener("input", () => { const l = curLayer(), q = pivotUV(l) || [.5, .5], u = id === "#fPX" ? +$(id).value / 100 : q[0], v = id === "#fPY" ? +$(id).value / 100 : q[1], p = pivotTo(u, v, true); if (p && !pivEdit) pivEdit = p; });
+  $(id).addEventListener("change", () => { if (pivEdit) { pushUndo(pivEdit); pivEdit = null; } });
+}
 $("#lUngroup").addEventListener("click", () => { const l = curLayer(); if (l.fold) dissolveGroup(l); else ungroup(); });
 
 // ---------- text layers ----------
@@ -6547,7 +7477,7 @@ addEventListener("resize", () => { if (viewing) requestAnimationFrame(fitView); 
 async function openItem(p, it, look) {
   const D = await idb.get("docs", it.id).catch(() => null);
   if (!D || !Array.isArray(D.layers) || !D.layers.length) return toast("No encontré ese dibujo");
-  stop(); closeHM();
+  stop(); closeHM(); kmClose(); lfClear();
   if (noteRec) noteStop();
   noteHush();
   tr("abre", `${look ? "(ver) " : ""}${it.type} «${it.name}»`);
