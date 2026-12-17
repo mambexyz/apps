@@ -157,7 +157,7 @@ select{font:inherit;font-size:13px;color:var(--ink);background:var(--p2);border:
 .stp{display:flex;align-items:center;gap:2px;background:var(--p2);border-radius:10px;height:40px;padding:0 4px 0 10px;font-size:13px;color:var(--dim);flex:none;white-space:nowrap}
 .stp button{width:40px;height:40px;border-radius:8px;font-size:17px;color:var(--ink)}
 .stp b{color:var(--ink);min-width:36px;text-align:center;font-weight:600}
-.tlb{display:grid;grid-template-columns:236px minmax(0,1fr);border-top:1px solid var(--line)}
+.tlb{display:grid;grid-template-columns:264px minmax(0,1fr);border-top:1px solid var(--line)}
 .tl.fold .tlb{display:none}
 .tl.fold #tlFold svg{transform:rotate(180deg)}
 .lcol{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
@@ -399,7 +399,7 @@ body.home .kbar,body.clean .kbar{display:none}
 .fxi{border-radius:var(--r-sm)}.fxi.open{background:var(--p2);padding-bottom:6px;margin-bottom:4px}.fxh{display:grid;grid-template-columns:minmax(0,1fr) 40px 50px;gap:4px;align-items:center;min-height:44px;padding:0 8px}
 .fxh>button:first-child{height:44px;text-align:left;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fxi.act .fxh>button:first-child{font-weight:600}
 .fxh i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}.fxh i:empty[hidden]{display:none}#fxCp{margin:0 0 10px}#fxCopy,#fxSave{flex:none!important;padding:0 12px!important}.fxmy{position:relative;display:grid}#fxPre .fxmy [data-x]{position:absolute;top:0;right:0;width:40px;min-height:40px;padding:4px;background:none;display:grid;place-items:start end}.fxmy [data-x] i{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:600 11px/22px system-ui;text-align:center}#fxPre .fxmy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fxCp .tb{flex:1;overflow:hidden;text-overflow:ellipsis;min-width:0}.fxd{width:40px;height:44px;display:grid;place-items:center}.fxd::before{content:"";width:11px;height:11px;rotate:45deg;border:2px solid var(--dim);border-radius:2px;opacity:.6}.fxd.an::before{border-color:var(--acc);opacity:1}.fxd.here::before{background:var(--acc)}#fxFillR{grid-template-columns:76px minmax(0,1fr) 42px 40px}.fxn{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;margin-top:6px}.fxn button,.fxf button{height:40px;border-radius:var(--r-sm);background:var(--panel);color:var(--ink);font-size:13px}.fxf{display:flex;gap:6px;margin-top:6px}.fxf button{flex:1;padding:0 6px}.fxb{padding:0 10px}.fxb .row{margin:4px 0;min-height:40px;grid-template-columns:92px minmax(0,1fr) 42px}.fxb select{background:var(--panel);width:100%}.fxb input[type=color]{width:52px;height:32px;border:0;padding:0;background:none}
-.fxb input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}.lb.fxk{width:28px;font-size:12px;font-weight:600;color:var(--acc)}
+.fxb input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}.lb.fxk{width:28px;font-size:12px;font-weight:600;color:var(--dim);opacity:.55}.lb.fxk.on{color:var(--acc);opacity:1}
 .ktr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}.ktr[hidden]{display:none}.ktr button{height:40px;border-radius:var(--r-sm);background:var(--p2);color:var(--dim);display:grid;place-items:center}.fxi.open .ktr button{background:var(--panel)}.ktr button.on,.fxi.open .ktr button.on{background:var(--acc);color:var(--onacc)}.ktr small{grid-column:1/-1;font-size:12px;color:var(--dim);text-align:center}
 #kbKt .ktr{display:flex;gap:2px;margin:0 4px}#kbKt .ktr[hidden]{display:none}#kbKt button{width:40px}.kbar{max-width:calc(100% - 16px);width:max-content;flex-wrap:wrap;justify-content:center}
 #kMenu{position:fixed;z-index:30;background:var(--panel);border-radius:var(--r);box-shadow:0 12px 40px var(--shadow);padding:6px;width:212px}#kMenu[hidden]{display:none}#kMenu button{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;border-radius:var(--r-sm);font-size:14px;color:var(--ink);text-align:left}#kMenu button.on{background:var(--sel);color:var(--acc);font-weight:600}#kMenu .danger{color:var(--danger);padding-left:42px}
@@ -467,7 +467,7 @@ body.sf .sstep{display:none}
 :root.phone #cWheel{width:200px;height:200px}
 :root.phone #topBox{grid-template-columns:repeat(4,1fr)}
 :root.phone #topBox .ib{width:100%}
-:root.phone .tlb{grid-template-columns:172px minmax(0,1fr)}
+:root.phone .tlb{grid-template-columns:200px minmax(0,1fr)}:root.phone .lr:not(.ah){gap:0}:root.phone .lr .ln{padding-left:2px}
 :root.phone body.sf .tlb{grid-template-columns:1fr}
 :root.phone .lhead .lbtns{overflow-x:auto;scrollbar-width:none;display:flex}
 :root.phone #addL{order:-1}
@@ -2302,12 +2302,19 @@ function applyFx(t, F, a, px) {
   }
   return { img, filter: filter.trim() || "none", alpha: 1 - F.op * a.far };
 }
+function fxRows() {
+  for (const r of $("#llist").children) {
+    const f = r.dataset.id && r.querySelector('[data-a="fx"]'), l = f && doc.layers.find(q => q.id === +r.dataset.id);
+    if (l) f.classList.toggle("on", !!(l.wg || l.fxk || l.fx && LFX.has(l.fx)));
+  }
+}
 function frame() {
   raf = 0;
   if (v3) { if (document.body.classList.contains("home") || doc.kind === "film") v3Set(false); else return v3Draw(); }
   const { z, x, y } = view;
   if (playing) lfPace();
   if (dirty) {
+    fxRows();
     cctx.setTransform(1, 0, 0, 1, 0, 0);
     cctx.clearRect(0, 0, cache.width, cache.height);
     cctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * x, dpr * y);
@@ -3374,6 +3381,7 @@ function disarm() { const b = $("#clear"); b.classList.remove("arm"); b.innerHTM
 // only fields you type into keep the keys: sliders, switches and buttons let shortcuts through
 const typing = el => !!el && (el.isContentEditable || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el.tagName === "INPUT" && !["range", "checkbox", "radio", "color", "button"].includes(el.type)));
 addEventListener("keydown", e => {
+  if (e.key === "Backspace" && !(e.target.isContentEditable || e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" && !["range", "checkbox", "radio", "color", "button", "file"].includes(e.target.type))) e.preventDefault();
   // a list picked in a menu keeps focus (iPad keyboard): space still plays, Esc still closes
   if (e.target && e.target.tagName === "SELECT" && (e.key === " " || e.key === "Escape")) e.target.blur();
   else if (typing(e.target) || document.body.classList.contains("home")) return;
@@ -3845,7 +3853,7 @@ function buildLayers() {
   if (doc.layers.some(q => q.fold || q.in != null)) doc.layers = flatTree(treeOf(doc.layers));
   syncFx();
   const rows = [...doc.layers].reverse();
-  $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span>${l.wg || l.fx && LFX.has(l.fx) ? `<button class="lb fxk" data-a="fx" aria-label="Efectos de la capa" title="Efectos de la capa">fx</button>` : ""}<button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
+  $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span>${l.ref ? "" : `<button class="lb fxk${l.wg || l.fxk || l.fx && LFX.has(l.fx) ? " on" : ""}" data-a="fx" aria-label="Efectos de la capa" title="Efectos de la capa">fx</button>`}<button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
     + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
     + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:var(--rec)">● Grabando…</span></div>` : "");
@@ -6434,7 +6442,7 @@ function fxKeySet(l, n, patch) {
 // quita los keyframes de un efecto (todos, o solo el del fotograma f)
 function fxStrip(l, n, f) {
   if (!l.fxk) return;
-  for (const k of l.fxk.keys) if (f === undefined || k.f === f) { const { [n]: _, ...v } = k.v; k.v = v; }
+  for (const k of l.fxk.keys) if (f === undefined || k.f === f) { const { [n]: _, ...v } = k.v; k.v = v; if (k.ez && k.ez[n]) { const { [n]: _e, ...z } = k.ez; if (Object.keys(z).length) k.ez = z; else delete k.ez; } }
   l.fxk.keys = l.fxk.keys.filter(k => Object.keys(k.v).length); if (!l.fxk.keys.length) delete l.fxk;
 }
 function fxBake(l, n) { const v = fxNow(l, n); fxStrip(l, n); if (n === "fill") l.fx = { ...(l.fx || {}), fill: v }; else if (n === "wiggle") { if (v.a > 0) l.wg = { ...l.wg, ...v }; } else l.fx = { ...(l.fx || {}), [n]: { ...fxVal(l, n), ...v } }; }
