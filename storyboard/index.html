@@ -2396,7 +2396,7 @@ function fxFrom(F) {
   return { bl: n(F.bl, 0, 0, 40), sa: n(F.sa, 0, 0, 1), va: n(F.va, 0, 0, 1), op: n(F.op, 0, 0, 1), col: /^#[0-9a-f]{6}$/i.test(F.col) ? F.col : "#c9d6e3" };
 }
 // APP_V = versión de esta app (pre.py exige que coincida con release.json). needV(doc) = la versión más vieja que lo entiende entero
-const APP_V = 45;
+const APP_V = 46;
 const docNew = D => !!D && +D.minv > APP_V;
 function needV(d) {
   return d.layers.some(l => l.nul || (l.pc && (l.pc.rng || (l.pc.keys || []).length))) ? 45 : 0;
