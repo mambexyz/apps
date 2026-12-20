@@ -6,7 +6,7 @@ Pinceles de mi app de dibujo **Storyboard**, convertidos para **PhotoCraft** y *
 | | PhotoCraft | VectorCraft |
 |---|---|---|
 | File / Archivo | `mambexyz storyboarding brushes.abr` | `mambexyz storyboarding brushes template.vectorcraft` |
-| Content / Contenido | 17 brushes, textures embedded | 10 brushes + 17 graphic styles |
+| Content / Contenido | 18 brushes, textures embedded | 10 brushes + 18 graphic styles |
 | Status / Estado | stable / estable | experimental |
 
 Both packs are regenerated from Storyboard's own brush engine each time I change it, and published here. /
@@ -29,8 +29,8 @@ Ink Pen (Storyboard) · Ink Pen Rough · Pencil · Pencil Soft · Graphite Tilt 
 
 ![VectorCraft strokes](preview/vectorcraft.png)
 
-**EN** VectorCraft brushes only hold shape and pressure, so grain, opacity and textures live in *graphic styles*. The template is an empty document with the 10 brushes and 17 styles already inside. Open it, **with nothing selected click a style** (e.g. *Wash*), then draw with the Paintbrush: pressure is kept. Colour is baked into some styles; recolour afterwards.
-**ES** En VectorCraft el pincel solo guarda forma y presión; el grano, la opacidad y las texturas van en *estilos gráficos*. La plantilla es un documento vacío con los 10 pinceles y los 17 estilos ya dentro: ábrela, con **nada seleccionado pulsa un estilo** (p. ej. *Wash*) y dibuja con el Pincel; la presión se conserva. Algunos estilos traen color; recolorea después.
+**EN** VectorCraft brushes only hold shape and pressure, so grain, opacity and textures live in *graphic styles*. The template is an empty document with the 10 brushes and 18 styles already inside. Open it, **with nothing selected click a style** (e.g. *Wash*), then draw with the Paintbrush: pressure is kept. Colour is baked into some styles; recolour afterwards.
+**ES** En VectorCraft el pincel solo guarda forma y presión; el grano, la opacidad y las texturas van en *estilos gráficos*. La plantilla es un documento vacío con los 10 pinceles y los 18 estilos ya dentro: ábrela, con **nada seleccionado pulsa un estilo** (p. ej. *Wash*) y dibuja con el Pincel; la presión se conserva. Algunos estilos traen color; recolorea después.
 
 
 ## License / Licencia

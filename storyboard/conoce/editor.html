@@ -243,6 +243,12 @@ body.clean:not(.home):not(.sf) #toast{bottom:calc(max(14px,env(safe-area-inset-b
 @keyframes cin{from{transform:scale(1.25);opacity:0}25%{opacity:1}to{transform:scale(.92);opacity:.9}}
 #llist .ln.gdim{opacity:.45}
 #llist.ldrag{touch-action:none}
+#llist{touch-action:pan-y;overflow-x:hidden}
+#llist .lr[data-id],#llist .lr[data-t]{position:relative;transition:transform .2s ease}
+#llist .lr.swg{transition:none}
+#llist .lsw{position:absolute;left:100%;top:0;height:100%;display:flex}
+#llist .lsw button{height:100%;padding:0 14px;border-radius:0;font-size:13px;font-weight:600;color:#fff;background:#8e8e93}
+#llist .lsw button[data-a="sdel"]{background:#ff3b30}
 #llist.ldrag .lr.on{box-shadow:0 4px 14px rgba(0,0,0,.35);position:relative;z-index:2}
 #toast{position:fixed;left:50%;bottom:calc(var(--tlh,0px) + max(16px,env(safe-area-inset-bottom)) + 8px);transform:translate(-50%,20px);background:var(--tip);color:var(--tipink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -308,6 +314,9 @@ body.home #home{display:grid}
 #vBack{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:7;display:none;background:var(--glass);border-radius:12px}
 body.viewing #vBack{display:grid}
 body.viewing.clean #fit2{display:none}
+#vExp{position:fixed;top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 52px);z-index:7;display:none;background:var(--glass);border-radius:12px}
+body.viewing.clean #vExp{display:grid}
+body.viewing.clean #pExport.open{display:block}
 body.viewing #cv{cursor:pointer}
 .pclose,h3.ph{display:none}
 :root.phone .pclose{display:grid;place-items:center;position:sticky;top:-2px;float:right;z-index:3;width:44px;height:44px;margin:-8px -8px 0 6px;border-radius:50%;background:var(--p2);font-size:15px}
@@ -991,6 +1000,7 @@ body.guiado #tour{display:none}
 <div id="countIn" aria-live="assertive"></div>
 <button class="ib" id="fit2" title="Encajar la cámara en pantalla (0)" aria-label="Encajar vista"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
 <div id="mtr" role="toolbar" aria-label="Reproducción"><div class="mrow"><button class="ib" id="mpKPrev" title="Dibujo anterior (↑)" aria-label="Dibujo anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-10-7z"/></svg></button><button class="ib" id="mpPrev" title="Fotograma anterior (←)" aria-label="Fotograma anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5v14L6 12z"/></svg></button><button class="ib play" id="mpPlay" title="Reproducir (P)" aria-label="Reproducir"></button><button class="ib" id="mpNext" title="Fotograma siguiente (→)" aria-label="Fotograma siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l10-7z"/></svg></button><button class="ib" id="mpKNext" title="Dibujo siguiente (↓)" aria-label="Dibujo siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button><span id="mpTc">1 / 96<small>0.00 s</small></span></div><div id="mpBar" title="Arrastra para moverte por el tiempo"><i id="mpRng"></i><i id="mpFill"></i><b id="mpHead"></b></div></div>
+<button class="ib" id="vExp" title="Exportar video, GIF o imagen…" aria-label="Exportar video, GIF o imagen…"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
 <button class="ib" id="vBack" title="Volver al inicio" aria-label="Volver al inicio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <button class="ib" id="show" title="Mostrar interfaz" aria-label="Mostrar interfaz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
 <div id="toast"></div>
@@ -2200,6 +2210,11 @@ const TX_EN = {
 "cubre": "covers",
 "cine": "cinema",
 "Pincel-pluma": "Brush pen",
+"Tinta seca": "Dry Ink",
+"Núcleo": "Core",
+"Puntillado": "Speckles",
+"Sombra al inclinar": "Shade when tilted",
+"Fusión del grano": "Grain blend",
 "{0} keyframes": "{0} keyframes",
 "1 keyframe": "1 keyframe",
 "{0}: {1}": "{0}: {1}",
@@ -2306,6 +2321,7 @@ const BR = {
   shape:  { fam: "aire", name: "Fill Shape",    kind: "shape", size: 1,  op: 1 },
   // kind "rib": punta (nib) × medio (med) × respuesta (p). «old» es el pincel con que lo pinta una versión anterior de la app.
   bpen:   { fam: "tinta",    name: "Pincel-pluma",     kind: "rib", nib: "round",   med: "ink",   old: "ink",    size: 30, op: 1,   p: { min: .04, gamma: 1.7, dry: .55, taper: .8 } },
+  dink:   { fam: "tinta",    name: "Tinta seca",       kind: "rib", nib: "dink",    med: "ink",   old: "rough",  size: 14, op: 1,   p: { min: .1, gamma: 1.25, dry: .7, wob: .62, taper: .35, grit: .5, grit2: .46, core: .2, cj: 1, mix: .8, spat: 2.8, halo: .1, spread: 6, hcov: .18, t0: .6, t1: .65, fade: 1 } },
   fude:   { fam: "tinta",    name: "Fude 55°",         kind: "rib", nib: "fude",    med: "ink",   old: "ink",    size: 20, op: 1,   p: { min: .1, lay: 1, taper: .25 } },
   alcr:   { fam: "fibron",   name: "Fibrón redondo",   kind: "rib", nib: "round",   med: "wash",  old: "marker", size: 26, op: .72, p: { min: .72, bleed: .3, edge: .12, vary: .12, pool: .3 } },
   alcc:   { fam: "fibron",   name: "Fibrón chato",     kind: "rib", nib: "rect",    med: "wash",  old: "chisel", size: 40, op: .66, p: { min: .9, ang: -45, thin: .22, bleed: .25, edge: .1, vary: .14, pool: .25 } },
@@ -2326,6 +2342,7 @@ const BQ = { // [nombre, mínimo, máximo, paso]
   grain: ["Grano del papel", 0, .8, .05], cover: ["Grano del papel", 0, .8, .05], tooth: ["Grano del papel", 0, 1, .05],
   dry: ["Seco", 0, 1, .05], load: ["Se gasta", 0, 1, .05], streak: ["Vetas", 0, 1.8, .05], tex: ["Cuerpo", 0, 3, .05],
   edge: ["Borde oscuro", 0, 1, .05], vary: ["Manchas", 0, 1, .05], bleed: ["Sangrado", 0, 1, .05], pool: ["Charco al parar", 0, 1, .05],
+  core: ["Núcleo", 0, 1, .02], spat: ["Puntillado", 0, 6, .1], halo: ["Sombra al inclinar", 0, .6, .02], mix: ["Fusión del grano", 0, 1, .05],
   thin: ["Grosor de la punta", .06, 1, .02], ang: ["Ángulo de la punta", -90, 90, 5], follow: ["Gira con el trazo", 0, 1, .05],
 };
 // los ajustes que de verdad cambian algo en cada pincel
@@ -2335,6 +2352,7 @@ function bqOf(k) {
   if (B.kind === "tilt") return ["spread", "cover"];
   if (B.kind !== "rib") return [];
   if (B.nib === "fude") return ["min", "lay", "taper", "load", "wob"];
+  if (B.nib === "dink") return ["min", "taper", "wob", "core", "spat", "halo", "mix"];
   return ["min", ...(B.med === "ink" ? ["taper", "dry", "load"] : B.med === "paint" ? ["streak", "tex", "dry", "load"] : ["edge", "vary", B.p.tooth ? "tooth" : "grain", "bleed", ...(B.nib === "filbert" ? ["load"] : ["pool"]), "dry"]), "wob", ...r];
 }
 const bq0 = (k, p) => (BR[k].kind === "rib" ? BR[k].p[p] : BR[k][p]) || 0;
@@ -2498,7 +2516,7 @@ function fxFrom(F) {
   return { bl: n(F.bl, 0, 0, 40), sa: n(F.sa, 0, 0, 1), va: n(F.va, 0, 0, 1), op: n(F.op, 0, 0, 1), col: /^#[0-9a-f]{6}$/i.test(F.col) ? F.col : "#c9d6e3" };
 }
 // APP_V = versión de esta app (pre.py exige que coincida con release.json). needV(doc) = la versión más vieja que lo entiende entero
-const APP_V = 51;
+const APP_V = 52;
 const docNew = D => !!D && +D.minv > APP_V;
 function needV(d) {
   if (d.rig && (d.rig.bones.some(b => b.st) || d.rig.ctl.some(c => c.k === "ik"))) return 49;
@@ -2822,7 +2840,7 @@ const wigOf = (l, f) => { const W = wgAt(l, f); if (!W || !(W.a > 0)) return nul
 // st.tilt guarda [inclinación, azimut] en el fude y [velocidad, 0] en los demás: borrar, cortar y licuar ya saben partirlo.
 // st.q0 = largo que ya llevaba el trazo donde se cortó; st.cut = 1 inicio cortado, 2 final cortado (ahí no se afila ni se deshilacha).
 const isRib = st => bk(st).kind === "rib";
-const ribTilt = k => BR[k].kind === "tilt" || BR[k].nib === "fude";
+const ribTilt = k => BR[k].kind === "tilt" || BR[k].nib === "fude" || BR[k].nib === "dink";
 function ribCut(ns, st, i0, i1) {
   if (!isRib(st)) return ns;
   const P = st.pts, n = P.length / 3, e = Math.min(Math.floor(i0), n - 1); let L = st.q0 || 0;
@@ -2943,8 +2961,74 @@ const RIB = (() => {
     // fibrón: donde la punta se queda quieta suelta más tinta
     if (o.pool) gs.forEach((g, i) => { const [R, A, Z] = rgb(C), q = G[i].cut || 0; for (const [e, r0, off] of [[g.Q0, g.r0, q & 1], [g.Q1, g.r1, q & 2]]) { const a = o.pool * st.o * (1 - ss(.25, 1, e.z)), r = Math.max(2, r0 * 1.25); if (off || a < .01) continue; const z = c.createRadialGradient(e.x, e.y, r * .2, e.x, e.y, r); z.addColorStop(0, `rgba(${R},${A},${Z},${a})`); z.addColorStop(.7, `rgba(${R},${A},${Z},${a * .7})`); z.addColorStop(1, `rgba(${R},${A},${Z},0)`); c.save(); c.clip(g.solid); c.globalCompositeOperation = "multiply"; c.fillStyle = z; c.fillRect(e.x - r, e.y - r, r * 2, r * 2); c.restore(); } });
   }
+  // ---- Tinta seca: sombra (inclinado) + grano en degradé + núcleo áspero con borde mojado + puntitos
+  const dmem = new WeakMap();
+  // en vivo se continúa lo ya calculado: solo se añade lo de los puntos nuevos (el último tramo se rehace)
+  function dinkGeo(st, live) {
+    let g = dmem.get(st); const P = st.pts, n = P.length / 3;
+    const same = g && g.q === st.q && g.s === st.s && g.tl === st.tilt;
+    if (same && g.n === P.length && g.live === !!live) return g;
+    if (!(same && live && g.live && P.length > g.n)) g = { live: !!live, q: st.q, s: st.s, tl: st.tilt, V: [], vv: .3, hs: 0, carry: 0, ds: 0, i0: 0, ks: 1, done: [], halo: [], body: [], core: null, bridge: null, dots: [new Path2D(), new Path2D(), new Path2D()] };
+    g.n = P.length;
+    const o = bk(st).p, Z = st.tilt || [], S = st.s, sd = st.seed || 1, V = g.V;
+    const alt = i => Z[i * 2] ?? HALF_PI, hAt = a => ss(o.t0, o.t1, clamp(1 - a / HALF_PI, 0, 1));
+    // velocidad: del espaciado entre puntos (llegan a ritmo fijo)
+    for (let i = V.length / 2; i < n; i++) { if (i) g.vv += (Math.min(Math.hypot(P[i * 3] - P[i * 3 - 3], P[i * 3 + 1] - P[i * 3 - 2]) / 5, 12) - g.vv) * .3; V.push(g.vv, 0); }
+    // 1. sombra: manchas elípticas, en proporción a lo inclinado
+    if (o.halo > 0) { const gap = Math.max(.8, S * .25);
+      for (let i = g.hs; i < n - 1; i++) {
+        const x0 = P[i * 3], y0 = P[i * 3 + 1], x1 = P[i * 3 + 3], y1 = P[i * 3 + 4], L = Math.hypot(x1 - x0, y1 - y0); let d = gap - g.carry;
+        while (d <= L) { const t = L ? d / L : 0, p = P[i * 3 + 2] + (P[i * 3 + 5] - P[i * 3 + 2]) * t, h = hAt(alt(i) + (alt(i + 1) - alt(i)) * t);
+          if (h >= .02) { const b = S / 2 * (.6 + .6 * p); g.halo.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, b * (1 + h * o.spread), b * (1 + h * 1.4), Z[i * 2 + 1] || 0, o.halo * h * (.4 + .6 * p) * .35]); }
+          d += gap; }
+        g.carry = L - (d - gap);
+      }
+      g.hs = Math.max(g.hs, n - 1); }
+    // 2. grano: por tramos de presión y de inclinación; tres pasadas cada vez más angostas, más cerradas hacia el centro
+    const band = p => p < .3 ? 0 : p < .55 ? 1 : 2, cov = [o.grit2, (o.grit + o.grit2) / 2, o.grit], tl = i => Math.min(3, Math.floor(hAt(alt(i)) * 4)), key = i => band(P[i * 3 + 2]) * 4 + tl(i);
+    const run = (i0, i, out) => {
+      const a = Math.max(0, i0 - 1), b = Math.min(n, i + 1), A = 1 - o.fade * tl(i0) / 3, c0 = cov[band(P[i0 * 3 + 2])];
+      if (A > .01 && b - a > 1) for (const f of o.mix > 0 ? [1, .74, .5] : [1]) {
+        const w = o.mix > 0 ? (f - .5) / .5 : 0, part = { ...st, pts: P.slice(a * 3, b * 3), tilt: V.slice(a * 2, b * 2), q0: 0, cut: (a > 0 ? 1 : 0) | (b < n ? 2 : 0), s: S * f, seed: sd + f * 10 };
+        out.push([build(part, live && b === n).solid, A * (o.mix > 0 ? .3 + .25 * (1 - w) * o.mix + .45 * (1 - o.mix) : 1), Math.min(.95, c0 + w * .3 * o.mix)]);
+      }
+    };
+    // los tramos cerrados no cambian; el abierto (el último) se rehace
+    for (let i = g.ks; i < n; i++) if (key(i) !== key(g.i0)) { run(g.i0, i, g.done); g.i0 = i; }
+    g.ks = Math.max(g.ks, n); const open = []; run(g.i0, n, open); g.body = g.done.concat(open);
+    // 3. núcleo: como Ink Pen Rough, solo donde aprieta y no está inclinado; debajo, un borde mojado con grano cerrado
+    const D = [0]; for (let i = 1; i < n; i++) D.push(D[i - 1] + Math.hypot(P[i * 3] - P[i * 3 - 3], P[i * 3 + 1] - P[i * 3 - 2]));
+    const ramp = o.taper * S * 3, tp = i => ramp < .5 ? 1 : .2 + .8 * ss(0, 1, Math.min(D[i] / ramp, live ? 1 : (D[n - 1] - D[i]) / ramp));
+    const cp = P.map((v, j) => j % 3 === 2 ? Math.max(0, (v - .45) / .55 * (1 - o.fade * hAt(alt((j - 2) / 3))) * tp((j - 2) / 3)) : v);
+    g.core = g.bridge = null;
+    if (o.core > 0 && cp.some((v, j) => j % 3 === 2 && v > .02)) {
+      g.core = { b: "rough", c: st.c, o: 1, g: 1, s: S * o.core * 2, seed: sd + 7, q: { jitter: o.cj, min: .05 }, pts: cp };
+      if (o.mix > 0) g.bridge = { ...g.core, s: g.core.s * (1 + .9 * o.mix), seed: sd + 10 };
+    }
+    // 4. puntitos: más donde aprieta, donde va lento y en los extremos (el final, solo al soltar); siempre los mismos
+    if (o.spat > 0) for (let i = g.ds; i < n - 1; i++) {
+      const x0 = P[i * 3], y0 = P[i * 3 + 1], x1 = P[i * 3 + 3], y1 = P[i * 3 + 4], L = Math.hypot(x1 - x0, y1 - y0); if (L < 1e-3) continue;
+      const R = seeded(sd * 7919 + i * 131 + 3), p = (P[i * 3 + 2] + P[i * 3 + 5]) / 2, slow = 1 - ss(.3, 2, V[i * 2]), end = Math.max(0, 1 - i / 4, live ? 0 : 1 - (n - 2 - i) / 4);
+      const m = L / S * o.spat * (p * p * 1.6 + slow * .5 + end * 2.5) * (1 - .8 * o.fade * hAt(alt(i))); let k = Math.floor(m) + (R() < m % 1 ? 1 : 0);
+      const nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
+      while (k--) { const t = R(), off = (R() + R() + R() - 1.5) * 1.4 * S * (.55 + .45 * end), r = Math.max(.35, S * (.018 + .05 * R() * R()) * (1 + end * .8)), x = x0 + (x1 - x0) * t + nx * off, y = y0 + (y1 - y0) * t + ny * off;
+        const d = g.dots[Math.min(2, Math.floor(R() * 3))]; d.moveTo(x + r, y); d.arc(x, y, r, 0, Math.PI * 2); }
+    }
+    g.ds = Math.max(g.ds, n - 1);
+    dmem.set(st, g); return g;
+  }
+  function dink(c, st, col, live) {
+    const g = dinkGeo(st, live), o = bk(st).p, C = col || st.c, O = clamp(st.o, 0, 1);
+    if (g.halo.length) { c.fillStyle = tooth(C, o.hcov); for (const [x, y, rx, ry, az, a] of g.halo) { c.globalAlpha = O * a; c.beginPath(); c.ellipse(x, y, rx, ry, az, 0, Math.PI * 2); c.fill(); } }
+    for (const [path, a, cv] of g.body) { c.globalAlpha = O * a; c.fillStyle = tooth(C, cv); c.fill(path); }
+    if (g.bridge) { c.globalAlpha = O * .55 * o.mix; c.fillStyle = tooth(C, o.grit * .5); c.fill(pathOf(g.bridge)); }
+    if (g.core) { c.globalAlpha = O * .95; c.fillStyle = C; c.fill(pathOf(g.core)); }
+    c.fillStyle = C; g.dots.forEach((d, i) => { c.globalAlpha = O * (.75 + .12 * i); c.fill(d); });
+    c.globalAlpha = 1;
+  }
   function group(c, G, col, live) {
     const B = bk(G[0]), o = B.p; if (B.med === "wash") return wash(c, G, col, live);
+    if (B.nib === "dink") { for (const q of G) dink(c, q, col, live); return; }
     for (const q of G) {
       const g = build(q, live), C = col || q.c, O = clamp(q.o, 0, 1); c.globalAlpha = O; c.fillStyle = C; c.fill(g.solid);
       if (B.med === "paint") {
@@ -2963,7 +3047,7 @@ const RIB = (() => {
   function pic(c, k, list, col) {
     const m = c.getTransform(), sc = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)); if (!(sc > 1e-4)) return;
     let b = [1e9, 1e9, -1e9, -1e9]; const wp = wigNow ? wigNow.a * 2 : 0;
-    for (const st of list) { const q = bbox(st), kd = bk(st).kind, d = (kd === "tilt" ? st.s * 8 : kd === "shape" ? 2 : st.s * .9 + 4) + wp; b = [Math.min(b[0], q[0] - d), Math.min(b[1], q[1] - d), Math.max(b[2], q[2] + d), Math.max(b[3], q[3] + d)]; }
+    for (const st of list) { const q = bbox(st), kd = bk(st).kind, d = (kd === "tilt" || bk(st).nib === "dink" ? st.s * 8 : kd === "shape" ? 2 : st.s * .9 + 4) + wp; b = [Math.min(b[0], q[0] - d), Math.min(b[1], q[1] - d), Math.max(b[2], q[2] + d), Math.max(b[3], q[3] + d)]; }
     const V = seen(c, m); if (b[0] > V[2] || b[2] < V[0] || b[1] > V[3] || b[3] < V[1]) return;
     // al reproducir, la escala va por escalones para que un zoom de cámara no obligue a repintar en cada fotograma
     const ks = playing && !offscreen ? 2 ** (Math.ceil(Math.log2(sc) * 3 - 1e-6) / 3) : sc, big = r => (r[2] - r[0]) * (r[3] - r[1]) * ks * ks > 7e6, cut = r => [Math.max(r[0], V[0]), Math.max(r[1], V[1]), Math.min(r[2], V[2]), Math.min(r[3], V[3])];
@@ -2989,7 +3073,7 @@ const RIB = (() => {
     if (!playing && !offscreen && !m.b && !m.c && m.a > 0 && m.d > 0 && Math.abs(m.a / m.d - 1) < 1e-6) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = a; c.drawImage(e.cv, Math.round(e.r[0] * sc + m.e), Math.round(e.r[1] * sc + m.f)); c.restore(); }
     else c.drawImage(e.cv, e.r[0], e.r[1], e.cv.width / e.ks, e.cv.height / e.ks);
   }
-  return { build, group, pic, mark: st => marks.get(st), touch: st => marks.delete(st), stats: () => ({ n: lru.length, px }) };
+  return { build, group, pic, mark: st => marks.get(st), touch: st => { marks.delete(st); dmem.delete(st); }, dgeo: st => dinkGeo(st), stats: () => ({ n: lru.length, px }) };
 })();
 // trazos seguidos de la misma aguada (mismo st.wet) = una sola mancha húmeda
 function strokesOn(c, list, col, live) {
@@ -3212,7 +3296,7 @@ function lfRect(n, cam, m, wg) {
   const k = heldKey(l, doc.frame); if (!k || !k.strokes.length) return false;
   if (cam && camMatD(cam, l.dp ?? 1) === false) return false;
   let b = [1e9, 1e9, -1e9, -1e9]; const wp = wg ? wg.a * 2 : 0;
-  for (const st of k.strokes) { const q = bbox(st), kd = bk(st).kind, d = (kd === "tilt" ? st.s * 8 : kd === "shape" ? 2 : st.s * .9 + 4) + wp; b = [Math.min(b[0], q[0] - d), Math.min(b[1], q[1] - d), Math.max(b[2], q[2] + d), Math.max(b[3], q[3] + d)]; }
+  for (const st of k.strokes) { const q = bbox(st), kd = bk(st).kind, d = (kd === "tilt" || bk(st).nib === "dink" ? st.s * 8 : kd === "shape" ? 2 : st.s * .9 + 4) + wp; b = [Math.min(b[0], q[0] - d), Math.min(b[1], q[1] - d), Math.max(b[2], q[2] + d), Math.max(b[3], q[3] + d)]; }
   const M = lfMat(l, cam, m), o = [1e9, 1e9, -1e9, -1e9]; for (const [x, y] of [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]) { const X = M.a * x + M.c * y + M.e, Y = M.b * x + M.d * y + M.f; o[0] = Math.min(o[0], X); o[1] = Math.min(o[1], Y); o[2] = Math.max(o[2], X); o[3] = Math.max(o[3], Y); }
   return o.every(Number.isFinite) ? o : null;
 }
@@ -3857,7 +3941,7 @@ function startStroke(e) {
   if (ribTilt(k)) drawing.st.tilt = [];
   if (b.kind === "rib") {
     const st = drawing.st; st.nb = k; st.b = b.old;
-    if (b.nib !== "fude") { st.tilt = []; drawing.vel = true; }
+    if (b.nib !== "fude" && b.nib !== "dink") { st.tilt = []; drawing.vel = true; }
     if (b.p.wet) {
       // húmedo: si el trazo anterior es de la misma aguada y aún no secó, es la misma mancha
       const L = key.strokes[key.strokes.length - 1];
@@ -4425,7 +4509,7 @@ function preview(k, big) {
   if (b.kind === "shape") {
     for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; pts.push(cw / 2 + Math.cos(a) * cw * .387 * (1 + .08 * Math.sin(a * 3)), my + Math.sin(a) * ch * .3, 1); }
   } else for (let i = 0; i <= n; i++) { const t = i / n; pts.push(x0 + t * (cw - x0 * 2), my + Math.sin(t * Math.PI * 2) * am, Math.sin(t * Math.PI) * .95 + .05); }
-  const tilt = b.kind === "rib" ? pts.filter((v, i) => i % 3 === 0).flatMap((v, i) => b.nib === "fude" ? [1.3 - i / 60 * .7, .8] : [i > 34 ? 2.4 : .4, 0]) : b.kind === "tilt" ? pts.filter((v, i) => i % 3 === 0).flatMap((v, i) => [HALF_PI * (1 - i / 60 * .8), 1.1]) : undefined;
+  const tilt = b.kind === "rib" ? pts.filter((v, i) => i % 3 === 0).flatMap((v, i) => b.nib === "fude" ? [1.3 - i / 60 * .7, .8] : b.nib === "dink" ? [i > 42 ? .45 : HALF_PI, 1] : [i > 34 ? 2.4 : .4, 0]) : b.kind === "tilt" ? pts.filter((v, i) => i % 3 === 0).flatMap((v, i) => [HALF_PI * (1 - i / 60 * .8), 1.1]) : undefined;
   const size = big ? Math.min(T.size, b.kind === "tilt" ? 14 : 52) : b.kind === "rib" ? clamp(b.size * .5, 13, 19) : b.kind === "tilt" ? 4 : b.kind === "air" ? 22 : Math.min(b.size, b.kind === "line" && b.size > 14 ? 12 : b.size * 1.1);
   x.setTransform(r, 0, 0, r, 0, 0);
   drawStroke(x, { b: b.old || k, nb: b.old && k, c: normHex(th().ink) || "#808080", s: size, o: big ? T.op : b.kind === "air" ? 1 : Math.max(b.op, .6), g: brSe(k), seed: 3, pts, tilt, ...(T.q ? { q: T.q } : {}) });
@@ -5189,6 +5273,71 @@ $("#llist").addEventListener("click", e => {
 $("#llist").addEventListener("click", e => { if (Date.now() - lDragAt < 400) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 $("#llist").addEventListener("dblclick", e => { if (e.target.closest(".lr[data-id]")) openLayerMenu(); else if (e.target.closest(".lr[data-t]")) openTrack(); });
 $("#llist").addEventListener("scroll", tlDirty);
+// deslizar una fila a la izquierda: Duplicar | Borrar, como en las listas de iOS (v52). Tocar fuera la cierra.
+let lSw = null, lSwG = null, lSwAt = 0;
+function swClose(now) {
+  const s = lSw; lSw = null; if (!s || !s.row.isConnected) return;
+  s.row.classList.toggle("swg", !!now); s.row.style.transform = "";
+  const b = s.row.querySelector(".lsw"); if (b) { if (now) b.remove(); else setTimeout(() => { if (!lSw || lSw.row !== s.row) b.remove(); }, 220); }
+}
+function swBtns(row) {
+  let b = row.querySelector(".lsw"); if (b) return b;
+  const l = row.dataset.id ? doc.layers.find(q => q.id === +row.dataset.id) : null;
+  b = document.createElement("div"); b.className = "lsw";
+  b.innerHTML = (l && !l.vt ? `<button data-a="sdup">Duplicar</button>` : "") + `<button data-a="sdel">Borrar</button>`; // los traduce txObs
+  row.append(b); return b;
+}
+function swAct(row, a) {
+  swClose(true);
+  if (row.dataset.t) { const t = doc.tracks.find(x => x.id === row.dataset.t); if (t && a === "sdel") delTrack(t); return; }
+  const l = doc.layers.find(q => q.id === +row.dataset.id); if (!l) return;
+  tr("capas", a === "sdup" ? "desliza y duplica" : "desliza y borra");
+  if (a === "sdup") dupNow(l); else delLayerNow(l);
+}
+// una fila abierta se cierra con cualquier toque que no sea en sus botones; dentro de la lista ese toque no hace nada más
+document.addEventListener("pointerdown", e => {
+  if (!lSw) return;
+  if (!lSw.row.isConnected) { lSw = null; return; }
+  if (e.target.closest && e.target.closest(".lsw")) return;
+  const inList = e.target.closest && e.target.closest("#llist");
+  swClose(); if (inList) { lSwAt = Date.now() + 300; e.stopPropagation(); }
+}, true);
+$("#llist").addEventListener("click", e => {
+  const b = e.target.closest(".lsw [data-a]");
+  if (b) { e.stopImmediatePropagation(); e.preventDefault(); swAct(b.closest(".lr"), b.dataset.a); return; }
+  if (Date.now() - lSwAt < 400) { e.stopImmediatePropagation(); e.preventDefault(); }
+}, true);
+$("#llist").addEventListener("scroll", () => { if (lSw) swClose(); });
+$("#llist").addEventListener("pointerdown", e => {
+  const row = e.target.closest(".lr[data-id], .lr[data-t]");
+  if (!row || e.button > 0 || viewing || e.target.closest(".lsw")) return;
+  lSwG = { row, pid: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, x: 0 };
+});
+$("#llist").addEventListener("pointermove", e => {
+  const g = lSwG; if (!g || g.pid !== e.pointerId) return;
+  const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+  if (!g.on) {
+    if (lDrag && lDrag.on) { lSwG = null; return; } // ya se está arrastrando la capa para reordenar
+    if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { lSwG = null; return; } // es desplazar la lista
+    if (dx > -12 || -dx < Math.abs(dy) * 1.5) return;
+    g.on = true; if (lDrag) { clearTimeout(lDrag.t); lDrag = null; }
+    g.w = swBtns(g.row).offsetWidth; g.row.classList.add("swg");
+    try { $("#llist").setPointerCapture(g.pid); } catch (_) {}
+  }
+  e.preventDefault();
+  let x = Math.min(0, dx + 12);
+  if (x < -g.w) x = -g.w + (x + g.w) * .25; // más allá de los botones cuesta: no se borra deslizando hasta el borde
+  g.x = x; g.row.style.transform = `translateX(${x}px)`;
+});
+for (const t of ["pointerup", "pointercancel"]) $("#llist").addEventListener(t, e => {
+  const g = lSwG; if (!g || g.pid !== e.pointerId) return;
+  lSwG = null; if (!g.on) return;
+  lSwAt = Date.now(); g.row.classList.remove("swg");
+  if (lSw && lSw.row !== g.row) swClose(true);
+  lSw = { row: g.row };
+  if (t === "pointerup" && g.x < -g.w * .4) { g.row.style.transform = `translateX(${-g.w}px)`; tr("capas", "desliza una fila"); }
+  else swClose();
+});
 // mantener pulsada una capa (350 ms quieta) y arrastrarla: cada fila de recorrido es un paso de Subir/Bajar (v49)
 let lDrag = null;
 const lDragEnd = () => {
@@ -5364,27 +5513,37 @@ function dupLayer(l) {
   doc.layers.splice(at + 1, 0, ...out);
   return out.find(c => c.id === M.get(l.id));
 }
-$("#lDup").addEventListener("click", () => {
-  const l = curLayer();
+$("#lDup").addEventListener("click", () => dupNow(curLayer()));
+function dupNow(l) {
+  if (!l) return;
   if (l.vt) return toast("Las pistas de video no se duplican");
   const prev = snap(), c = dupLayer(l); if (!c) return;
   doc.active = c.id; pushUndo(prev); buildLayers(); syncLayerFx(c); dirty = true; req(); save();
   toast(l.fold ? "Grupo duplicado con sus capas" : l.pc && doc.layers.some(q => q.nul && q.nul.rig === c.id) ? "Personaje duplicado con sus controles" : "Capa duplicada");
-});
-$("#lDel").addEventListener("click", () => {
-  const b = $("#lDel");
-  const dl = curLayer(), gone = new Set([dl, ...(dl.fold ? doc.layers.filter(q => inGroup(q, dl)) : [])]);
+}
+function delGone(dl) {
+  const gone = new Set([dl, ...(dl.fold ? doc.layers.filter(q => inGroup(q, dl)) : [])]);
   for (const q of doc.layers) if (q.nul && q.nul.rig != null && [...gone].some(g => g.id === q.nul.rig)) gone.add(q);
-  if (!doc.layers.some(q => !gone.has(q) && !q.fold)) return toast("Tiene que quedar al menos una capa");
-  if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "¿Seguro?"; clearTimeout(armL); armL = setTimeout(disarmL, 2500); return; }
-  disarmL();
-  const prev = snap(), i = doc.layers.indexOf(dl);
+  return gone;
+}
+function delLayerNow(dl) {
+  if (!dl || !doc.layers.includes(dl)) return false;
+  const gone = delGone(dl);
+  if (!doc.layers.some(q => !gone.has(q) && !q.fold)) { toast("Tiene que quedar al menos una capa"); return false; }
+  const prev = snap(), i = doc.layers.indexOf(dl), act = doc.layers.find(q => q.id === doc.active);
   for (const q of doc.layers) if (!gone.has(q) && gone.has(parOf(q))) reparent(q, null);
   doc.layers = doc.layers.filter(q => !gone.has(q));
   const rest = doc.layers.filter(q => !q.fold);
-  doc.active = (doc.layers[Math.min(i, doc.layers.length - 1)] || rest[0]).id;
+  doc.active = act && !gone.has(act) ? act.id : (doc.layers[Math.min(i, doc.layers.length - 1)] || rest[0]).id;
   pushUndo(prev); closePops(); buildLayers(); dirty = true; req(); save();
   toast(dl.fold ? "Grupo borrado con sus capas · puedes deshacer" : "Capa borrada · puedes deshacer");
+  return true;
+}
+$("#lDel").addEventListener("click", () => {
+  const b = $("#lDel"), dl = curLayer(), gone = delGone(dl);
+  if (!doc.layers.some(q => !gone.has(q) && !q.fold)) return toast("Tiene que quedar al menos una capa");
+  if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "¿Seguro?"; clearTimeout(armL); armL = setTimeout(disarmL, 2500); return; }
+  disarmL(); delLayerNow(dl);
 });
 
 function syncAnim() {
@@ -7064,8 +7223,13 @@ $("#xvClose").addEventListener("click", xClose);
 $("#xvShare").addEventListener("click", () => { const m = xList.find(x => x.id === $("#xView").dataset.id); if (m) xShare(m); });
 $("#xView").addEventListener("click", e => { if (e.target.id === "xView" || e.target.id === "xvBox") xClose(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && $("#xView").classList.contains("open")) xClose(); });
-function openExport() { if (playing) stop(); closePops(); if (!xJob) xResult = null; syncHist(); syncExport(); wcProbe(); $("#pExport").classList.add("open"); }
+function openExport() {
+  if (playing) stop(); closePops();
+  if (!xJob) { xResult = null; $("#exRange").value = doc.range.on ? "range" : "all"; } // con un rango marcado, se exporta ese tramo salvo que elijas «Todo»
+  syncHist(); syncExport(); wcProbe(); $("#pExport").classList.add("open");
+}
 $("#pExpBtn").addEventListener("click", openExport);
+$("#vExp").addEventListener("click", () => { if ($("#pExport").classList.contains("open")) closePops(); else { tr("ver", "exportar"); openExport(); } });
 $$("#exFmt [data-xf]").forEach(b => b.addEventListener("click", () => { if (xJob) return; xFmt = b.dataset.xf; xResult = null; syncExport(); }));
 $("#exSize").addEventListener("change", () => { xResult = null; syncExport(); });
 $("#exRange").addEventListener("change", () => { xResult = null; syncExport(); });
@@ -9202,13 +9366,18 @@ $("#tDel").addEventListener("click", () => {
   const b = $("#tDel"), t = curTrack();
   if (!t) return;
   if (t.clips.length && !b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "¿Seguro?"; clearTimeout(armTr); armTr = setTimeout(disarmTr, 2500); return; }
-  disarmTr(); stop();
+  disarmTr(); delTrack(t);
+});
+function delTrack(t) {
+  if (!t || !doc.tracks.includes(t)) return;
+  stop();
   const prev = snap();
   doc.tracks = doc.tracks.filter(x => x !== t);
   if (selClip && t.clips.includes(selClip)) selClip = null;
-  actTrack = null; pushUndo(prev); closePops(); buildLayers(); save();
+  if (actTrack === t.id || !doc.tracks.some(x => x.id === actTrack)) actTrack = null;
+  pushUndo(prev); closePops(); buildLayers(); save();
   toast("Pista borrada · puedes deshacer");
-});
+}
 
 // ---------- home: projects (folders) holding scenes, styleframes and images ----------
 // A project lists its items; each scene or styleframe is its own document in IndexedDB ("docs"),
@@ -10570,7 +10739,8 @@ function dDoc(cels) {
   const all = box(cels.flat()), w = Math.max(1, all[2] - all[0]), h = Math.max(1, all[3] - all[1]), z = Math.min(DH * .648 / h, DW * (tall ? .74 : .625) / w, 3.2), cx = (all[0] + all[2]) / 2, r1 = v => Math.round(v * 10) / 10;
   const line = (b, c, s, pts) => ({ b, c, s, o: 1, g: 1, seed: Math.floor(Math.random() * 1000), pts });
   dN = cels.length; dHop = dN > 4 ? 2 : 3; dLow = cels.map(c => box(c)[3]).reduce((m, v, i, a) => v > a[m] ? i : m, 0);
-  const keys = cels.map((c, i) => ({ f: i * dHop, strokes: c.map(s => line("ink", "#1c1c1c", clamp(7.6 * z, 8, 24), s.flatMap(p => [r1(DW / 2 + (p[0] - cx) * z), r1(gy + (p[1] - all[3]) * z), p[2]]))) }));
+  // con «Tinta seca»: en la portada se dibuja casi siempre sin presión (ratón o dedo); se sube para que salga el núcleo, y el tamaño, porque su núcleo es más fino que Ink Pen
+  const keys = cels.map((c, i) => ({ f: i * dHop, strokes: c.map(s => ({ ...line("rough", "#1c1c1c", clamp(15 * z, 16, 44), s.flatMap(p => [r1(DW / 2 + (p[0] - cx) * z), r1(gy + (p[1] - all[3]) * z), r1(.6 + .4 * p[2])])), nb: "dink", tilt: s.flatMap(() => [1.571, 0]) })) }));
   // el suelo va en otra capa, un poco más lejos: con la cámara se nota la profundidad
   const hill = (y, a, ph) => Array.from({ length: 61 }, (_, i) => [-300 + i * (DW + 600) / 60, r1(y - a * Math.sin(i / 60 * 5 + ph)), .6]), land = hill(gy - 80, 60, .4).flat(), soil = hill(gy + 15, 6, 2).flat(), end = [DW + 300, DH + 220, .6, -300, DH + 220, .6];
   return { ...blankDoc("scene", T2("Tu primera animación", "Your first animation")), w: DW, h: DH, fps: 12, len: (dN + 1) * dHop, step: dHop, active: 2, nextId: 3,
@@ -10613,7 +10783,7 @@ async function demoOpen(cels, lang) {
   await idb.put("docs", D.id, D); p.items.push(it); projs.push(p); await putProj(p);
   await openItem(p, it);
   try { it.thumb = thumbOf(doc); } catch (e) {}
-  S.brush = "ink"; S.color = "#1c1c1c"; setTool("brush"); syncUI(); syncAnim(); dFold(false);
+  S.brush = "ink"; // lo que se dibuja aquí, a menudo sin presión, sale mejor con Ink Pen S.color = "#1c1c1c"; setTool("brush"); syncUI(); syncAnim(); dFold(false);
   start();
   TSTEPS = DSTEPS;
   tour = { i: 1, p, it, b: {}, demo: 1 };
