@@ -888,6 +888,7 @@ body.guiado #tour{display:none}
   <div class="btnrow"><button class="tb" id="vcOpen">Abrir escena</button><button class="tb" id="vcSplit">Cortar aquí</button><button class="tb" id="vcDup">Duplicar</button><button class="tb danger" id="vcDel">Borrar</button></div>
   <div class="row"><span>Velocidad</span><select id="vcSp"><option value="0.25">×0.25</option><option value="0.5">×0.5</option><option value="0.75">×0.75</option><option value="1">×1 (normal)</option><option value="1.25">×1.25</option><option value="1.5">×1.5</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option></select><output></output></div>
   <div class="btnrow"><button class="tb" id="vcAu">Sonido de la escena</button></div>
+  <div class="btnrow"><button class="tb" id="vcRng" title="Usa solo el rango marcado dentro de la escena">Solo su rango marcado</button></div>
   <h3 style="margin-top:14px">Transiciones</h3>
   <div class="row"><span>Entrada</span><select id="vcTi"><option value="cross">Fundido (con lo de abajo)</option><option value="black">Desde negro</option><option value="white">Desde blanco</option></select><output></output></div>
   <div class="row"><span>Duración</span><input type="range" id="vcFi" min="0" max="72" step="1"><output id="oVcFi"></output></div>
@@ -1243,6 +1244,7 @@ const TX_EN = {
 "Null: muévelo con Mover (V). En otra capa, «Sigue a» la cuelga de él": "Null: move it with Move (V). On another layer, «Follows» hangs it from the null",
 "Es un null: no se dibuja. Muévelo con Mover (V) y cuelga otras capas de él con «Sigue a»": "This is a null: you can't draw on it. Move it with Move (V) and hang other layers from it with «Follows»",
 "Usa solo el rango marcado dentro del elemento": "Uses only the range marked inside the element",
+"Usa solo el rango marcado dentro de la escena": "Uses only the range marked inside the scene",
 "Solo su rango marcado": "Only its marked range",
 "Solo su rango marcado ({0}–{1}){2}": "Only its marked range ({0}–{1}){2}",
 "Elegir dibujo": "Choose drawing",
@@ -1662,6 +1664,7 @@ const TX_EN = {
 "Este proyecto todavía no tiene escenas.": "This project doesn't have scenes yet.",
 "Clip · {0}": "Clip · {0}",
 "Sonido de la escena: sí": "Scene sound: on",
+"«{0}» ya estaba al día en GitHub.": "«{0}» was already up to date on GitHub.",
 "Sonido de la escena: no": "Scene sound: off",
 "{0} s en la película · empieza en el segundo {1} de la escena{2}.": "{0} s in the film · starts at second {1} of the scene{2}.",
 "{0} keyframe(s) de encuadre: lo de en medio se calcula solo.": "{0} framing keyframe(s): what's in between is calculated.",
@@ -2373,6 +2376,7 @@ function vclipsFrom(C) {
       id: sid(c.id) || uid(), src: sid(c.src), name: String(c.name || "Escena").slice(0, 60), t: Math.max(0, Math.round(n(c.t, 0))), d,
       a: Math.max(0, n(c.a, 0)), sp: clampv(n(c.sp, 1), .1, 8), fi, fo, ti: T.includes(c.ti) ? c.ti : "cross", to: T.includes(c.to) ? c.to : "cross",
       fit: c.fit === "contain" ? "contain" : "cover", au: c.au !== false, xf: xfFrom(c.xf && typeof c.xf === "object" ? c.xf : {}),
+      ...(c.rng ? { rng: true } : {}),
     };
   }).sort((p, q) => p.t - q.t);
 }
@@ -2399,9 +2403,10 @@ function fxFrom(F) {
   return { bl: n(F.bl, 0, 0, 40), sa: n(F.sa, 0, 0, 1), va: n(F.va, 0, 0, 1), op: n(F.op, 0, 0, 1), col: /^#[0-9a-f]{6}$/i.test(F.col) ? F.col : "#c9d6e3" };
 }
 // APP_V = versión de esta app (pre.py exige que coincida con release.json). needV(doc) = la versión más vieja que lo entiende entero
-const APP_V = 46;
+const APP_V = 47;
 const docNew = D => !!D && +D.minv > APP_V;
 function needV(d) {
+  if (d.layers.some(l => l.vt && (l.clips || []).some(c => c.rng))) return 47;
   return d.layers.some(l => l.nul || (l.pc && (l.pc.rng || (l.pc.keys || []).length))) ? 45 : 0;
 }
 function docFrom(D) {
@@ -6445,9 +6450,10 @@ function scheduleFilm(A, dest, t0, t1, when, list) {
       if (!sd) continue;
       const cs = c.t / film.fps, ce = (c.t + c.d) / film.fps, from = Math.max(t0, cs), to = Math.min(t1, ce);
       if (to - from < 1e-3) continue;
-      const s0 = c.a + (from - cs);
+      const R = rngOf(c.rng, sd), s0 = c.a + (from - cs) + (R ? R.a / sd.fps : 0), s1 = Math.min(s0 + (to - from), R ? (R.b + 1) / sd.fps : Infinity);
+      if (s1 - s0 < 1e-3) continue;
       doc = sd;
-      try { schedule(A, dest, s0, s0 + (to - from), when + (from - t0), list); } finally { doc = film; }
+      try { schedule(A, dest, s0, s1, when + (from - t0), list); } finally { doc = film; }
     }
   }
 }
@@ -6459,14 +6465,16 @@ function drawDocAt(x, d, f, paper) {
   try { if (paper) { x.fillStyle = genPaper(d.paper).pat; x.fillRect(0, 0, d.w, d.h); } renderScene(x); }
   finally { d.frame = kf; doc = keep; offscreen = ko; renderDepth--; }
 }
+// el rango marcado de d, si `on` lo pide y d lo tiene
+const rngOf = (on, d) => on && d && d.range && d.range.on && d.range.b > d.range.a ? d.range : null;
 const VREST = { x: 0, y: 0, r: 0, sx: 1, sy: 1, o: 1, tc: "#ff9500", ta: 0, e: "io" };
 const vclipAt = (c, rel) => xfAt({ xf: c.xf }, rel) || { ...VREST };
 // which frame of its scene a clip shows at film frame F: real time is kept, then sped up or slowed down
 function vclipFrame(c, F) {
   const sd = subDocs.get(c.src);
   if (!sd) return null;
-  const sec = c.a + (F - c.t) / doc.fps * c.sp;
-  return [sd, clamp(Math.floor(sec * sd.fps + 1e-6), 0, sd.len - 1)];
+  const sec = c.a + (F - c.t) / doc.fps * c.sp, R = rngOf(c.rng, sd), f = Math.floor(sec * sd.fps + 1e-6);
+  return [sd, R ? clamp(R.a + f, R.a, R.b) : clamp(f, 0, sd.len - 1)];
 }
 function clipMat(c, sd, v) {
   const k = c.fit === "contain" ? Math.min(doc.w / sd.w, doc.h / sd.h) : Math.max(doc.w / sd.w, doc.h / sd.h);
@@ -6520,7 +6528,7 @@ function drawVClips(c, l, y, act) {
     const tcol = t => t === "black" ? "rgba(0,0,0,.6)" : t === "white" ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.28)";
     fade(cl.fi, true, tcol(cl.ti)); fade(cl.fo, false, tcol(cl.to));
     c.fillStyle = "#eafffd"; c.font = "11px -apple-system, system-ui, sans-serif"; c.textBaseline = "middle";
-    c.fillText(`${cl.name}${Math.abs(cl.sp - 1) > .01 ? `  ×${cl.sp}` : ""}`, Math.max(x0, 0) + 6, top + hh / 2);
+    c.fillText(`${cl.name}${cl.rng ? "  [ ]" : ""}${Math.abs(cl.sp - 1) > .01 ? `  ×${cl.sp}` : ""}`, Math.max(x0, 0) + 6, top + hh / 2);
     c.restore();
     if (on) { c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(x0 + 1, top + 1, x1 - x0 - 2, hh - 2); }
   }
@@ -6617,6 +6625,9 @@ function syncVClip() {
   $("#vcTitle").textContent = `Clip · ${c.name}`;
   $("#vcSp").value = String(c.sp); if ($("#vcSp").value !== String(c.sp)) $("#vcSp").value = "1";
   $("#vcAu").classList.toggle("on", c.au); $("#vcAu").textContent = c.au ? "Sonido de la escena: sí" : "Sonido de la escena: no";
+  const R = sd && sd.range && sd.range.on && sd.range.b > sd.range.a ? sd.range : null;
+  $("#vcRng").classList.toggle("on", !!c.rng); $("#vcRng").disabled = !R && !c.rng;
+  $("#vcRng").textContent = R ? `Solo su rango marcado (${R.a + 1}–${R.b + 1})${c.rng ? " ✓" : ""}` : "Solo su rango marcado";
   $("#vcTi").value = c.ti; $("#vcTo").value = c.to;
   $("#vcFi").max = $("#vcFo").max = Math.min(120, c.d);
   $("#vcFi").value = c.fi; $("#oVcFi").textContent = `${c.fi} f`; $("#vcFo").value = c.fo; $("#oVcFo").textContent = `${c.fo} f`;
@@ -6652,6 +6663,7 @@ for (const id of ["#vcX", "#vcY", "#vcS", "#vcR", "#vcO", "#vcFi", "#vcFo"]) $(i
 $("#vcTi").addEventListener("change", vEdit((c, e) => { c.ti = e.target.value; if (!c.fi) c.fi = Math.min(12, c.d); }, true));
 $("#vcTo").addEventListener("change", vEdit((c, e) => { c.to = e.target.value; if (!c.fo) c.fo = Math.min(12, c.d); }, true));
 $("#vcAu").addEventListener("click", vEdit(c => { c.au = !c.au; ensureMedia(); }, true));
+$("#vcRng").addEventListener("click", vEdit(c => { if (c.rng) delete c.rng; else c.rng = true; }, true));
 $$("#pVClip [data-fit]").forEach(b => b.addEventListener("click", vEdit(c => c.fit = b.dataset.fit, true)));
 $("#vcSp").addEventListener("change", vEdit((c, e) => {
   const span = c.d / doc.fps * c.sp, sp = +e.target.value;
@@ -7284,7 +7296,7 @@ $("#addM").addEventListener("click", () => { const has = [curProj, projs.find(p 
 $("#mFile").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) importVideo(f); });
 
 // ----- animated elements (precomps) -----
-const pcRng = (l, ed) => l.pc.rng && ed.range && ed.range.on && ed.range.b > ed.range.a ? ed.range : null;
+const pcRng = (l, ed) => rngOf(l.pc.rng, ed);
 const pcLen = (l, ed) => { const R = pcRng(l, ed); return R ? R.b - R.a + 1 : ed.len; };
 const pcDur = (l, ed) => pcLen(l, ed) / ed.fps * doc.fps / l.pc.sp;
 const pcKeys = l => l.pc.keys && l.pc.keys.length ? l.pc.keys : null;
@@ -9205,9 +9217,21 @@ async function ghIndex() {
   let j = {}; try { j = f ? JSON.parse(f.text) : {}; } catch (e) {}
   return { sha: f && f.sha, projects: j.projects && typeof j.projects === "object" ? j.projects : {} };
 }
-async function ghIndexSet(id, entry) {
+// S3: lo que ya está en GitHub, por carpeta: medios subidos o bajados (ms) y el sha del archivo de cada proyecto (s)
+const GHC_KEY = "storyboard-ghc";
+let ghc = null;
+function ghMem() {
+  if (!ghc || ghc.repo !== gh.repo) {
+    let c = {}; try { c = JSON.parse(memLS.getItem(GHC_KEY)) || {}; } catch (e) {}
+    ghc = c.repo === gh.repo ? { repo: gh.repo, ms: new Set(Array.isArray(c.m) ? c.m : []), s: c.s && typeof c.s === "object" ? c.s : {} } : { repo: gh.repo, ms: new Set(), s: {} };
+  }
+  return ghc;
+}
+function ghMemSave() { const c = ghMem(); try { memLS.setItem(GHC_KEY, JSON.stringify({ repo: c.repo, m: [...c.ms].slice(-5000), s: c.s })); } catch (e) {} }
+async function ghShaOf(path) { const r = await ghFetch(`contents/${path}`); return r.ok ? (await r.json()).sha : null; }
+async function ghIndexSet(id, entry, first) {
   for (let i = 0; i < 3; i++) {
-    const ix = await ghIndex();
+    const ix = !i && first ? first : await ghIndex();
     if (entry) ix.projects[id] = entry; else delete ix.projects[id];
     try { await ghPut("index.json", utf8b64(JSON.stringify({ app: "storyboard", projects: ix.projects }, null, 1)), `índice: ${entry ? entry.name : id}`, ix.sha); ghIdx = ix.projects; return; }
     catch (err) { if (i === 2 || !/409|422/.test(err.message)) throw err; }
@@ -9358,20 +9382,27 @@ async function ghPush(p, quiet) {
     if (quiet && rt > (p.gh || 0)) { ghClash.add(p.id); return true; }
     if (rt > (p.gh || 0) && !confirm(`En GitHub hay una versión de «${p.name}» guardada desde otro sitio después de tu última sincronización. ¿Sobrescribirla con la de este dispositivo?`)) return ghSay("Subida cancelada.");
     ghSay("Empaquetando…");
-    const t1 = p.t, { docs, mf } = await packProject(p), sig = await projSig(p, docs);
-    const have = new Set();
-    const lr = await ghFetch("contents/media");
-    if (lr.ok) { const j = await lr.json(); for (const f of Array.isArray(j) ? j : j.entries || []) have.add(f.name); }
+    const GC = ghMem(), t1 = p.t, { docs, mf } = await packProject(p, false, GC.ms), sig = await projSig(p, docs);
+    const need = Object.keys(mf).filter(src => !mf[src].have), have = new Set();
+    if (need.length) {
+      const lr = await ghFetch("contents/media");
+      if (lr.ok) { const j = await lr.json(); for (const f of Array.isArray(j) ? j : j.entries || []) { have.add(f.name); GC.ms.add(f.name); } }
+    }
+    // nada nuevo desde la última vez que coincidió con GitHub: no hay nada que subir
+    if (rt && rt === (p.gh || 0) && p.gsig === sig && GC.s[p.id] && need.every(src => have.has(src))) { ghMemSave(); ghSay(`«${p.name}» ya estaba al día en GitHub.`); if (!quiet) ghState("✓ Sincronizado con GitHub"); return true; }
     // GitHub takes files up to about 50 MB this way: bigger videos stay only on this iPad (and in the .zip)
-    const big = Object.keys(mf).filter(src => !have.has(src) && mf[src].data.length > 66e6), todo = Object.keys(mf).filter(src => !have.has(src) && !big.includes(src));
+    const big = need.filter(src => !have.has(src) && mf[src].data.length > 66e6), todo = need.filter(src => !have.has(src) && !big.includes(src));
     if (big.length && !quiet) toast(`${big.length} video(s) pesan demasiado para GitHub y no se suben: guárdalos con «Descargar .zip»`);
-    for (let i = 0; i < todo.length; i++) { ghSay(`Subiendo audio e imágenes ${i + 1} / ${todo.length}…`); await ghPut(`media/${todo[i]}`, mf[todo[i]].data, `media: ${mf[todo[i]].name || todo[i]}`); }
+    for (let i = 0; i < todo.length; i++) { ghSay(`Subiendo audio e imágenes ${i + 1} / ${todo.length}…`); await ghPut(`media/${todo[i]}`, mf[todo[i]].data, `media: ${mf[todo[i]].name || todo[i]}`); GC.ms.add(todo[i]); ghMemSave(); }
     ghSay("Subiendo el proyecto…");
     const t = Date.now(), meta = Object.fromEntries(Object.entries(mf).map(([k, m]) => [k, { type: m.type, name: m.name }]));
-    const file = `projects/${p.id}.json`, old = await ghFetch(`contents/${file}`);
-    const sha = old.ok ? (await old.json()).sha : null;
-    await ghPut(file, utf8b64(JSON.stringify({ app: "storyboard", v: 4, savedAt: t, project: { ...p, gh: t, t }, docs, mediaMeta: meta })), `${p.name}: ${new Date(t).toISOString()}`, sha);
-    await ghIndexSet(p.id, { name: p.name, t, n: p.items.length });
+    const file = `projects/${p.id}.json`, body = utf8b64(JSON.stringify({ app: "storyboard", v: 4, savedAt: t, project: { ...p, gh: t, t }, docs, mediaMeta: meta })), msg = `${p.name}: ${new Date(t).toISOString()}`;
+    let res;
+    // con el sha recordado no hace falta leerlo antes; si no coincide (otro dispositivo lo subió), se lee y se repite
+    try { res = await ghPut(file, body, msg, p.id in GC.s ? GC.s[p.id] : await ghShaOf(file)); }
+    catch (err) { if (!/: (409|422)/.test(err.message)) throw err; res = await ghPut(file, body, msg, await ghShaOf(file)); }
+    GC.s[p.id] = res && res.content ? res.content.sha : null; ghMemSave();
+    await ghIndexSet(p.id, { name: p.name, t, n: p.items.length }, ix);
     p.gh = t; p.gsig = sig; if (p.t === t1) p.t = t; // si se tocó mientras subía, sigue con cambios
     ghClash.delete(p.id); await idb.put("projs", p.id, p);
     ghSay(`«${p.name}» subido a GitHub.`); if (!quiet) { toast("Subido a GitHub"); ghState("✓ Sincronizado con GitHub"); }
@@ -9386,7 +9417,7 @@ async function ghPull(id, quiet) {
     ghSay("Bajando el proyecto…");
     const f = await ghFile(`projects/${id}.json`);
     if (!f) throw new Error("no está en el repo");
-    const d = JSON.parse(f.text), P = projFrom(d.project), docs = d.docs || {}, old = projs.find(x => x.id === P.id);
+    const d = JSON.parse(f.text), P = projFrom(d.project), docs = d.docs || {}, old = projs.find(x => x.id === P.id), GC = ghMem();
     const t0 = old && old.t;
     if (!quiet && old && await ghDirty(old) && !confirm(`«${old.name}» tiene cambios en este dispositivo que no has subido. ¿Reemplazarlos con la versión de GitHub?`)) return ghSay("Bajada cancelada.");
     const meta = Object.entries(d.mediaMeta || {}).filter(([src]) => cleanId(src));
@@ -9397,13 +9428,14 @@ async function ghPull(id, quiet) {
       const r = await ghFetch(`contents/media/${src}`, { raw: true });
       if (!r.ok) continue;
       await idb.put("media", src, { data: await r.arrayBuffer(), type: m.type || "", name: m.name || "" });
-      media.delete(src); refImgs.delete(src);
+      media.delete(src); refImgs.delete(src); GC.ms.add(src);
     }
     // en segundo plano no se cambia nada que se esté usando: si se abrió una escena o se tocó el proyecto, queda para después
     if (quiet && (!atHome() || (old && old.t !== t0))) return null;
     P.items = P.items.filter(it => { const D = docs[it.id]; return D && Array.isArray(D.layers) && D.layers.length; });
     for (const it of P.items) await idb.put("docs", it.id, docNew(docs[it.id]) ? { ...docs[it.id], id: it.id } : docFrom({ ...docs[it.id], id: it.id, kind: it.type }));
     const t = d.savedAt || Date.now(); P.gh = t; P.t = t; P.gsig = await projSig(P); ghClash.delete(P.id);
+    GC.s[P.id] = f.sha; ghMemSave();
     if (old) projs.splice(projs.indexOf(old), 1, P); else projs.push(P);
     await idb.put("projs", P.id, P);
     if (!quiet || curProj === old) curProj = P;
@@ -9542,6 +9574,7 @@ $("#ghPick").addEventListener("click", e => { const b = e.target.closest("[data-
 $("#ghEdit").addEventListener("click", () => { ghEdit = true; $("#ghTok").value = ""; $("#ghSteps").hidden = false; ghRender(); $("#ghSteps").hidden = false; $("#ghTok").focus(); });
 $("#ghAutoCk").addEventListener("change", e => { gh.auto = e.target.checked; try { memLS.setItem(GH_KEY, JSON.stringify(gh)); } catch (x) {} if (gh.auto) ghAuto(); else ghState(""); });
 $("#ghForget").addEventListener("click", () => {
+  ghc = null; try { memLS.removeItem(GHC_KEY); } catch (e) {}
   if (!confirm("¿Desconectar este dispositivo de GitHub? Tus proyectos se quedan aquí y en GitHub; solo se olvida la llave.")) return;
   gh = { auto: gh.auto }; ghIdx = null; ghEdit = false; ghClash.clear(); ghState("");
   try { memLS.setItem(GH_KEY, JSON.stringify(gh)); } catch (e) {}
@@ -9650,7 +9683,7 @@ async function zipRead(buf) {
 }
 // Building the file takes a moment, and Safari only downloads straight from a tap: so prepare, then a second tap downloads.
 // everything a project needs: its documents and the media they use (base64)
-async function packProject(p, raw = false) {
+async function packProject(p, raw = false, skip = null) {
   const docs = {}, mf = {}, srcs = new Set([...p.images.map(i => i.src), ...(p.videos || []).map(i => i.src), ...(p.notes || []).map(i => i.src)]);
   for (const it of p.items) {
     const d = await idb.get("docs", it.id);
@@ -9659,7 +9692,7 @@ async function packProject(p, raw = false) {
     for (const t of d.tracks || []) for (const c of t.clips || []) srcs.add(c.src);
     for (const l of d.layers || []) { if (l.ref) srcs.add(l.ref); if (l.mv && l.mv.src) srcs.add(l.mv.src); }
   }
-  for (const src of srcs) { const r = await idb.get("media", src); if (r && r.data) mf[src] = { type: r.type || "", name: r.name || "", data: raw ? r.data : b64(r.data) }; }
+  for (const src of srcs) { const r = await idb.get("media", src); if (r && r.data) mf[src] = skip && skip.has(src) ? { type: r.type || "", name: r.name || "", have: true } : { type: r.type || "", name: r.name || "", data: raw ? r.data : b64(r.data) }; }
   return { docs, mf };
 }
 async function prepExport(p) {
