@@ -1279,6 +1279,9 @@ const TX_EN = {
 "Estira": "Stretches",
 "Cuántos huesos mueve el IK": "How many bones the IK moves",
 "Cadena": "Chain",
+"sin efecto: lo manda un IK": "no effect: an IK drives it",
+"sin efecto: otro IK mueve estos huesos": "no effect: another IK moves these bones",
+"Ojo: un control quedó sin efecto porque un IK manda en ese hueso. Lo ves en «Huesos…»": "Heads up: a control has no effect because an IK drives that bone. See it in «Bones…»",
 "{0} IK": "{0} IK",
 "Dobla el codo hacia el otro lado": "Bends the elbow the other way",
 "Codo ⇄": "Elbow ⇄",
@@ -2495,10 +2498,11 @@ function fxFrom(F) {
   return { bl: n(F.bl, 0, 0, 40), sa: n(F.sa, 0, 0, 1), va: n(F.va, 0, 0, 1), op: n(F.op, 0, 0, 1), col: /^#[0-9a-f]{6}$/i.test(F.col) ? F.col : "#c9d6e3" };
 }
 // APP_V = versión de esta app (pre.py exige que coincida con release.json). needV(doc) = la versión más vieja que lo entiende entero
-const APP_V = 50;
+const APP_V = 51;
 const docNew = D => !!D && +D.minv > APP_V;
 function needV(d) {
   if (d.rig && (d.rig.bones.some(b => b.st) || d.rig.ctl.some(c => c.k === "ik"))) return 49;
+  if (d.layers.some(l => { const e = l.pc && subDocs.get(l.pc.src); return e && e.rig && (e.rig.bones.some(b => b.st) || e.rig.ctl.some(c => c.k === "ik")); })) return 49; // escena con un personaje que usa IK o estirar
   if (d.rig || d.layers.some(l => l.nul && l.nul.rig != null)) return 48;
   if (d.layers.some(l => l.vt && (l.clips || []).some(c => c.rng))) return 47;
   return d.layers.some(l => l.nul || (l.pc && (l.pc.rng || (l.pc.keys || []).length))) ? 45 : 0;
@@ -6204,7 +6208,7 @@ function rigDown(x, y) {
     rigDrag = { k: "try", d, mv: h.base && !h.b.par, x0: x, y0: y, p: h.a, a0: Math.atan2(y - h.a.y, x - h.a.x), d0: { ...d } };
     return req();
   }
-  const prev = snap();
+  const prev = snap(), mu0 = rigMute(R).size;
   if (rigTool === "bind") {
     const l = curLayer();
     if (!l || l.fold || l.ref || l.vt || l.nul) return toast("Elige en la lista de capas una capa de dibujo");
@@ -6220,7 +6224,7 @@ function rigDown(x, y) {
     if (i >= 0) { const c = R.ctl.splice(i, 1)[0]; toast(`Control «${c.name}» quitado`); }
     else { const c = { id: uid(), name: `${h.b.name} ${k === "rot" ? "↻" : "↔"}`, k, bone: h.b.id }; R.ctl.push(c); toast(k === "rot" ? `«${c.name}»: en la escena, gíralo y el hueso gira` : `«${c.name}»: en la escena, muévelo y el hueso se mueve`); }
   }
-  pushUndo(prev); dirty = true; req(); save(); if ($("#pRig").classList.contains("open")) rigList();
+  rigMuteSay(R, mu0); pushUndo(prev); dirty = true; req(); save(); if ($("#pRig").classList.contains("open")) rigList();
 }
 function rigMove(x, y) {
   const g = rigDrag; if (!g) return;
@@ -6254,12 +6258,12 @@ function rigDel(id) {
   pushUndo(prev); dirty = true; req(); save(); rigList(); toast(out.size > 1 ? `${out.size} huesos borrados · puedes deshacer` : "Hueso borrado · puedes deshacer");
 }
 function rigList() {
-  const R = doc.rig, by = R ? new Map(R.bones.map(b => [b.id, b])) : null, depth = b => { let n = 0; for (let q = b; q && q.par && n < 20; q = by.get(q.par)) n++; return n; };
+  const R = doc.rig, mu = rigMute(R), by = R ? new Map(R.bones.map(b => [b.id, b])) : null, depth = b => { let n = 0; for (let q = b; q && q.par && n < 20; q = by.get(q.par)) n++; return n; };
   $("#rigList").innerHTML = !R ? `<p class="note">Todavía no hay huesos. Elige «Hueso» y arrastra sobre el dibujo.</p>`
     : rigOrder(R).map(b => {
       const lay = Object.entries(R.bind).filter(([, v]) => v.bone === b.id).map(([k]) => (doc.layers.find(l => l.id === +k) || {}).name).filter(Boolean), cs = R.ctl.filter(c => c.bone === b.id);
-      return `<div class="rgrow" style="padding-left:${depth(b) * 14}px"><button class="tb${b.id === rigSel ? " on" : ""}" data-rgn="${b.id}">${esc(b.name)}</button><span class="note">${esc(lay.join(", "))}${cs.map(c => " " + (c.k === "rot" ? "↻" : c.k === "ik" ? "IK" : "↔")).join("")}</span><button class="tb${b.st ? " on" : ""}" data-rgs="${b.id}" title="Se estira si el IK no llega">${b.st ? "Estira ✓" : "Estira"}</button><button class="tb" data-rgd="${b.id}" aria-label="Borrar hueso">✕</button></div>`
-        + cs.filter(c => c.k === "ik").map(c => `<div class="rgrow" style="padding-left:${depth(b) * 14 + 14}px"><span class="note">${esc(c.name)}</span><button class="tb" data-rgc="${c.id}" title="Cuántos huesos mueve el IK">${tx("Cadena")}: ${c.n || 2}</button><button class="tb${c.flip ? " on" : ""}" data-rgf="${c.id}" title="Dobla el codo hacia el otro lado">Codo ⇄</button></div>`).join("");
+      return `<div class="rgrow" style="padding-left:${depth(b) * 14}px"><button class="tb${b.id === rigSel ? " on" : ""}" data-rgn="${b.id}">${esc(b.name)}</button><span class="note">${esc(lay.join(", "))}${cs.map(c => " " + (c.k === "rot" ? "↻" : c.k === "ik" ? "IK" : "↔")).join("")}${cs.some(c => c.k !== "ik" && mu.has(c.id)) ? ` · ${tx("sin efecto: lo manda un IK")}` : ""}</span><button class="tb${b.st ? " on" : ""}" data-rgs="${b.id}" title="Se estira si el IK no llega">${b.st ? "Estira ✓" : "Estira"}</button><button class="tb" data-rgd="${b.id}" aria-label="Borrar hueso">✕</button></div>`
+        + cs.filter(c => c.k === "ik").map(c => `<div class="rgrow" style="padding-left:${depth(b) * 14 + 14}px"><span class="note">${esc(c.name)}${mu.has(c.id) ? ` · ${tx("sin efecto: otro IK mueve estos huesos")}` : ""}</span><button class="tb" data-rgc="${c.id}" title="Cuántos huesos mueve el IK">${tx("Cadena")}: ${c.n || 2}</button><button class="tb${c.flip ? " on" : ""}" data-rgf="${c.id}" title="Dobla el codo hacia el otro lado">Codo ⇄</button></div>`).join("");
     }).join("");
 }
 function drawBones() {
@@ -7632,7 +7636,7 @@ function rigPoseOf(R, D) {
   const P = new Map(), N = new Map(), K = new Map(), by = new Map(R.bones.map(b => [b.id, b])), done = new Set(), IK = [];
   for (const c of R.ctl) {
     const t = c.k === "ik" && D && D.$ik && D.$ik[c.id];
-    if (!t) continue;
+    if (!t || !Number.isFinite(t.x) || !Number.isFinite(t.y)) continue;
     const ch = []; for (let b = by.get(c.bone); b && ch.length < (c.n || 2) && !ch.includes(b); b = b.par && by.get(b.par)) ch.unshift(b);
     IK.push({ c, ch, t });
   }
@@ -7660,8 +7664,9 @@ function rigSolve(ik, N, K, done) {
   const L = ch.map((b, i) => i < n - 1 ? Math.hypot(ch[i + 1].x - b.x, ch[i + 1].y - b.y) || b.len : b.len);
   const off = ch.map((b, i) => i < n - 1 ? Math.atan2(ch[i + 1].y - b.y, ch[i + 1].x - b.x) * R2D - b.a : 0);
   const tot = L.reduce((a, v) => a + v, 0), dist = Math.hypot(T.x - S.x, T.y - S.y), stL = ch.reduce((a, b, i) => a + (b.st ? L[i] : 0), 0);
-  const k = ch.map(b => b.st && dist > tot && stL > 0 ? 1 + (dist - tot) / stL : 1), Lk = L.map((v, i) => v * k[i]), totK = Lk.reduce((a, v) => a + v, 0);
+  const k = ch.map(b => b.st && dist > tot && stL > 0 ? Math.min(4, 1 + (dist - tot) / stL) : 1), Lk = L.map((v, i) => v * k[i]), totK = Lk.reduce((a, v) => a + v, 0);
   const phi = Math.atan2(T.y - S.y, T.x - S.x), J = [S];
+  let A = null; // el ángulo de cada tramo, cuando el cálculo lo da (un tramo de largo cero no tiene dirección propia)
   if (n === 1 || dist >= totK - 1e-9) { // no llega (o un solo hueso): en línea hacia el objetivo
     let x = S.x, y = S.y; for (const l of Lk) { x += Math.cos(phi) * l; y += Math.sin(phi) * l; J.push({ x, y }); }
   } else if (n === 2) {
@@ -7670,23 +7675,41 @@ function rigSolve(ik, N, K, done) {
     let sg = v1.x * v2.y - v1.y * v2.x >= 0 ? 1 : -1; if (ik.c.flip) sg = -sg;
     const t1 = phi - sg * A, E = { x: S.x + Math.cos(t1) * a, y: S.y + Math.sin(t1) * a }, t2 = Math.atan2(T.y - E.y, T.x - E.x);
     J.push(E, { x: E.x + Math.cos(t2) * c, y: E.y + Math.sin(t2) * c });
-  } else { // FABRIK, desde la forma actual
-    const R0 = N.get(ch[0].id).multiply(rigRest(ch[0]).inverse());
-    for (let i = 1; i < n; i++) J.push(R0.transformPoint({ x: ch[i].x, y: ch[i].y }));
-    const lb = ch[n - 1]; J.push(R0.transformPoint({ x: lb.x + Math.cos(lb.a * Math.PI / 180) * lb.len, y: lb.y + Math.sin(lb.a * Math.PI / 180) * lb.len }));
-    if (ik.c.flip) for (let i = 1; i < n; i++) { const p = J[i], dx = T.x - S.x, dy = T.y - S.y, u = ((p.x - S.x) * dx + (p.y - S.y) * dy) / (dx * dx + dy * dy || 1); J[i] = { x: 2 * (S.x + u * dx) - p.x, y: 2 * (S.y + u * dy) - p.y }; }
-    const fit = (a, b, l) => { const dx = b.x - a.x, dy = b.y - a.y, m = Math.hypot(dx, dy) || 1; return { x: a.x + dx / m * l, y: a.y + dy / m * l }; };
-    for (let it = 0; it < 24; it++) {
-      J[n] = { x: T.x, y: T.y }; for (let i = n - 1; i >= 0; i--) J[i] = fit(J[i + 1], J[i], Lk[i]);
-      J[0] = S; for (let i = 0; i < n; i++) J[i + 1] = fit(J[i], J[i + 1], Lk[i]);
-      if (Math.hypot(J[n].x - T.x, J[n].y - T.y) < .01) break;
-    }
+  } else { // 3 o más (v51): se enrosca. u = 0 es la forma en reposo; u < 0 la endereza (-1: recta); u > 0 dobla todas
+    // las articulaciones lo mismo hacia su lado. La distancia de la punta baja al crecer u, así que hay una sola
+    // solución y cambia poco a poco: nada de saltos, y un dedo recto sabe hacia dónde cerrarse
+    const P = ch.map(b => ({ x: b.x, y: b.y })); P.push(rigTip(ch[n - 1]));
+    const Lc = ch.map((b, i) => i < n - 1 ? Math.hypot(P[i + 1].x - b.x, P[i + 1].y - b.y) * k[i] : Lk[i]); // un tramo puede medir cero
+    const ga = i => Math.atan2(P[i + 1].y - P[i].y, P[i + 1].x - P[i].x), wr = t => Math.atan2(Math.sin(t), Math.cos(t)), r = [];
+    for (let i = 1; i < n; i++) r.push(wr(ga(i) - ga(i - 1)));
+    const cs = r.reduce((a, v) => a + v, 0); let sg = cs < -1e-6 ? -1 : 1; if (ik.c.flip) sg = -sg;
+    const bend = u => r.map(v => u < 0 ? v * (1 + u) : v + u * sg);
+    const end = u => { const B = bend(u); let x = 0, y = 0, a = 0; for (let i = 0; i < n; i++) { x += Math.cos(a) * Lc[i]; y += Math.sin(a) * Lc[i]; if (i < n - 1) a += B[i]; } return { x, y }; };
+    const dd = u => { const e = end(u); return Math.hypot(e.x, e.y); }, top = Math.min(Math.PI * 2 / n, 2.9);
+    let lo = -1, hi = 0;
+    if (dist < dd(0)) { let bd = Infinity; lo = 0; hi = top; for (let s = 1; s <= 48; s++) { const u = top * s / 48, d = dd(u); if (d < bd) { bd = d; hi = u; } } }
+    for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if (dd(m) > dist) lo = m; else hi = m; }
+    const u = (lo + hi) / 2, B = bend(u), e = end(u);
+    let a = phi - Math.atan2(e.y, e.x), x = S.x, y = S.y; A = [];
+    for (let i = 0; i < n; i++) { A.push(a); x += Math.cos(a) * Lc[i]; y += Math.sin(a) * Lc[i]; J.push({ x, y }); if (i < n - 1) a += B[i]; }
   }
   for (let i = 0; i < n; i++) {
-    const b = ch[i], th = Math.atan2(J[i + 1].y - J[i].y, J[i + 1].x - J[i].x) * R2D - off[i];
+    const b = ch[i], th = (A ? A[i] : Math.atan2(J[i + 1].y - J[i].y, J[i + 1].x - J[i].x)) * R2D - off[i];
     N.set(b.id, new DOMMatrix().translate(J[i].x, J[i].y).rotate(th)); K.set(b.id, k[i]); done.add(b.id);
   }
 }
+// controles que no hacen nada porque un IK manda en su hueso (v51): id del control → el IK que manda. Como en
+// rigPoseOf, gana el IK cuya cadena empieza más arriba; un «Mover» en el primer hueso de la cadena sí funciona
+function rigMute(R) {
+  const out = new Map(); if (!R) return out;
+  const by = new Map(R.bones.map(b => [b.id, b])), own = new Map(), IK = [];
+  for (const c of R.ctl) if (c.k === "ik") { const ch = []; for (let b = by.get(c.bone); b && ch.length < (c.n || 2) && !ch.includes(b); b = b.par && by.get(b.par)) ch.unshift(b); if (ch.length) IK.push({ c, ch }); }
+  for (const b of rigOrder(R)) { if (own.has(b.id)) continue; const ik = IK.find(q => q.ch[0] === b); if (ik) ik.ch.forEach((q, i) => own.set(q.id, { c: ik.c, i })); }
+  for (const { c, ch } of IK) { const o = own.get(ch[0].id); if (o && o.c !== c) out.set(c.id, o.c.id); }
+  for (const c of R.ctl) { if (c.k === "ik") continue; const o = own.get(c.bone); if (o && !(c.k === "mover" && o.i === 0)) out.set(c.id, o.c.id); }
+  return out;
+}
+function rigMuteSay(R, n0) { if (rigMute(R).size > n0) setTimeout(() => toast("Ojo: un control quedó sin efecto porque un IK manda en ese hueso. Lo ves en «Huesos…»"), 1700); }
 // la matriz que el hueso añade a una capa del elemento que se está dibujando (null si no la mueve)
 function rigM(l) {
   const R = rigPose && rigPose.d === doc ? rigPose : rigTry && rigTry.d === doc ? rigTry : null;
@@ -9252,11 +9275,11 @@ $("#rigList").addEventListener("click", e => {
   const d = e.target.closest("[data-rgd]"); if (d) return rigDel(d.dataset.rgd);
   const o = e.target.closest("[data-rgs],[data-rgc],[data-rgf]");
   if (o && doc.rig) {
-    const R = doc.rig, prev = snap(), b = o.dataset.rgs && R.bones.find(q => q.id === o.dataset.rgs), c = R.ctl.find(q => q.id === (o.dataset.rgc || o.dataset.rgf));
+    const R = doc.rig, prev = snap(), mu0 = rigMute(R).size, b = o.dataset.rgs && R.bones.find(q => q.id === o.dataset.rgs), c = R.ctl.find(q => q.id === (o.dataset.rgc || o.dataset.rgf));
     if (b) { if (b.st) delete b.st; else b.st = true; }
     else if (c && o.dataset.rgc) { let m = 0; for (let q = R.bones.find(x => x.id === c.bone); q && m < 12; q = q.par && R.bones.find(x => x.id === q.par)) m++; c.n = (c.n || 2) >= m ? Math.min(2, m) : (c.n || 2) + 1; }
     else if (c) { if (c.flip) delete c.flip; else c.flip = true; }
-    pushUndo(prev); dirty = true; save(); rigList(); if (rigTry) rigTryUpd(); return;
+    rigMuteSay(R, mu0); pushUndo(prev); dirty = true; save(); rigList(); if (rigTry) rigTryUpd(); return;
   }
   const n = e.target.closest("[data-rgn]"); if (!n || !doc.rig) return;
   const b = doc.rig.bones.find(q => q.id === n.dataset.rgn); if (!b) return;
