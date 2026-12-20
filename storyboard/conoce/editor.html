@@ -247,6 +247,11 @@ body.clean:not(.home):not(.sf) #toast{bottom:calc(max(14px,env(safe-area-inset-b
 #toast{position:fixed;left:50%;bottom:calc(var(--tlh,0px) + max(16px,env(safe-area-inset-bottom)) + 8px);transform:translate(-50%,20px);background:var(--tip);color:var(--tipink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast{z-index:80}
+#ghNew{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);z-index:79;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);background:var(--tip);color:var(--tipink);padding:6px 6px 6px 14px;border-radius:12px;font-size:var(--fs-sm);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#ghNew[hidden]{display:none}
+#ghNew button{background:none;border:0;color:inherit;font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer}
+#ghNew #ghNewGo{background:var(--acc);color:var(--onacc);font-weight:600}
+body.home #ghNew{display:none}
 /* home */
 #home{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;grid-template-columns:260px minmax(0,1fr);gap:14px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 body.home #home{display:grid}
@@ -779,7 +784,7 @@ body.guiado #tour{display:none}
   <input class="txt" id="lName" maxlength="40" aria-label="Nombre de la capa">
   <div class="row"><span>Opacidad</span><input type="range" id="lOp" min="0" max="1" step="0.05"><output id="oLOp"></output></div>
   <div class="row" id="lDpRow" title="Parallax con la cámara: 0 se queda fija al cuadro, menos de 100 % es fondo lejano, más de 100 % es primer plano"><span>Profundidad</span><input type="range" id="lDp" min="0" max="2" step="0.05"><output id="oLDp"></output></div>
-  <div class="btnrow"><button class="tb" id="lUp">Subir</button><button class="tb" id="lDown">Bajar</button><button class="tb danger" id="lDel">Borrar capa</button></div>
+  <div class="btnrow"><button class="tb" id="lUp">Subir</button><button class="tb" id="lDown">Bajar</button><button class="tb" id="lDup">Duplicar capa</button><button class="tb danger" id="lDel">Borrar capa</button></div>
   <div class="btnrow"><button class="tb" id="lXf">Movimiento…</button><button class="tb" id="lFxB">Efectos…</button></div>
   <div class="btnrow"><button class="tb" id="lFxC">Copiar efectos</button><button class="tb" id="lFxP">Pegar efectos</button><button class="tb" id="lUngroup">Desagrupar</button></div>
   <div class="btnrow"><button class="tb" id="lGrp" title="Mete esta capa y la de abajo en un grupo (o esta en el grupo de abajo)">📁 Agrupar con la de abajo</button><button class="tb" id="lOut">Sacar del grupo</button></div>
@@ -989,6 +994,7 @@ body.guiado #tour{display:none}
 <button class="ib" id="vBack" title="Volver al inicio" aria-label="Volver al inicio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <button class="ib" id="show" title="Mostrar interfaz" aria-label="Mostrar interfaz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
 <div id="toast"></div>
+<div id="ghNew" hidden><span id="ghNewT"></span><button id="ghNewGo">Recargar</button><button id="ghNewX" aria-label="Cerrar aviso">✕</button></div>
 <div id="tour" role="dialog" aria-live="polite" aria-label="Tutorial"><div class="tw"><span id="tourN"></span><span class="tok">✓</span><span class="sp"></span><button id="tourLang" aria-label="Idioma / Language"></button><button id="tourX" aria-label="Salir del tutorial">✕</button></div><p id="tourT"></p><p class="tht" id="tourH"></p><div class="btnrow" id="tourB"></div></div>
 <div id="tourRing"></div>
 
@@ -1277,6 +1283,18 @@ const TX_EN = {
 "Dobla el codo hacia el otro lado": "Bends the elbow the other way",
 "Codo ⇄": "Elbow ⇄",
 "Ver sus controles": "Show its controls",
+"Recargar": "Reload",
+"Duplicar capa": "Duplicate layer",
+"Las pistas de video no se duplican": "Video tracks can't be duplicated",
+"Grupo duplicado con sus capas": "Group duplicated with its layers",
+"Personaje duplicado con sus controles": "Character duplicated with its controls",
+"Capa duplicada": "Layer duplicated",
+"Cerrar aviso": "Close notice",
+"Este proyecto cambió en otro dispositivo": "This project changed on another device",
+"Esto cambió aquí y en otro dispositivo: al volver al inicio eliges qué guardar": "This changed here and on another device: back on the home screen you choose what to keep",
+"No se pudo bajar ahora; prueba otra vez en un momento": "Couldn't download it now; try again in a moment",
+"Esta escena se borró en el otro dispositivo": "This scene was deleted on the other device",
+"Recargado · Deshacer vuelve a lo de antes": "Reloaded · Undo goes back to what you had",
 "Rig del elemento: huesos, piezas que los siguen y controles para animarlo en la escena": "The element's rig: bones, pieces that follow them and controls to animate it in the scene",
 "Rig (huesos)": "Rig (bones)",
 "Hueso": "Bone",
@@ -2477,7 +2495,7 @@ function fxFrom(F) {
   return { bl: n(F.bl, 0, 0, 40), sa: n(F.sa, 0, 0, 1), va: n(F.va, 0, 0, 1), op: n(F.op, 0, 0, 1), col: /^#[0-9a-f]{6}$/i.test(F.col) ? F.col : "#c9d6e3" };
 }
 // APP_V = versión de esta app (pre.py exige que coincida con release.json). needV(doc) = la versión más vieja que lo entiende entero
-const APP_V = 49;
+const APP_V = 50;
 const docNew = D => !!D && +D.minv > APP_V;
 function needV(d) {
   if (d.rig && (d.rig.bones.some(b => b.st) || d.rig.ctl.some(c => c.k === "ik"))) return 49;
@@ -5211,7 +5229,7 @@ function openLayerMenu(plain) {
   const l = curLayer();
   if (l.text && !plain) return openText();
   $("#lUngroup").style.display = l.grp || l.fold ? "" : "none"; $("#lUngroup").textContent = l.fold ? "Deshacer grupo" : "Desagrupar"; $("#lXf").disabled = !!l.ref || !!l.vt;
-  $("#lGrp").disabled = !!l.ref || !!l.vt; $("#lOut").style.display = grpOf(l) ? "" : "none";
+  $("#lGrp").disabled = !!l.ref || !!l.vt; $("#lDup").disabled = !!l.vt; $("#lOut").style.display = grpOf(l) ? "" : "none";
   $("#pLayer h3").textContent = l.fold ? "Grupo" : "Capa"; $("#lDel").textContent = l.fold ? "Borrar grupo" : "Borrar capa";
   $("#lName").value = l.name; $("#lOp").value = l.op; $("#oLOp").textContent = `${Math.round(l.op * 100)} %`;
   syncLayerFx(l); syncPar(l);
@@ -5321,6 +5339,34 @@ $("#lUp").addEventListener("click", () => moveLayer(1));
 $("#lDown").addEventListener("click", () => moveLayer(-1));
 let armL = 0;
 function disarmL() { const b = $("#lDel"); b.classList.remove("arm"); b.textContent = curLayer() && curLayer().fold ? "Borrar grupo" : "Borrar capa"; }
+// copia de una capa (con lo que cuelga de ella si es grupo o personaje); los dibujos se comparten, como en deshacer
+function dupLayer(l) {
+  if (!l || l.vt) return null;
+  const S = new Set([l, ...(l.fold ? doc.layers.filter(q => inGroup(q, l)) : [])]);
+  for (const q of doc.layers) if (q.nul && q.nul.rig != null && [...S].some(g => g.id === q.nul.rig && g.pc)) S.add(q);
+  const M = new Map(), out = [];
+  for (const q of doc.layers) if (S.has(q)) M.set(q.id, doc.nextId++);
+  for (const q of doc.layers) {
+    if (!S.has(q)) continue;
+    const c = JSON.parse(JSON.stringify({ ...q, keys: [] }));
+    c.keys = q.keys.map(k => ({ ...k })); c.id = M.get(q.id);
+    if (c.in != null && M.has(c.in)) c.in = M.get(c.in);
+    if (c.par != null && M.has(c.par)) c.par = M.get(c.par);
+    if (c.nul && c.nul.rig != null) c.nul = M.has(c.nul.rig) ? { ...c.nul, rig: M.get(c.nul.rig) } : true; // un control suelto se copia como null normal
+    if (q === l) c.name = T2(`${q.name} copia`, `${q.name} copy`).slice(0, 60);
+    out.push(c);
+  }
+  const at = Math.max(...[...S].map(q => doc.layers.indexOf(q)));
+  doc.layers.splice(at + 1, 0, ...out);
+  return out.find(c => c.id === M.get(l.id));
+}
+$("#lDup").addEventListener("click", () => {
+  const l = curLayer();
+  if (l.vt) return toast("Las pistas de video no se duplican");
+  const prev = snap(), c = dupLayer(l); if (!c) return;
+  doc.active = c.id; pushUndo(prev); buildLayers(); syncLayerFx(c); dirty = true; req(); save();
+  toast(l.fold ? "Grupo duplicado con sus capas" : l.pc && doc.layers.some(q => q.nul && q.nul.rig === c.id) ? "Personaje duplicado con sus controles" : "Capa duplicada");
+});
 $("#lDel").addEventListener("click", () => {
   const b = $("#lDel");
   const dl = curLayer(), gone = new Set([dl, ...(dl.fold ? doc.layers.filter(q => inGroup(q, dl)) : [])]);
@@ -9237,7 +9283,7 @@ async function openItem(p, it, look) {
   tr("abre", `${look ? "(ver) " : ""}${it.type} «${it.name}»`);
   viewing = !!look; document.body.classList.toggle("viewing", viewing);
   if (!look) { UI.last = it.id; saveUI(); }
-  curProj = p; curItem = it; ghLiveOk = ghLiveAt = ghEditAt = 0;
+  curProj = p; curItem = it; ghLiveOk = ghLiveAt = ghEditAt = 0; ghLookAt = Date.now(); ghNewT = 0; ghNewSkip = 0; if ($("#ghNew")) $("#ghNew").hidden = true;
   doc = docFrom({ ...D, id: it.id, kind: it.type });
   await loadSubDocs(p, it.id);
   undoS = []; redoS = []; selClip = null; actTrack = null; clipPrev = null;
@@ -9718,6 +9764,48 @@ async function ghLiveTick() {
   ghNowSay();
 }
 setInterval(ghLiveTick, 5000);
+// S2 (v50): ¿cambió en GitHub el proyecto de la escena abierta?
+let GH_LOOK = 60000, ghLookAt = 0, ghNewT = 0, ghNewSkip = 0;
+async function ghLook() {
+  if (!inEditor || viewing || !curProj || !ghAutoOn() || ghBusy || ghAutoBusy || xJob || playing || drawing || erasing || document.hidden || txEd) return;
+  if (navigator.onLine === false || Date.now() - ghLookAt < GH_LOOK) return;
+  ghLookAt = Date.now();
+  const p = curProj; let r;
+  try { ghIdx = (await ghIndex()).projects; ghSeen = Date.now(); r = ghIdx[p.id]; } catch (e) { return; }
+  if (p !== curProj || !inEditor || !r || (r.t || 0) <= (p.gh || 0) || r.t <= ghNewT) return ghNewSay();
+  await saveNow();
+  const mine = await ghDirty(p);
+  if (mine) ghClash.add(p.id);
+  ghNewT = r.t; tr("github", `más nuevo en otro dispositivo${mine ? " (y aquí también)" : ""}`);
+  ghNewSay(mine ? "clash" : "new");
+}
+function ghNewSay(k) {
+  const e = $("#ghNew"); if (!e) return;
+  if (!k || !inEditor || ghNewSkip === ghNewT) { e.hidden = true; return; }
+  e.dataset.k = k; e.hidden = false;
+  $("#ghNewT").textContent = k === "clash" ? tx("Esto cambió aquí y en otro dispositivo: al volver al inicio eliges qué guardar") : tx("Este proyecto cambió en otro dispositivo");
+  $("#ghNewGo").hidden = k === "clash";
+}
+async function ghReload() {
+  const p = curProj, it = curItem;
+  if (!p || !it || !inEditor || viewing || ghBusy || xJob) return;
+  if (playing) stop();
+  editEnd(); await saveNow();
+  if (await ghDirty(p)) { ghClash.add(p.id); return ghNewSay("clash"); }
+  const fr = doc.frame, keep = { u: undoS, s: snap() };
+  $("#ghNew").hidden = true;
+  const r = await ghPull(p.id, true, true);
+  if (r !== true) { toast(typeof r === "string" ? `No se pudo bajar: ${r}` : "No se pudo bajar ahora; prueba otra vez en un momento"); return ghNewSay("new"); }
+  const P = curProj, nit = P.items.find(x => x.id === it.id);
+  if (!nit) { toast("Esta escena se borró en el otro dispositivo"); return goHome(); }
+  if (!await openItem(P, nit)) return;
+  setFrame(clamp(fr, 0, Math.max(0, (doc.len || 1) - 1)));
+  undoS = [...keep.u, keep.s].slice(-150); redoS = [];
+  tr("github", "recargada desde otro dispositivo"); toast("Recargado · Deshacer vuelve a lo de antes");
+}
+setInterval(ghLook, 5000);
+$("#ghNewGo").addEventListener("click", ghReload);
+$("#ghNewX").addEventListener("click", () => { ghNewSkip = ghNewT; $("#ghNew").hidden = true; });
 async function ghAuto(only) {
   if (!ghAutoOn() || xJob) return;
   if (navigator.onLine === false) return ghState("Sin conexión · se sincroniza al volver");
@@ -9832,7 +9920,7 @@ async function ghPush(p, quiet) {
   } catch (err) { ghSay(`No se pudo subir: ${err.message}`); return err.message; }
   finally { ghBusy = false; ghRender(); }
 }
-async function ghPull(id, quiet) {
+async function ghPull(id, quiet, live) {
   if (ghBusy) return;
   ghBusy = true; ghRender(); if (quiet) ghState("Bajando lo nuevo de GitHub…");
   try {
@@ -9853,7 +9941,7 @@ async function ghPull(id, quiet) {
       media.delete(src); refImgs.delete(src); GC.ms.add(src);
     }
     // en segundo plano no se cambia nada que se esté usando: si se abrió una escena o se tocó el proyecto, queda para después
-    if (quiet && (!atHome() || (old && old.t !== t0))) return null;
+    if (quiet && ((!atHome() && !live) || (old && old.t !== t0))) return null;
     P.items = P.items.filter(it => { const D = docs[it.id]; return D && Array.isArray(D.layers) && D.layers.length; });
     for (const it of P.items) await idb.put("docs", it.id, docNew(docs[it.id]) ? { ...docs[it.id], id: it.id } : docFrom({ ...docs[it.id], id: it.id, kind: it.type }));
     const t = d.savedAt || Date.now(); P.gh = t; P.t = t; P.gsig = await projSig(P); ghClash.delete(P.id);
@@ -9861,6 +9949,7 @@ async function ghPull(id, quiet) {
     if (old) projs.splice(projs.indexOf(old), 1, P); else projs.push(P);
     await idb.put("projs", P.id, P);
     if (!quiet || curProj === old) curProj = P;
+    if (live) ghNewT = t; // lo que se acaba de bajar ya no es «más nuevo»
     exportReady = null; if (atHome()) renderHome();
     ghIdx = (await ghIndex().catch(() => ({ projects: ghIdx }))).projects;
     ghSay(`«${P.name}» bajado de GitHub.`); toast(quiet ? `«${P.name}» actualizado desde GitHub` : `Bajado: ${P.name}`);
