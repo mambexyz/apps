@@ -240,6 +240,8 @@ body.clean:not(.home):not(.sf) #toast{bottom:calc(max(14px,env(safe-area-inset-b
 #countIn b{font:800 min(34vw,260px)/1 -apple-system,system-ui,sans-serif;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.55);background:rgba(224,83,61,.82);border-radius:50%;width:1.4em;height:1.4em;display:grid;place-items:center;animation:cin .9s ease-out both}
 @keyframes cin{from{transform:scale(1.25);opacity:0}25%{opacity:1}to{transform:scale(.92);opacity:.9}}
 #llist .ln.gdim{opacity:.45}
+#llist.ldrag{touch-action:none}
+#llist.ldrag .lr.on{box-shadow:0 4px 14px rgba(0,0,0,.35);position:relative;z-index:2}
 #toast{position:fixed;left:50%;bottom:calc(var(--tlh,0px) + max(16px,env(safe-area-inset-bottom)) + 8px);transform:translate(-50%,20px);background:var(--tip);color:var(--tipink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast{z-index:80}
@@ -882,7 +884,7 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
 </div>
 <div id="v3Hud"><span id="v3Txt">Vista 3D</span><button class="tb" data-v3="34">¾</button><button class="tb" data-v3="front">Frente</button><button class="tb" data-v3="side">Lado</button><button class="tb" data-v3="top">Arriba</button><button class="tb" id="v3Exit">Volver</button></div>
 <div id="camHud"><span id="chTxt"></span><button class="tb" id="chKey" title="Keyframe de cámara en este fotograma">◆ Keyframe</button><button class="tb" id="chSet" title="Ajustes de cámara">Ajustes</button><button class="tb" id="chExit" title="Vuelve a la herramienta anterior">Volver a dibujar</button></div>
-<div id="rigBar" hidden role="toolbar" aria-label="Rig"><button data-rg="bone" title="Dibujar huesos">Hueso</button><button data-rg="bind" title="Unir la capa elegida a un hueso">Unir</button><button data-rg="mover" title="Control que mueve un hueso en la escena">Control ↔</button><button data-rg="rot" title="Control que gira un hueso en la escena">Control ↻</button><button data-rg="try" title="Probar la pose sin guardarla">Probar</button><button id="rgRest" title="Volver a la pose de reposo">Reposo</button><button id="rgList" title="Lista de huesos">Huesos…</button><button id="rgDone">Listo</button><div class="rnote" id="rgNote"></div></div>
+<div id="rigBar" hidden role="toolbar" aria-label="Rig"><button data-rg="bone" title="Dibujar huesos">Hueso</button><button data-rg="bind" title="Unir la capa elegida a un hueso">Unir</button><button data-rg="mover" title="Control que mueve un hueso en la escena">Control ↔</button><button data-rg="rot" title="Control que gira un hueso en la escena">Control ↻</button><button data-rg="ik" title="Control IK: lleva la punta de una cadena y los huesos la siguen">IK</button><button data-rg="try" title="Probar la pose sin guardarla">Probar</button><button id="rgRest" title="Volver a la pose de reposo">Reposo</button><button id="rgList" title="Lista de huesos">Huesos…</button><button id="rgDone">Listo</button><div class="rnote" id="rgNote"></div></div>
 <div class="pop low" id="pRig">
   <h3>Huesos</h3>
   <div id="rigList"></div>
@@ -1257,6 +1259,21 @@ const TX_EN = {
 "Usa solo el rango marcado dentro de la escena": "Uses only the range marked inside the scene",
 "Rig": "Rig",
 "Control": "Control",
+"IK": "IK",
+"Control IK: lleva la punta de una cadena y los huesos la siguen": "IK control: it leads the tip of a chain and the bones follow",
+"Toca el último hueso de una cadena (la mano): en la escena, su control lo lleva y la cadena lo sigue. Otra vez para quitarlo.": "Tap the last bone of a chain (the hand): in the scene, its control leads it and the chain follows. Again to remove it.",
+"Arrastra un hueso para girarlo, la base del primero para moverlo, o la punta de un hueso con IK para llevarlo. No se guarda.": "Drag a bone to turn it, the base of the first one to move it, or the tip of a bone with IK to lead it. It isn't saved.",
+"El IK va en el último hueso de una cadena: este no cuelga de ninguno": "IK goes on the last bone of a chain: this one doesn't hang from any other",
+"«{0}»: en la escena, muévelo y la cadena lo sigue": "«{0}»: in the scene, move it and the chain follows",
+"Se estira si el IK no llega": "Stretches if the IK can't reach",
+"Estira ✓": "Stretches ✓",
+"Estira": "Stretches",
+"Cuántos huesos mueve el IK": "How many bones the IK moves",
+"Cadena": "Chain",
+"{0} IK": "{0} IK",
+"Dobla el codo hacia el otro lado": "Bends the elbow the other way",
+"Codo ⇄": "Elbow ⇄",
+"Ver sus controles": "Show its controls",
 "Rig del elemento: huesos, piezas que los siguen y controles para animarlo en la escena": "The element's rig: bones, pieces that follow them and controls to animate it in the scene",
 "Rig (huesos)": "Rig (bones)",
 "Hueso": "Bone",
@@ -1637,6 +1654,7 @@ const TX_EN = {
 "Ya es la capa de abajo": "It's already the bottom layer",
 "Grupo {0}": "Group {0}",
 "{0} creado · anímalo con Movimiento o Mover (V); Subir/Bajar mete o saca capas": "{0} created · animate it with Motion or Move (V); Up/Down move layers in or out",
+"{0} creado · anímalo con Movimiento o Mover (V); arrastra capas (manteniéndolas pulsadas) para meterlas o sacarlas": "{0} created · animate it with Motion or Move (V); drag layers (press and hold) to put them in or take them out",
 "Grupo deshecho · las capas siguen donde estaban": "Group undone · the layers stay where they were",
 "Tiene que quedar al menos una capa": "There has to be at least one layer",
 "¿Seguro?": "Are you sure?",
@@ -2456,9 +2474,10 @@ function fxFrom(F) {
   return { bl: n(F.bl, 0, 0, 40), sa: n(F.sa, 0, 0, 1), va: n(F.va, 0, 0, 1), op: n(F.op, 0, 0, 1), col: /^#[0-9a-f]{6}$/i.test(F.col) ? F.col : "#c9d6e3" };
 }
 // APP_V = versión de esta app (pre.py exige que coincida con release.json). needV(doc) = la versión más vieja que lo entiende entero
-const APP_V = 48;
+const APP_V = 49;
 const docNew = D => !!D && +D.minv > APP_V;
 function needV(d) {
+  if (d.rig && (d.rig.bones.some(b => b.st) || d.rig.ctl.some(c => c.k === "ik"))) return 49;
   if (d.rig || d.layers.some(l => l.nul && l.nul.rig != null)) return 48;
   if (d.layers.some(l => l.vt && (l.clips || []).some(c => c.rng))) return 47;
   return d.layers.some(l => l.nul || (l.pc && (l.pc.rng || (l.pc.keys || []).length))) ? 45 : 0;
@@ -4691,6 +4710,9 @@ const tlc = $("#tlc"), tctx = tlc.getContext("2d");
 let pxf = 14, scrollX = 0, playing = false, playT0 = 0, playF0 = 0, tlRaf = 0, tlp = null;
 const tlTouches = new Map();
 const curLayer = () => doc.layers.find(l => l.id === doc.active) || doc.layers[doc.layers.length - 1];
+const rigOpenS = new Set(); // personajes con sus controles a la vista (v49; no se guarda)
+const rigHid = l => l.nul && l.nul.rig != null && !rigOpenS.has(l.nul.rig) && l.id !== doc.active && doc.layers.some(q => q.id === l.nul.rig);
+const tlRows = () => [...doc.layers].reverse().filter(l => !rigHid(l));
 const sortKeys = l => l.keys.sort((a, b) => a.f - b.f);
 const X = f => PAD + f * pxf - scrollX;
 const xToF = x => Math.round((x - PAD + scrollX) / pxf);
@@ -4874,7 +4896,7 @@ function drawTL() {
     for (const k of doc.cam.keys) { const kx = X(k.f); if (kx < -8 || kx > w + 8) continue; const ks = kSel.has(k); c.fillStyle = ks ? T["tl-keysel"] : T["tl-cam"]; c.strokeStyle = ks ? T["tl-keyedge"] : T["tl-sep"]; ktPath(c, kx, RUL - 6, 5, { k, t: "c", l: null }); c.fill(); c.stroke(); }
   }
   c.save(); c.beginPath(); c.rect(0, RUL, w, h - RUL); c.clip();
-  [...doc.layers].reverse().forEach((l, i) => {
+  tlRows().forEach((l, i) => {
     const y = RUL + i * ROW - sy;
     if (y > h || y + ROW < RUL) return;
     const act = l.id === doc.active;
@@ -4938,12 +4960,13 @@ tlc.addEventListener("pointerdown", e => {
   }
   if (y > RUL) {
     const r = Math.floor((y - RUL + $("#llist").scrollTop) / ROW);
-    if (r >= doc.layers.length) {
-      if (audioDown(e, x, y, r - doc.layers.length - 1)) return;
+    const NR = tlRows();
+    if (r >= NR.length) {
+      if (audioDown(e, x, y, r - NR.length - 1)) return;
       if (selClip) { selClip = null; tlDirty(); }
       tlp = { mode: "scrub", id: e.pointerId }; setFrame(xToF(x)); scrubSound(doc.frame); return;
     }
-    const l = [...doc.layers].reverse()[r];
+    const l = NR[r];
     if (l) {
       if (doc.active !== l.id) { doc.active = l.id; buildLayers(); dirty = true; req(); }
       if (l.vt) {
@@ -4979,7 +5002,7 @@ tlc.addEventListener("pointerdown", e => {
       if (k && !l.lock) { if (kHit(e, k, "d", l, x)) return; tlp = { mode: "key", id: e.pointerId, l, k, x, moved: false, snap: null }; setFrame(k.f); return; }
     }
     // an empty spot on a layer row: drag a box (straight away in select mode, or after holding still)
-    if (r < doc.layers.length) {
+    if (r < NR.length) {
       if (kSelMode) { tlp = { mode: "marq", id: e.pointerId, x0: x, y0: y, add: true, box: null }; return; }
       if (kSel.size) kSet([]);
       const t = tlp = { mode: "scrub", id: e.pointerId, hx: x, hy: y };
@@ -5096,9 +5119,10 @@ for (const t of ["touchstart", "touchmove"]) tlc.addEventListener(t, e => e.prev
 function buildLayers() {
   // keep each group's layers right under its row
   if (doc.layers.some(q => q.fold || q.in != null)) doc.layers = flatTree(treeOf(doc.layers));
+  if (doc.layers.some(q => q.nul && q.nul.rig != null)) doc.layers = rigGlue(doc.layers);
   syncFx();
-  const rows = [...doc.layers].reverse();
-  $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span>${l.ref ? "" : `<button class="lb fxk${l.wg || l.fxk || l.fx && LFX.has(l.fx) ? " on" : ""}" data-a="fx" aria-label="Efectos de la capa" title="Efectos de la capa">fx</button>`}<button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
+  const rows = tlRows();
+  $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span>${l.ref ? "" : `<button class="lb fxk${l.wg || l.fxk || l.fx && LFX.has(l.fx) ? " on" : ""}" data-a="fx" aria-label="Efectos de la capa" title="Efectos de la capa">fx</button>`}${l.pc && doc.layers.some(q => q.nul && q.nul.rig === l.id) ? `<button class="lb rgc${rigOpenS.has(l.id) ? " on" : ""}" data-a="rgc" aria-label="Ver sus controles" title="Ver sus controles">${rigOpenS.has(l.id) ? "▾" : "▸"}</button>` : ""}<button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
     + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
     + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:var(--rec)">● Grabando…</span></div>` : "");
@@ -5106,7 +5130,7 @@ function buildLayers() {
     el.style.paddingLeft = dp ? `${dp * 14}px` : ""; el.classList.toggle("gdim", !visEff(q) && q.vis);
     el.textContent = (q.fold ? "📁 " : "") + (cl ? "↳ " : "") + (parOf(q) ? "🔗 " : "") + (q.mk ? "◐ " : "") + (q.text ? `T · ${q.text.s.split("\n")[0] || "Texto"}` : (q.ref ? "▣ " : q.vt ? "▶ " : q.pc ? "✦ " : q.mv ? "🎞 " : q.nul ? "✛ " : "") + q.name); });
   $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
-  $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? doc.layers.length : doc.layers.length + 1 + doc.tracks.length + (rec ? 1 : 0), 2, isPhone() ? (innerWidth > innerHeight ? 2 : 4) : 5) * ROW}px`;
+  $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? rows.length : rows.length + 1 + doc.tracks.length + (rec ? 1 : 0), 2, isPhone() ? (innerWidth > innerHeight ? 2 : 4) : 5) * ROW}px`;
   updVar(); tlDirty();
 }
 function updVar() {
@@ -5130,13 +5154,49 @@ $("#llist").addEventListener("click", e => {
   doc.active = l.id;
   if (a && a.dataset.a === "vis") l.vis = !l.vis;
   else if (a && a.dataset.a === "lock") l.lock = !l.lock;
+  else if (a && a.dataset.a === "rgc") { if (rigOpenS.has(l.id)) rigOpenS.delete(l.id); else rigOpenS.add(l.id); }
   buildLayers(); dirty = true; req(); save();
   if (a && a.dataset.a === "menu") openLayerMenu();
   if (a && a.dataset.a === "fx") openFx();
   else if (!a && $("#pFx").classList.contains("open")) openFx();
 });
+$("#llist").addEventListener("click", e => { if (Date.now() - lDragAt < 400) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 $("#llist").addEventListener("dblclick", e => { if (e.target.closest(".lr[data-id]")) openLayerMenu(); else if (e.target.closest(".lr[data-t]")) openTrack(); });
 $("#llist").addEventListener("scroll", tlDirty);
+// mantener pulsada una capa (350 ms quieta) y arrastrarla: cada fila de recorrido es un paso de Subir/Bajar (v49)
+let lDrag = null;
+const lDragEnd = () => {
+  const g = lDrag; lDrag = null; if (!g) return;
+  clearTimeout(g.t); $("#llist").classList.remove("ldrag");
+  if (!g.on) return;
+  g.done = Date.now(); lDragAt = g.done;
+  if (JSON.stringify(doc.layers.map(q => [q.id, q.in])) !== g.k0) { pushUndo(g.prev); save(); if (g.msg) toast(g.msg); }
+};
+let lDragAt = 0;
+$("#llist").addEventListener("pointerdown", e => {
+  const row = e.target.closest(".lr[data-id]");
+  if (!row || e.target.closest("button") || e.button > 0 || viewing) return;
+  if (lDrag) lDragEnd();
+  const id = +row.dataset.id, pid = e.pointerId, y0 = e.clientY;
+  lDrag = { id, pid, y0, n: 0, on: false, t: setTimeout(() => {
+    if (!lDrag || lDrag.pid !== pid) return;
+    const l = doc.layers.find(q => q.id === id); if (!l) return (lDrag = null);
+    Object.assign(lDrag, { on: true, prev: snap(), k0: JSON.stringify(doc.layers.map(q => [q.id, q.in])) });
+    doc.active = id; buildLayers(); $("#llist").classList.add("ldrag");
+    try { $("#llist").setPointerCapture(pid); } catch (_) {}
+    if (navigator.vibrate) navigator.vibrate(10);
+  }, 350) };
+});
+$("#llist").addEventListener("pointermove", e => {
+  const g = lDrag; if (!g || g.pid !== e.pointerId) return;
+  if (!g.on) { if (Math.abs(e.clientY - g.y0) > 8) { clearTimeout(g.t); lDrag = null; } return; }
+  e.preventDefault();
+  const k = Math.trunc((g.y0 - e.clientY) / ROW); // hacia arriba en la lista = la capa sube
+  while (k !== g.n) { const d = k > g.n ? 1 : -1, r = moveLayer(d, true); if (!r) { g.y0 -= (k - g.n) * ROW; break; } if (typeof r === "string") g.msg = r; g.n += d; }
+});
+for (const t of ["pointerup", "pointercancel"]) $("#llist").addEventListener(t, e => { if (lDrag && lDrag.pid === e.pointerId) lDragEnd(); });
+// en el iPad el dedo quieto que empieza a moverse sería scroll: mientras se arrastra una capa, no
+$("#llist").addEventListener("touchmove", e => { if (lDrag && lDrag.on) e.preventDefault(); }, { passive: false });
 $("#addL").addEventListener("click", () => {
   const prev = snap(), id = doc.nextId++, i = doc.layers.indexOf(curLayer());
   doc.layers.splice(i + 1, 0, newLayer(id, `Capa ${id}`, []));
@@ -5173,11 +5233,26 @@ $("#lPar").addEventListener("change", e => {
 $("#lName").addEventListener("input", e => { curLayer().name = e.target.value.slice(0, 40) || "Capa"; buildLayers(); save(); });
 $("#lName").addEventListener("keydown", e => { if (e.key === "Enter") closePops(); });
 $("#lOp").addEventListener("input", e => { const l = curLayer(); l.op = +e.target.value; $("#oLOp").textContent = `${Math.round(l.op * 100)} %`; dirty = true; req(); save(); });
-function moveLayer(d) {
+// los controles que siguen a su personaje van justo encima de él (no se dibujan: el orden solo es el de la lista)
+function rigGlue(L) {
+  const C = L.filter(q => q.nul && q.nul.rig != null && L.some(o => o.id === q.nul.rig && q.par === o.id));
+  if (!C.length) return L;
+  const out = L.filter(q => !C.includes(q));
+  for (const pc of out.filter(q => q.pc)) {
+    const mine = C.filter(q => q.nul.rig === pc.id); if (!mine.length) continue;
+    for (const q of mine) { if (pc.in != null) q.in = pc.in; else delete q.in; }
+    out.splice(out.indexOf(pc) + 1, 0, ...mine);
+  }
+  return out;
+}
+// quiet: un paso de un arrastre (sin deshacer propio ni aviso); devuelve si se movió
+function moveLayer(d, quiet) {
   const l = curLayer(), T = treeOf(doc.layers), at = findNode(T, l);
-  if (!at) return;
-  const { arr, i, par, n } = at, j = i + d, loose = !!(l.ref || l.vt);
-  const prev = snap();
+  if (!at) return false;
+  const { arr, i, par, n } = at, loose = !!(l.ref || l.vt);
+  let j = i + d; // salta las filas que no se ven y los controles del propio personaje
+  while (j >= 0 && j < arr.length && !arr[j].kids && (rigHid(arr[j].l) || (arr[j].l.nul && arr[j].l.nul.rig === l.id))) j += d;
+  const prev = quiet ? null : snap();
   let msg = "";
   if (j >= 0 && j < arr.length) {
     const t = arr[j];
@@ -5185,16 +5260,18 @@ function moveLayer(d) {
       // into the group next to it: at its bottom going up, at its top going down
       arr.splice(i, 1); if (d > 0) t.kids.unshift(n); else t.kids.push(n);
       keepPlace(l, () => { l.in = t.l.id; }); msg = `Dentro de «${t.l.name}»`;
-    } else { arr[i] = t; arr[j] = n; }
+    } else { arr.splice(i, 1); arr.splice(j, 0, n); }
   } else if (par) {
     // out of its group, right above or below it
     const up = findNode(T, par.l);
     arr.splice(i, 1); up.arr.splice(d > 0 ? up.i + 1 : up.i, 0, n);
     keepPlace(l, () => { if (par.l.in != null) l.in = par.l.in; else delete l.in; }); msg = `Fuera de «${par.l.name}»`;
-  } else return toast(d > 0 ? "Ya es la capa de arriba" : "Ya es la capa de abajo");
-  doc.layers = flatTree(T);
-  pushUndo(prev); buildLayers(); syncLayerFx(l); dirty = true; req(); save();
-  if (msg) toast(msg);
+  } else { if (!quiet) toast(d > 0 ? "Ya es la capa de arriba" : "Ya es la capa de abajo"); return false; }
+  doc.layers = rigGlue(flatTree(T));
+  if (!quiet) pushUndo(prev);
+  buildLayers(); syncLayerFx(l); dirty = true; req();
+  if (quiet) return msg || true;
+  save(); if (msg) toast(msg); return true;
 }
 let grpN = 0;
 // this layer and the one under it go in a new group; if the one under it is a group, this one joins it
@@ -5215,7 +5292,7 @@ $("#lGrp").addEventListener("click", () => {
   arr.splice(i - both.length + 1, both.length, { l: g, kids: both });
   doc.layers = flatTree(T); doc.active = id;
   pushUndo(prev); closePops(); buildLayers(); dirty = true; req(); save();
-  toast(`${name} creado · anímalo con Movimiento o Mover (V); Subir/Bajar mete o saca capas`);
+  toast(`${name} creado · anímalo con Movimiento o Mover (V); arrastra capas (manteniéndolas pulsadas) para meterlas o sacarlas`);
 });
 $("#lOut").addEventListener("click", () => {
   const l = curLayer(), g = grpOf(l); if (!g) return;
@@ -6043,7 +6120,8 @@ const RIG_NOTE = {
   bind: "Elige la capa en la lista de capas y toca su hueso: la capa lo sigue. Otra vez para soltarla.",
   mover: "Toca un hueso para darle un control que lo mueve en la escena. Otra vez para quitarlo.",
   rot: "Toca un hueso para darle un control que lo gira en la escena. Otra vez para quitarlo.",
-  try: "Arrastra un hueso para girarlo, o la base del primero para moverlo. No se guarda.",
+  ik: "Toca el último hueso de una cadena (la mano): en la escena, su control lo lleva y la cadena lo sigue. Otra vez para quitarlo.",
+  try: "Arrastra un hueso para girarlo, la base del primero para moverlo, o la punta de un hueso con IK para llevarlo. No se guarda.",
 };
 function rigToolSet(t) {
   rigTool = t; if (t !== "try") rigTry = null;
@@ -6059,7 +6137,7 @@ function rigHit(x, y, tipOnly) {
     const m = P.get(b.id), a = m.transformPoint({ x: 0, y: 0 }), t = m.transformPoint({ x: b.len, y: 0 }), vx = t.x - a.x, vy = t.y - a.y, L2 = vx * vx + vy * vy || 1;
     const u = clamp(((x - a.x) * vx + (y - a.y) * vy) / L2, 0, 1), ds = Math.hypot(x - a.x - u * vx, y - a.y - u * vy), dt = Math.hypot(x - t.x, y - t.y), db = Math.hypot(x - a.x, y - a.y);
     const d = tipOnly ? dt : ds;
-    if (d < tol && (!best || d < best.d)) best = { b, d, a, t, base: db < tol };
+    if (d < tol && (!best || d < best.d)) best = { b, d, a, t, base: db < tol, tip: dt < tol };
   }
   return best;
 }
@@ -6070,6 +6148,8 @@ function rigDown(x, y) {
   rigSel = h.b.id;
   if (rigTool === "try") {
     if (!rigTry) rigTry = { d: doc, D: {}, m: new Map() };
+    const ikc = h.tip && R.ctl.find(c => c.k === "ik" && c.bone === h.b.id);
+    if (ikc) { const I = rigTry.D.$ik || (rigTry.D.$ik = {}); I[ikc.id] = { x, y }; rigDrag = { k: "ik", t: I[ikc.id] }; rigTryUpd(); return; }
     const d = rigTry.D[h.b.id] || (rigTry.D[h.b.id] = { x: 0, y: 0, r: 0 });
     rigDrag = { k: "try", d, mv: h.base && !h.b.par, x0: x, y0: y, p: h.a, a0: Math.atan2(y - h.a.y, x - h.a.x), d0: { ...d } };
     return req();
@@ -6080,6 +6160,11 @@ function rigDown(x, y) {
     if (!l || l.fold || l.ref || l.vt || l.nul) return toast("Elige en la lista de capas una capa de dibujo");
     if (R.bind[l.id] && R.bind[l.id].bone === h.b.id) { delete R.bind[l.id]; toast(`«${l.name}» ya no sigue a «${h.b.name}»`); }
     else { R.bind[l.id] = { m: "pieza", bone: h.b.id }; toast(`«${l.name}» sigue a «${h.b.name}»`); }
+  } else if (rigTool === "ik") {
+    const i = R.ctl.findIndex(c => c.bone === h.b.id && c.k === "ik");
+    if (i >= 0) { const c = R.ctl.splice(i, 1)[0]; toast(`Control «${c.name}» quitado`); }
+    else if (!h.b.par) return toast("El IK va en el último hueso de una cadena: este no cuelga de ninguno");
+    else { const c = { id: uid(), name: `${h.b.name} IK`, k: "ik", bone: h.b.id, n: 2 }; R.ctl.push(c); toast(`«${c.name}»: en la escena, muévelo y la cadena lo sigue`); }
   } else {
     const k = rigTool === "rot" ? "rot" : "mover", i = R.ctl.findIndex(c => c.bone === h.b.id && c.k === k);
     if (i >= 0) { const c = R.ctl.splice(i, 1)[0]; toast(`Control «${c.name}» quitado`); }
@@ -6090,6 +6175,7 @@ function rigDown(x, y) {
 function rigMove(x, y) {
   const g = rigDrag; if (!g) return;
   if (g.k === "bone") { g.x1 = x; g.y1 = y; return req(); }
+  if (g.k === "ik") { g.t.x = x; g.t.y = y; return rigTryUpd(); }
   if (g.mv) { g.d.x = g.d0.x + x - g.x0; g.d.y = g.d0.y + y - g.y0; }
   else g.d.r = g.d0.r + (Math.atan2(y - g.p.y, x - g.p.x) - g.a0) * 180 / Math.PI;
   rigTryUpd();
@@ -6122,7 +6208,8 @@ function rigList() {
   $("#rigList").innerHTML = !R ? `<p class="note">Todavía no hay huesos. Elige «Hueso» y arrastra sobre el dibujo.</p>`
     : rigOrder(R).map(b => {
       const lay = Object.entries(R.bind).filter(([, v]) => v.bone === b.id).map(([k]) => (doc.layers.find(l => l.id === +k) || {}).name).filter(Boolean), cs = R.ctl.filter(c => c.bone === b.id);
-      return `<div class="rgrow" style="padding-left:${depth(b) * 14}px"><button class="tb${b.id === rigSel ? " on" : ""}" data-rgn="${b.id}">${esc(b.name)}</button><span class="note">${esc(lay.join(", "))}${cs.map(c => " " + (c.k === "rot" ? "↻" : "↔")).join("")}</span><button class="tb" data-rgd="${b.id}" aria-label="Borrar hueso">✕</button></div>`;
+      return `<div class="rgrow" style="padding-left:${depth(b) * 14}px"><button class="tb${b.id === rigSel ? " on" : ""}" data-rgn="${b.id}">${esc(b.name)}</button><span class="note">${esc(lay.join(", "))}${cs.map(c => " " + (c.k === "rot" ? "↻" : c.k === "ik" ? "IK" : "↔")).join("")}</span><button class="tb${b.st ? " on" : ""}" data-rgs="${b.id}" title="Se estira si el IK no llega">${b.st ? "Estira ✓" : "Estira"}</button><button class="tb" data-rgd="${b.id}" aria-label="Borrar hueso">✕</button></div>`
+        + cs.filter(c => c.k === "ik").map(c => `<div class="rgrow" style="padding-left:${depth(b) * 14 + 14}px"><span class="note">${esc(c.name)}</span><button class="tb" data-rgc="${c.id}" title="Cuántos huesos mueve el IK">${tx("Cadena")}: ${c.n || 2}</button><button class="tb${c.flip ? " on" : ""}" data-rgf="${c.id}" title="Dobla el codo hacia el otro lado">Codo ⇄</button></div>`).join("");
     }).join("");
 }
 function drawBones() {
@@ -6136,7 +6223,10 @@ function drawBones() {
       ctx.fillStyle = on ? "rgba(32,184,200,.55)" : "rgba(32,184,200,.25)"; ctx.fill(); ctx.lineWidth = on ? 2.5 : 1.5; ctx.stroke();
       ctx.beginPath(); ctx.arc(a.x, a.y, 5, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill(); ctx.stroke();
       const cs = R.ctl.filter(c => c.bone === b.id);
-      if (cs.length) { ctx.fillStyle = RIG_C; ctx.font = "600 14px -apple-system, system-ui, sans-serif"; ctx.fillText(cs.map(c => c.k === "rot" ? "↻" : "↔").join(" "), a.x + 9, a.y - 9); }
+      const cb = cs.filter(c => c.k !== "ik");
+      ctx.fillStyle = RIG_C; ctx.font = "600 14px -apple-system, system-ui, sans-serif";
+      if (cb.length) ctx.fillText(cb.map(c => c.k === "rot" ? "↻" : "↔").join(" "), a.x + 9, a.y - 9);
+      if (cs.some(c => c.k === "ik")) { ctx.beginPath(); ctx.arc(t.x, t.y, 8, 0, Math.PI * 2); ctx.stroke(); ctx.fillText("IK", t.x + 11, t.y - 9); }
     }
   }
   if (rigDrag && rigDrag.k === "bone") { const a = sp({ x: rigDrag.x0, y: rigDrag.y0 }), t = sp({ x: rigDrag.x1, y: rigDrag.y1 }); ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(t.x, t.y); ctx.stroke(); }
@@ -6705,7 +6795,7 @@ const sceneSecs = c => { const sd = subDocs.get(c.src); return sd ? sd.len / sd.
 function vclipMove(e, x) {
   const p = tlp, cl = p.c, df = Math.round((x - p.x) / pxf), r = tlc.getBoundingClientRect(), yy = e.clientY - r.top;
   if (!p.moved && Math.abs(x - p.x) < 5) {
-    const row = Math.floor((yy - RUL + $("#llist").scrollTop) / ROW), tl2 = [...doc.layers].reverse()[row];
+    const row = Math.floor((yy - RUL + $("#llist").scrollTop) / ROW), tl2 = tlRows()[row];
     if (!(tl2 && tl2.vt && tl2 !== p.l)) return;
   }
   if (!p.moved) { p.moved = true; p.snap = snap(); }
@@ -6713,7 +6803,7 @@ function vclipMove(e, x) {
   const room = a => Math.floor((sceneSecs(cl) - a) * doc.fps / cl.sp + 1e-6);
   if (p.sub === "move") {
     cl.t = Math.max(0, p.o.t + df);
-    const row = Math.floor((yy - RUL + $("#llist").scrollTop) / ROW), tl2 = [...doc.layers].reverse()[row];
+    const row = Math.floor((yy - RUL + $("#llist").scrollTop) / ROW), tl2 = tlRows()[row];
     if (tl2 && tl2.vt && tl2 !== p.l && !tl2.lock) { p.l.clips = p.l.clips.filter(c => c !== cl); tl2.clips.push(cl); p.l = tl2; selV = { l: tl2, c: cl }; doc.active = tl2.id; buildLayers(); }
   } else if (p.sub === "in") {
     const maxGrow = Math.min(p.o.t, Math.floor(p.o.a * doc.fps / cl.sp + 1e-6)), nd = clamp(p.o.d - df, 1, p.o.d + maxGrow), dd = p.o.d - nd;
@@ -7468,12 +7558,13 @@ const RIG_C = "#20b8c8";
 function rigFrom(R) {
   if (!R || typeof R !== "object") return null;
   const n = (v, d) => Number.isFinite(+v) ? +v : d, id = v => String(v || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
-  const bones = (Array.isArray(R.bones) ? R.bones : []).filter(b => b && id(b.id)).map(b => ({ id: id(b.id), name: String(b.name || "Hueso").slice(0, 40), ...(id(b.par) ? { par: id(b.par) } : {}), x: n(b.x, 0), y: n(b.y, 0), a: clampv(n(b.a, 0), -360, 360), len: clampv(n(b.len, 50), 1, 1e5) }));
+  const bones = (Array.isArray(R.bones) ? R.bones : []).filter(b => b && id(b.id)).map(b => ({ id: id(b.id), name: String(b.name || "Hueso").slice(0, 40), ...(id(b.par) ? { par: id(b.par) } : {}), x: n(b.x, 0), y: n(b.y, 0), a: clampv(n(b.a, 0), -360, 360), len: clampv(n(b.len, 50), 1, 1e5), ...(b.st ? { st: true } : {}) }));
   const ids = new Set(bones.map(b => b.id));
   for (const b of bones) if (b.par && (!ids.has(b.par) || b.par === b.id)) delete b.par;
   const bind = {};
   if (R.bind && typeof R.bind === "object") for (const [k, v] of Object.entries(R.bind)) if (Number.isFinite(+k) && v && v.m === "pieza" && ids.has(v.bone)) bind[+k] = { m: "pieza", bone: v.bone };
-  const ctl = (Array.isArray(R.ctl) ? R.ctl : []).filter(c => c && id(c.id) && (c.k === "mover" || c.k === "rot") && ids.has(c.bone)).map(c => ({ id: id(c.id), name: String(c.name || "Control").slice(0, 40), k: c.k, bone: c.bone }));
+  const ctl = (Array.isArray(R.ctl) ? R.ctl : []).filter(c => c && id(c.id) && (c.k === "mover" || c.k === "rot" || c.k === "ik") && ids.has(c.bone)).map(c => ({ id: id(c.id), name: String(c.name || "Control").slice(0, 40), k: c.k, bone: c.bone,
+    ...(c.k === "ik" ? { n: clampv(Math.round(n(c.n, 2)), 1, 12), ...(c.flip ? { flip: true } : {}) } : {}) }));
   return bones.length ? { bones, bind, ctl } : null;
 }
 // los huesos, cada padre antes que sus hijos (un ciclo roto deja al último sin padre)
@@ -7484,20 +7575,67 @@ function rigOrder(R) {
   return out;
 }
 const rigRest = b => new DOMMatrix().translate(b.x, b.y).rotate(b.a);
-// la pose: D[hueso] = {x, y, r} (cuánto se movió su base y cuánto giró). P = matriz de cada hueso, L = la de cada pieza
+const rigTip = b => ({ x: b.x + Math.cos(b.a * Math.PI / 180) * b.len, y: b.y + Math.sin(b.a * Math.PI / 180) * b.len });
+// la pose: D[hueso] = {x, y, r} (cuánto se movió su base y cuánto giró) y D.$ik[control] = {x, y} (adónde quiere llegar).
+// P = matriz de cada hueso (con su estirado), L = la de cada pieza, K = cuánto se estiró cada hueso
 function rigPoseOf(R, D) {
-  const P = new Map(), by = new Map(R.bones.map(b => [b.id, b]));
-  for (const b of rigOrder(R)) {
-    const d = D && D[b.id], pm = b.par && P.get(b.par);
-    let m = pm ? pm.multiply(rigRest(by.get(b.par)).inverse()) : new DOMMatrix();
-    if (d && (d.x || d.y)) m = m.translate(d.x || 0, d.y || 0);
-    m = m.multiply(rigRest(b));
-    if (d && d.r) m = m.rotate(d.r);
-    P.set(b.id, m);
+  const P = new Map(), N = new Map(), K = new Map(), by = new Map(R.bones.map(b => [b.id, b])), done = new Set(), IK = [];
+  for (const c of R.ctl) {
+    const t = c.k === "ik" && D && D.$ik && D.$ik[c.id];
+    if (!t) continue;
+    const ch = []; for (let b = by.get(c.bone); b && ch.length < (c.n || 2) && !ch.includes(b); b = b.par && by.get(b.par)) ch.unshift(b);
+    IK.push({ c, ch, t });
   }
+  for (const b of rigOrder(R)) {
+    if (done.has(b.id)) continue;
+    const d = D && D[b.id], pb = b.par && by.get(b.par), pn = pb && N.get(b.par);
+    let r = pb ? rigRest(pb).inverse() : new DOMMatrix();
+    if (d && (d.x || d.y)) r = r.translate(d.x || 0, d.y || 0);
+    r = r.multiply(rigRest(b));
+    if (d && d.r) r = r.rotate(d.r);
+    if (pn && (K.get(b.par) || 1) !== 1) r.e *= K.get(b.par); // el hijo se apoya en la punta estirada del padre
+    N.set(b.id, pn ? pn.multiply(r) : r); done.add(b.id);
+    const ik = IK.find(q => q.ch[0] === b);
+    if (ik) rigSolve(ik, N, K, done);
+  }
+  for (const b of R.bones) { const m = N.get(b.id), k = K.get(b.id); if (m) P.set(b.id, k && k !== 1 ? m.scale(k, 1) : m); }
   const L = new Map();
   for (const [lid, v] of Object.entries(R.bind)) { const m = P.get(v.bone); if (!m) continue; const q = m.multiply(rigRest(by.get(v.bone)).inverse()); if (!isIdM(q)) L.set(+lid, q); }
-  return { P, L };
+  return { P, L, K };
+}
+// resuelve una cadena de IK: desde la base de su primer hueso (ya colocada) hasta el objetivo
+function rigSolve(ik, N, K, done) {
+  const ch = ik.ch, n = ch.length, S = N.get(ch[0].id).transformPoint({ x: 0, y: 0 }), T = ik.t, R2D = 180 / Math.PI;
+  // el largo de cada tramo (de su base a la del siguiente; el último, su largo) y el ángulo de ese tramo dentro del hueso
+  const L = ch.map((b, i) => i < n - 1 ? Math.hypot(ch[i + 1].x - b.x, ch[i + 1].y - b.y) || b.len : b.len);
+  const off = ch.map((b, i) => i < n - 1 ? Math.atan2(ch[i + 1].y - b.y, ch[i + 1].x - b.x) * R2D - b.a : 0);
+  const tot = L.reduce((a, v) => a + v, 0), dist = Math.hypot(T.x - S.x, T.y - S.y), stL = ch.reduce((a, b, i) => a + (b.st ? L[i] : 0), 0);
+  const k = ch.map(b => b.st && dist > tot && stL > 0 ? 1 + (dist - tot) / stL : 1), Lk = L.map((v, i) => v * k[i]), totK = Lk.reduce((a, v) => a + v, 0);
+  const phi = Math.atan2(T.y - S.y, T.x - S.x), J = [S];
+  if (n === 1 || dist >= totK - 1e-9) { // no llega (o un solo hueso): en línea hacia el objetivo
+    let x = S.x, y = S.y; for (const l of Lk) { x += Math.cos(phi) * l; y += Math.sin(phi) * l; J.push({ x, y }); }
+  } else if (n === 2) {
+    const a = Lk[0], c = Lk[1], d = Math.max(dist, Math.abs(a - c) + 1e-6), A = Math.acos(clamp((a * a + d * d - c * c) / (2 * a * d), -1, 1));
+    const v1 = { x: ch[1].x - ch[0].x, y: ch[1].y - ch[0].y }, v2 = { x: Math.cos(ch[1].a * Math.PI / 180), y: Math.sin(ch[1].a * Math.PI / 180) };
+    let sg = v1.x * v2.y - v1.y * v2.x >= 0 ? 1 : -1; if (ik.c.flip) sg = -sg;
+    const t1 = phi - sg * A, E = { x: S.x + Math.cos(t1) * a, y: S.y + Math.sin(t1) * a }, t2 = Math.atan2(T.y - E.y, T.x - E.x);
+    J.push(E, { x: E.x + Math.cos(t2) * c, y: E.y + Math.sin(t2) * c });
+  } else { // FABRIK, desde la forma actual
+    const R0 = N.get(ch[0].id).multiply(rigRest(ch[0]).inverse());
+    for (let i = 1; i < n; i++) J.push(R0.transformPoint({ x: ch[i].x, y: ch[i].y }));
+    const lb = ch[n - 1]; J.push(R0.transformPoint({ x: lb.x + Math.cos(lb.a * Math.PI / 180) * lb.len, y: lb.y + Math.sin(lb.a * Math.PI / 180) * lb.len }));
+    if (ik.c.flip) for (let i = 1; i < n; i++) { const p = J[i], dx = T.x - S.x, dy = T.y - S.y, u = ((p.x - S.x) * dx + (p.y - S.y) * dy) / (dx * dx + dy * dy || 1); J[i] = { x: 2 * (S.x + u * dx) - p.x, y: 2 * (S.y + u * dy) - p.y }; }
+    const fit = (a, b, l) => { const dx = b.x - a.x, dy = b.y - a.y, m = Math.hypot(dx, dy) || 1; return { x: a.x + dx / m * l, y: a.y + dy / m * l }; };
+    for (let it = 0; it < 24; it++) {
+      J[n] = { x: T.x, y: T.y }; for (let i = n - 1; i >= 0; i--) J[i] = fit(J[i + 1], J[i], Lk[i]);
+      J[0] = S; for (let i = 0; i < n; i++) J[i + 1] = fit(J[i], J[i + 1], Lk[i]);
+      if (Math.hypot(J[n].x - T.x, J[n].y - T.y) < .01) break;
+    }
+  }
+  for (let i = 0; i < n; i++) {
+    const b = ch[i], th = Math.atan2(J[i + 1].y - J[i].y, J[i + 1].x - J[i].x) * R2D - off[i];
+    N.set(b.id, new DOMMatrix().translate(J[i].x, J[i].y).rotate(th)); K.set(b.id, k[i]); done.add(b.id);
+  }
 }
 // la matriz que el hueso añade a una capa del elemento que se está dibujando (null si no la mueve)
 function rigM(l) {
@@ -7512,6 +7650,7 @@ function rigDelta(l, R) {
     const q = rigCtlOf(l, c), b = R.bones.find(x => x.id === c.bone);
     if (!q || !b) continue;
     const Q = worldM(q) || new DOMMatrix(), M = Wi ? Wi.multiply(Q) : Q, px = q.xf ? q.xf.px : b.x, py = q.xf ? q.xf.py : b.y;
+    if (c.k === "ik") { const tp = rigTip(b), px2 = q.xf ? q.xf.px : tp.x, py2 = q.xf ? q.xf.py : tp.y, t = M.transformPoint({ x: px2, y: py2 }); (D.$ik || (D.$ik = {}))[c.id] = { x: t.x, y: t.y }; continue; }
     const d = D[b.id] || (D[b.id] = { x: 0, y: 0, r: 0 });
     if (c.k === "rot") d.r += Math.atan2(M.b, M.a) * 180 / Math.PI;
     else { const p = M.transformPoint({ x: px, y: py }); d.x += p.x - px; d.y += p.y - py; }
@@ -7534,7 +7673,7 @@ function rigSyncAll() {
       if (rigCtlOf(l, c)) { at = Math.max(at, doc.layers.indexOf(rigCtlOf(l, c))); continue; }
       const b = R.bones.find(x => x.id === c.bone), id = doc.nextId++;
       doc.layers.splice(++at, 0, { id, name: `${l.name} · ${c.name}`, vis: true, lock: false, op: 1, keys: [], nul: { rig: l.id, c: c.id }, par: l.id, ...(l.in != null ? { in: l.in } : {}),
-        xf: { px: Math.round(b.x * 10) / 10, py: Math.round(b.y * 10) / 10, keys: [] } });
+        xf: c.k === "ik" ? { px: Math.round(rigTip(b).x * 10) / 10, py: Math.round(rigTip(b).y * 10) / 10, keys: [] } : { px: Math.round(b.x * 10) / 10, py: Math.round(b.y * 10) / 10, keys: [] } });
       ch++;
     }
   }
@@ -7650,7 +7789,7 @@ let kSel = new Map(), kSelMode = false, kClip = null;
 function kSet(list) { kSel = new Map(list.map(o => [o.k, o])); syncKBar(); tlDirty(); }
 // every key on screen with where it sits in the timeline
 function kAll() {
-  const sy = $("#llist").scrollTop, rows = [...doc.layers].reverse(), out = [];
+  const sy = $("#llist").scrollTop, rows = tlRows(), out = [];
   rows.forEach((l, i) => {
     const y = RUL + i * ROW - sy;
     if (!l.lock) for (const k of l.keys) out.push({ k, t: "d", l, x: X(k.f), y: y + ROW / 2 });
@@ -8818,7 +8957,7 @@ function scrubSound(f) {
 }
 
 function drawAudio(c, w, h, sy) {
-  const hy = RUL + doc.layers.length * ROW - sy, T = th();
+  const hy = RUL + tlRows().length * ROW - sy, T = th();
   if (hy < h && hy + ROW > RUL) {
     c.fillStyle = T["tl-ruler"]; c.fillRect(0, hy, w, ROW);
     if (!doc.tracks.length) { c.fillStyle = T["tl-txt"]; c.fillText(tx("Pulsa ＋ Audio para importar música o voz · entra donde está el cabezal"), 12, hy + ROW / 2); }
@@ -8887,7 +9026,7 @@ function audioDown(e, x, y, ti) {
   const t = doc.tracks[ti];
   if (!t) return false;
   if (actTrack !== t.id) { actTrack = t.id; buildLayers(); }
-  const top = y - (RUL + (doc.layers.length + 1 + ti) * ROW - $("#llist").scrollTop) < 16;
+  const top = y - (RUL + (tlRows().length + 1 + ti) * ROW - $("#llist").scrollTop) < 16;
   let k = null, sub = null;
   for (const c of t.clips) {
     const x0 = XS(c.t), x1 = XS(c.t + c.d), wide = x1 - x0 > 30;
@@ -8911,7 +9050,7 @@ function audioMove(x, y) {
   const ds = (x - p.x) / (pxf * doc.fps), end = o.t + o.d;
   if (p.sub === "move") {
     k.t = Math.max(0, toFr(o.t + ds));
-    const nt = doc.tracks[Math.floor((y - RUL + $("#llist").scrollTop) / ROW) - doc.layers.length - 1];
+    const nt = doc.tracks[Math.floor((y - RUL + $("#llist").scrollTop) / ROW) - tlRows().length - 1];
     if (nt && nt !== p.t) { p.t.clips = p.t.clips.filter(c => c !== k); nt.clips.push(k); p.t = nt; actTrack = nt.id; buildLayers(); }
   } else if (p.sub === "tl") {
     const nt = clamp(toFr(o.t + ds), Math.max(0, o.t - o.a), end - .05);
@@ -9065,6 +9204,14 @@ $("#rgList").addEventListener("click", () => { togglePop("#pRig"); rigList(); })
 $("#rgDone").addEventListener("click", () => rigSet(false));
 $("#rigList").addEventListener("click", e => {
   const d = e.target.closest("[data-rgd]"); if (d) return rigDel(d.dataset.rgd);
+  const o = e.target.closest("[data-rgs],[data-rgc],[data-rgf]");
+  if (o && doc.rig) {
+    const R = doc.rig, prev = snap(), b = o.dataset.rgs && R.bones.find(q => q.id === o.dataset.rgs), c = R.ctl.find(q => q.id === (o.dataset.rgc || o.dataset.rgf));
+    if (b) { if (b.st) delete b.st; else b.st = true; }
+    else if (c && o.dataset.rgc) { let m = 0; for (let q = R.bones.find(x => x.id === c.bone); q && m < 12; q = q.par && R.bones.find(x => x.id === q.par)) m++; c.n = (c.n || 2) >= m ? Math.min(2, m) : (c.n || 2) + 1; }
+    else if (c) { if (c.flip) delete c.flip; else c.flip = true; }
+    pushUndo(prev); dirty = true; save(); rigList(); if (rigTry) rigTryUpd(); return;
+  }
   const n = e.target.closest("[data-rgn]"); if (!n || !doc.rig) return;
   const b = doc.rig.bones.find(q => q.id === n.dataset.rgn); if (!b) return;
   if (rigSel !== b.id) { rigSel = b.id; rigList(); return req(); }
