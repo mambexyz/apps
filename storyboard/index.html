@@ -54,6 +54,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 svg{display:block}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+:root.mirror #cv{transform:scaleX(-1)}
+#mirB{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 0 3px var(--acc);display:none}
+:root.mirror #mirB{display:block}
+#tMir.on{color:var(--acc)}
 
 .top{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));height:54px;display:flex;align-items:center;gap:4px;padding:0 var(--sp);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);transition:transform .25s,opacity .25s;z-index:5}
 .title{font-weight:650;padding:0 8px 0 4px;white-space:nowrap}
@@ -604,11 +608,13 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
 </head>
 <body class="home">
 <canvas id="cv"></canvas>
+<div id="mirB" aria-hidden="true"></div>
 
 <div class="top" id="top">
   <button class="ib" id="bHome" title="Volver al proyecto" aria-label="Volver al proyecto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
   <button class="title" id="tProj" title="Nombre y formato"><span id="projT">Proyecto</span><small id="projName">Escena 1</small> ▾</button>
   <button class="ib on" id="tSide" title="Mostrar u ocultar la barra lateral" aria-label="Barra lateral"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+  <button class="ib" id="tMir" title="Espejo: ver el dibujo al revés, sin cambiarlo (M)" aria-label="Espejo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M9 7 4 12l5 5z"/><path d="m15 7 5 5-5 5"/></svg></button>
   <button class="ib" id="fit" title="Encajar la cámara en pantalla (0)" aria-label="Encajar vista"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
   <button class="ib" id="clear" title="Vaciar el dibujo de este fotograma" aria-label="Vaciar dibujo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
   <div class="sep"></div>
@@ -705,6 +711,7 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
   <div class="btnrow" id="exFmt"><button class="tb" data-xf="mp4">Video</button><button class="tb" data-xf="gif">GIF</button><button class="tb" data-xf="png">Imagen</button></div>
   <div class="row"><span>Tamaño</span><select id="exSize"></select><output></output></div>
   <div class="row" id="exCodecRow"><span>Códec</span><select id="exCodec"><option value="h264">MP4 · H.264 (se abre en todas partes)</option><option value="h265">MP4 · H.265 / HEVC (pesa la mitad)</option></select><output></output></div>
+  <label class="row" id="exAlphaRow" title="Sin papel: el dibujo sobre transparente. En GIF, el borde se suaviza con el color del papel"><span>Fondo transparente</span><input type="checkbox" id="exAlpha"></label>
   <div class="row" id="exRangeRow"><span>Tramo</span><select id="exRange"><option value="all">Todo</option><option value="range">Solo el rango marcado</option></select><output></output></div>
   <div class="btnrow"><button class="tb on" id="exGo">Exportar</button><button class="tb" id="exCancel" disabled>Cancelar</button></div>
   <div class="xprog"><i id="exBar"></i></div>
@@ -729,6 +736,7 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
   <h3>Papel</h3>
   <div class="papers" id="papers"></div>
   <p class="note">El papel se mueve y hace zoom con el lienzo. Lápiz, grafito y carboncillo se agarran a su grano.</p>
+  <div class="row" title="Cuánto se oscurece lo que queda fuera de la cámara. Al 100 %, solo se ve el encuadre"><span>Fuera de cámara</span><input type="range" id="dimR" min="0" max="100" step="1" aria-label="Fuera de cámara"><output id="oDim"></output></div>
 </div>
 
 <div class="pop" id="pColor">
@@ -773,11 +781,19 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
     <button class="ib sm" id="zIn" title="Acercar la línea de tiempo" aria-label="Acercar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg></button>
   </div>
   <div class="tlb" id="tlb">
-    <div class="lcol"><div class="lhead"><span class="lt">Capas</span><span class="lbtns"><button id="addAny" aria-haspopup="menu">＋ Añadir…</button><button id="addT" title="Añadir una capa de texto (T)">＋T</button><button id="addN" title="Añadir un null: un punto vacío que mueve a las capas que lo siguen">＋Null</button><button id="addS" class="fonly" title="Añadir una escena del proyecto a la pista de video">＋Esc</button><button id="addV" class="fonly" title="Nueva pista de video">＋Pista</button><button id="addR" title="Añadir una imagen o styleframe de referencia">＋Ref</button><button id="addM" title="Añadir un video como capa (entra donde está el cabezal)">＋Video</button><button id="addRig" class="eonly" title="Rig del elemento: huesos, piezas que los siguen y controles para animarlo en la escena">Rig</button><button id="addL">＋Capa</button></span></div><div class="llist" id="llist"></div></div>
+    <div class="lcol"><div class="lhead"><span class="lt">Capas</span><span class="lbtns"><button id="addAny" aria-haspopup="menu">＋ Añadir…</button><button id="addT" title="Añadir una capa de texto (T)">＋T</button><button id="addN" title="Añadir un null: un punto vacío que mueve a las capas que lo siguen">＋Null</button><button id="addS" class="fonly" title="Añadir una escena del proyecto a la pista de video">＋Esc</button><button id="addV" class="fonly" title="Nueva pista de video">＋Pista</button><button id="addR" title="Añadir una imagen o styleframe de referencia">＋Ref</button><button id="addM" title="Añadir un video como capa (entra donde está el cabezal)">＋Video</button><button id="addRig" class="eonly" title="Rig del elemento: huesos, piezas que los siguen y controles para animarlo en la escena">Rig</button><button id="addA" title="Añadir una capa de ajuste: cambia cómo se ve lo que tiene debajo (color, desenfoque, grano…)">＋Ajuste</button><button id="addL">＋Capa</button></span></div><div class="llist" id="llist"></div></div>
     <div class="tlw"><canvas id="tlc"></canvas></div>
   </div>
 </div>
 
+<div class="pop low" id="pAdj">
+  <h3>Ajuste</h3>
+  <div class="row"><span>Tipo</span><select id="adT" aria-label="Tipo de ajuste"></select><output></output></div>
+  <div id="adC"></div>
+  <div class="row"><span>Opacidad</span><input type="range" id="adOp" min="0" max="1" step="0.01"><output id="oAdOp"></output></div>
+  <div class="btnrow"><button class="tb" id="adKey">◆ Keyframe aquí</button><button class="tb" id="adDelKey">Quitar keyframe</button><button class="tb" id="adLayer">Capa…</button></div>
+  <p class="note" id="adNote">Cambia cómo se ve todo lo que tiene debajo, en su grupo o en la escena. Pinta en esta capa para que solo actúe donde pintes.</p>
+</div>
 <div class="pop low" id="pMore">
   <h3>Línea de tiempo</h3>
   <div class="btnrow" id="moreBox"></div>
@@ -898,7 +914,7 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
 </div>
 <div id="v3Hud"><span id="v3Txt">Vista 3D</span><button class="tb" data-v3="34">¾</button><button class="tb" data-v3="front">Frente</button><button class="tb" data-v3="side">Lado</button><button class="tb" data-v3="top">Arriba</button><button class="tb" id="v3Exit">Volver</button></div>
 <div id="camHud"><span id="chTxt"></span><button class="tb" id="chKey" title="Keyframe de cámara en este fotograma">◆ Keyframe</button><button class="tb" id="chSet" title="Ajustes de cámara">Ajustes</button><button class="tb" id="chExit" title="Vuelve a la herramienta anterior">Volver a dibujar</button></div>
-<div id="rigBar" hidden role="toolbar" aria-label="Rig"><button data-rg="bone" title="Dibujar huesos">Hueso</button><button data-rg="bind" title="Unir la capa elegida a un hueso">Unir</button><button data-rg="mover" title="Control que mueve un hueso en la escena">Control ↔</button><button data-rg="rot" title="Control que gira un hueso en la escena">Control ↻</button><button data-rg="ik" title="Control IK: lleva la punta de una cadena y los huesos la siguen">IK</button><button data-rg="try" title="Probar la pose sin guardarla">Probar</button><button id="rgRest" title="Volver a la pose de reposo">Reposo</button><button id="rgList" title="Lista de huesos">Huesos…</button><button id="rgDone">Listo</button><div class="rnote" id="rgNote"></div></div>
+<div id="rigBar" hidden role="toolbar" aria-label="Rig"><button data-rg="bone" title="Dibujar huesos">Hueso</button><button data-rg="bind" title="Unir la capa elegida a un hueso">Unir</button><button class="rgb" data-rgb="pieza" title="La capa entera sigue a un hueso">Pieza</button><button class="rgb" data-rgb="doblar" title="El dibujo de la capa se dobla con los huesos, sin cortarlo">Doblar</button><button data-rg="mover" title="Control que mueve un hueso en la escena">Control ↔</button><button data-rg="rot" title="Control que gira un hueso en la escena">Control ↻</button><button data-rg="ik" title="Control IK: lleva la punta de una cadena y los huesos la siguen">IK</button><button data-rg="try" title="Probar la pose sin guardarla">Probar</button><button id="rgRest" title="Volver a la pose de reposo">Reposo</button><button id="rgList" title="Lista de huesos">Huesos…</button><button id="rgDone">Listo</button><div class="rnote" id="rgNote"></div></div>
 <div class="pop low" id="pRig">
   <h3>Huesos</h3>
   <div id="rigList"></div>
@@ -1091,6 +1107,10 @@ const TX_EN = {
 "Mostrar": "Show",
 "Encajar la cámara en pantalla (0)": "Fit the camera on screen (0)",
 "Encajar vista": "Fit view",
+"Espejo: ver el dibujo al revés, sin cambiarlo (M)": "Mirror: see the drawing flipped, without changing it (M)",
+"Espejo": "Mirror",
+"Espejo: lo ves al revés; el dibujo no cambia": "Mirror: you see it flipped; the drawing doesn't change",
+"Sin espejo": "Mirror off",
 "Vaciar el dibujo de este fotograma": "Clear the drawing in this frame",
 "Vaciar dibujo": "Clear drawing",
 "Lo que el iPad está enviando del lápiz": "What the iPad is getting from the pencil",
@@ -1114,6 +1134,55 @@ const TX_EN = {
 "Vista 3D: las capas separadas por su profundidad, con la cámara (3)": "3D View: the layers spread out by their depth, with the camera (3)",
 "Vista 3D": "3D View",
 "Papel": "Paper",
+"Fuera de cámara": "Off camera",
+"Pieza": "Piece",
+"Doblar": "Bend",
+"La capa entera sigue a un hueso": "The whole layer follows a bone",
+"El dibujo de la capa se dobla con los huesos, sin cortarlo": "The layer's drawing bends with the bones, without cutting it",
+"La capa elegida se dobla con todos los huesos. Toca huesos para que la doblen solo esos; otra vez para quitarlos.": "The chosen layer bends with all the bones. Tap bones so only those bend it; tap again to remove them.",
+"«{0}» se dobla con «{1}»": "“{0}” bends with “{1}”",
+"«{0}» ya no dobla «{1}»": "“{0}” no longer bends “{1}”",
+"«{0}» se dobla con todos los huesos": "“{0}” bends with all the bones",
+"Capas que se doblan": "Layers that bend",
+"todos los huesos": "all bones",
+"Ver influencia": "Show influence",
+"Tono, saturación y brillo": "Hue, saturation and brightness",
+"Filtro de color": "Color filter",
+"Niveles y contraste": "Levels and contrast",
+"Mapa de degradado": "Gradient map",
+"Blanco y negro / sepia": "Black and white / sepia",
+"Posterizar": "Posterize",
+"Viñeta": "Vignette",
+"Granulado": "Film grain",
+"Aberración cromática": "Chromatic aberration",
+"Pixelar": "Pixelate",
+"Desenfoque de movimiento": "Motion blur",
+"Ondular": "Wave",
+"Tono": "Hue",
+"Brillo": "Brightness",
+"Densidad": "Density",
+"Blanco": "White",
+"Gamma": "Gamma",
+"Sombras": "Shadows",
+"Luces": "Highlights",
+"Sepia": "Sepia",
+"Niveles": "Levels",
+"Fuerza": "Strength",
+"Suavidad": "Softness",
+"Tamaño del grano": "Grain size",
+"Cambia en cada fotograma": "Changes every frame",
+"Radio": "Radius",
+"Amplitud": "Amplitude",
+"Longitud de onda": "Wavelength",
+"Ajuste": "Adjustment",
+"Tipo": "Type",
+"Tipo de ajuste": "Adjustment type",
+"Capa…": "Layer…",
+"Capa de ajuste…": "Adjustment layer…",
+"＋Ajuste": "＋Adjust",
+"Añadir una capa de ajuste: cambia cómo se ve lo que tiene debajo (color, desenfoque, grano…)": "Add an adjustment layer: changes how everything below it looks (color, blur, grain…)",
+"Cambia cómo se ve todo lo que tiene debajo, en su grupo o en la escena. Pinta en esta capa para que solo actúe donde pintes.": "Changes how everything below it looks, in its group or in the scene. Paint on this layer so it only acts where you paint.",
+"Cuánto se oscurece lo que queda fuera de la cámara. Al 100 %, solo se ve el encuadre": "How much to darken what is outside the camera. At 100 %, only the frame shows",
 "Pinceles": "Brushes",
 "Más herramientas": "More tools",
 "Más": "More",
@@ -1152,6 +1221,10 @@ const TX_EN = {
 "Exportar video, GIF o imagen…": "Export video, GIF or image…",
 "Exportar": "Export",
 "GIF": "GIF",
+"Fondo transparente": "Transparent background",
+"Sin papel: el dibujo sobre transparente. En GIF, el borde se suaviza con el color del papel": "No paper: the drawing on transparent. In GIF, the edge is smoothed with the paper color",
+"{0} Sin papel, con fondo transparente.": "{0} No paper, with a transparent background.",
+"Sin papel, con fondo transparente.": "No paper, with a transparent background.",
 "‹ Volver al proyecto": "‹ Back to project",
 "Se guarda solo en este dispositivo. Para una copia de seguridad, usa «Guardar…» en la pantalla del proyecto: como archivo .zip o en GitHub.": "It's saved only on this device. For a backup, use «Save…» on the project screen: as a .zip file or on GitHub.",
 "GitHub": "GitHub",
@@ -2513,9 +2586,41 @@ function fxFrom(F) {
   return { bl: n(F.bl, 0, 0, 40), sa: n(F.sa, 0, 0, 1), va: n(F.va, 0, 0, 1), op: n(F.op, 0, 0, 1), col: /^#[0-9a-f]{6}$/i.test(F.col) ? F.col : "#c9d6e3" };
 }
 // APP_V = versión de esta app (pre.py exige que coincida con release.json). needV(doc) = la versión más vieja que lo entiende entero
-const APP_V = 52;
+const APP_V = 53;
 const docNew = D => !!D && +D.minv > APP_V;
+// capas de ajuste: [nombre, valores por defecto, controles] (mismo formato de controles que LF_D)
+const AD_D = {
+  hsl:    ["Tono, saturación y brillo", { h: 0, s: 0, l: 0 }, [["h", "Tono", -180, 180, 1, "°"], ["s", "Saturación", -100, 100, 1, "%"], ["l", "Brillo", -100, 100, 1, "%"]]],
+  tint:   ["Filtro de color", { c: "#ff9a3c", o: 35 }, [["c", "Color", "col"], ["o", "Densidad", 0, 100, 1, "%"]]],
+  levels: ["Niveles y contraste", { b: 0, w: 255, g: 1, ct: 0 }, [["b", "Negro", 0, 250, 1, ""], ["w", "Blanco", 5, 255, 1, ""], ["g", "Gamma", .2, 3, .05, ""], ["ct", "Contraste", -100, 100, 1, "%"]]],
+  gmap:   ["Mapa de degradado", { c: "#1b1f4a", c2: "#ffd27a", o: 100 }, [["c", "Sombras", "col"], ["c2", "Luces", "col"], ["o", "Cantidad", 0, 100, 1, "%"]]],
+  bw:     ["Blanco y negro / sepia", { o: 100, sp: 0 }, [["o", "Cantidad", 0, 100, 1, "%"], ["sp", "Sepia", 0, 100, 1, "%"]]],
+  invert: ["Invertir", { o: 100 }, [["o", "Cantidad", 0, 100, 1, "%"]]],
+  poster: ["Posterizar", { n: 4 }, [["n", "Niveles", 2, 16, 1, ""]]],
+  vign:   ["Viñeta", { o: 60, r: 75, sf: 50, c: "#000000" }, [["o", "Fuerza", 0, 100, 1, "%"], ["r", "Tamaño", 10, 150, 1, "%"], ["sf", "Suavidad", 1, 100, 1, "%"], ["c", "Color", "col"]]],
+  grain:  ["Granulado", { o: 25, s: 1.5, an: 1 }, [["o", "Cantidad", 0, 100, 1, "%"], ["s", "Tamaño del grano", 1, 8, .5, ""], ["an", "Cambia en cada fotograma", "ck"]]],
+  chroma: ["Aberración cromática", { d: 6, a: 0 }, [["d", "Distancia", 0, 40, 1, ""], ["a", "Ángulo", -180, 180, 1, "°"]]],
+  pixel:  ["Pixelar", { s: 16 }, [["s", "Tamaño", 2, 120, 1, ""]]],
+  blur:   ["Desenfoque", { r: 8 }, [["r", "Radio", 0, 80, 1, ""]]],
+  mblur:  ["Desenfoque de movimiento", { d: 30, a: 0 }, [["d", "Distancia", 0, 200, 1, ""], ["a", "Ángulo", -180, 180, 1, "°"]]],
+  wave:   ["Ondular", { a: 12, l: 120, v: 1 }, [["a", "Amplitud", 0, 80, 1, ""], ["l", "Longitud de onda", 10, 600, 1, ""], ["v", "Velocidad", 0, 10, .1, ""]]],
+};
+// limpia lo que llega de un archivo: solo lo que conoce el tipo, en su rango
+function adjPick(t, v) {
+  const D = AD_D[t], o = { ...D[1] }; if (!v || typeof v !== "object") return o;
+  for (const c of D[2]) { const k = c[0], x = v[k]; if (x === undefined) continue;
+    if (c[2] === "col") { if (/^#[0-9a-f]{6}$/i.test(x)) o[k] = x; } else if (c[2] === "ck") o[k] = x ? 1 : 0; else if (Number.isFinite(+x)) o[k] = clampv(+x, c[2], c[3]); }
+  return o;
+}
+function adjFrom(A) {
+  const t = AD_D[A.t] ? A.t : "hsl", out = { t, v: adjPick(t, A.v) };
+  if (Array.isArray(A.k)) { const ks = A.k.filter(k => k && Number.isFinite(+k.f)).map(k => ({ f: Math.max(0, Math.round(+k.f)), e: typeof k.e === "string" && k.e.length < 8 ? k.e : "io", v: adjPick(t, k.v) })).sort((a, b) => a.f - b.f).filter((k, i, K) => !i || k.f !== K[i - 1].f); if (ks.length) out.k = ks; }
+  return out;
+}
+const rigBends = R => !!R && Object.values(R.bind || {}).some(v => v && v.m === "doblar");
 function needV(d) {
+  if (d.layers.some(l => l.adj)) return 53;
+  if (rigBends(d.rig) || d.layers.some(l => { const e = l.pc && subDocs.get(l.pc.src); return e && rigBends(e.rig); })) return 53;
   if (d.rig && (d.rig.bones.some(b => b.st) || d.rig.ctl.some(c => c.k === "ik"))) return 49;
   if (d.layers.some(l => { const e = l.pc && subDocs.get(l.pc.src); return e && e.rig && (e.rig.bones.some(b => b.st) || e.rig.ctl.some(c => c.k === "ik")); })) return 49; // escena con un personaje que usa IK o estirar
   if (d.rig || d.layers.some(l => l.nul && l.nul.rig != null)) return 48;
@@ -2533,6 +2638,7 @@ function docFrom(D) {
         id: num(l.id, i + 1), name: String(l.name || `Capa ${i + 1}`).slice(0, 40), vis: l.vis !== false, lock: !!l.lock, op: clampv(num(l.op, 1), 0, 1),
         ...(typeof l.ref === "string" && l.ref ? { ref: l.ref.replace(/[^a-z0-9]/gi, "").slice(0, 24) } : {}),
         ...(l.text && typeof l.text === "object" ? { text: textFrom(l.text) } : {}),
+        ...(l.adj && typeof l.adj === "object" ? { adj: adjFrom(l.adj) } : {}),
         ...(l.xf && typeof l.xf === "object" ? { xf: xfFrom(l.xf) } : {}),
         ...(l.grp ? { grp: true } : {}), ...(l.nul ? { nul: l.nul.rig != null && Number.isFinite(+l.nul.rig) && l.nul.c ? { rig: +l.nul.rig, c: String(l.nul.c).replace(/[^a-z0-9]/gi, "").slice(0, 24) } : true } : {}),
         ...(l.par != null && Number.isFinite(+l.par) ? { par: +l.par } : {}),
@@ -2560,6 +2666,7 @@ function docFrom(D) {
     if (D.cam && D.cam.fx && typeof D.cam.fx === "object") doc.cam.fx = fxFrom(D.cam.fx);
     doc.w = clampv(Math.round(num(D.w, 1920)), 64, 4096); doc.h = clampv(Math.round(num(D.h, 1080)), 64, 4096);
     doc.paper = ["smooth", "drawing", "water", "kraft", "recyc", "grey", "black", "blue", "grid"].includes(D.paper) ? D.paper : S.paper;
+    if (typeof D.dim === "number" && Number.isFinite(D.dim)) doc.dim = clampv(D.dim, 0, 1);
     if (doc.kind === "frame") { doc.len = 1; doc.frame = 0; doc.range = { on: false, a: 0, b: 0 }; }
     // audio tracks; clip times are in seconds
     const sid = v => String(v || "").replace(/[^a-z0-9]/gi, "").slice(0, 24) || uid();
@@ -3272,7 +3379,7 @@ let lfxOff = null, onionOnly = false, lfBad = 0, lfQ = 1, lfUntil = 0, lfT = 0, 
 const lfMem = []; let lfPx = 0, lfTick = 0, lfMany = 1; // lfMany: capas con efectos a la vista
 const lfArea = r => (r.under.length + 1) * r.body.width * r.body.height;
 function lfDrop(i) { const e = lfMem.splice(i, 1)[0]; lfPx -= e.px; LFX.free(e.r); }
-function lfClear() { while (lfMem.length) lfDrop(0); LFX.flush(); }
+function lfClear() { while (lfMem.length) lfDrop(0); LFX.flush(); if (typeof adjMem !== "undefined") { adjMem.clear(); adjVg = null; } }
 addEventListener("visibilitychange", () => { if (document.hidden && !xJob) lfClear(); });
 // si la escena pesa, mientras se mueve algo se ve con menos detalle y se afina al parar
 const lfFast = () => !offscreen && (playing || performance.now() < lfUntil);
@@ -3304,6 +3411,8 @@ function lfSig(n, cam, m, T, A, wg) {
   A.push(l.id, l.vis, r5(M.a), r5(M.b), r5(M.c), r5(M.d), Math.round((M.e - T[0]) * 50), Math.round((M.f - T[1]) * 50), v ? v.ta : 0, v ? v.tc : 0, l.clip, l.mk, l.mki);
   if (n.kids) { for (const q of n.kids) { A.push(q.l.op, JSON.stringify(fxAt(q.l, doc.frame))); if (!lfSig(q, cam, m, T, A, w)) return false; } return true; }
   if (l.text) { A.push(JSON.stringify(l.text), doc.frame); return true; }
+  if (l.adj) A.push(l.adj.t, JSON.stringify(adjAt(l, doc.frame)), adjMoves(l) ? doc.frame : -1);
+  if (doc.rig && rigBendOf(l)) A.push(rigBendSig(l));
   const k = heldKey(l, doc.frame); A.push(w ? w.k : "", liveTail && drawing && drawing.key === k ? liveTail : 0);
   if (k) for (const st of k.strokes) A.push(st, RIB.mark(st), st.c, st.o, st.s);
   return true;
@@ -3472,10 +3581,141 @@ function renderScene(c) {
   renderNodes(c, treeOf(doc.layers), cam, fx);
 }
 // one level of the layer tree: a group counts as one layer here (it can clip, be clipped or be a mask)
+// ---------- capas de ajuste: actúan sobre lo de debajo dentro de su grupo ----------
+// valores en el fotograma f (con keyframes: las curvas de siempre)
+function adjAt(l, f) {
+  const A = l.adj, K = A.k; if (!K || !K.length) return A.v;
+  let i = -1; for (let j = 0; j < K.length; j++) if (K[j].f <= f) i = j; else break;
+  if (i < 0) return K[0].v; const a = K[i], b = K[i + 1]; if (!b || a.f === f) return a.v;
+  const t = easeK(a, (f - a.f) / (b.f - a.f)), o = { ...a.v };
+  for (const c of AD_D[A.t][2]) { const k = c[0], x = a.v[k], y = b.v[k]; if (y === undefined) continue; if (c[2] === "col") o[k] = mixHex(x, y, clampv(t, 0, 1)); else if (c[2] !== "ck") o[k] = x + (y - x) * t; }
+  return o;
+}
+const adjLive = l => !!l.adj && l.vis && l.op > .001;
+const adjMoves = l => l.adj.t === "wave" && adjAt(l, doc.frame).v > 0 || l.adj.t === "grain" && adjAt(l, doc.frame).an;
+let adjCv = null, adjCvG = null, adjCv2 = null, adjMk = null;
+const adjCanvas = (c, w, h, rd) => { if (!c) { c = document.createElement("canvas"); c.__x = c.getContext("2d", rd ? { willReadFrequently: true } : undefined); } if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const x = c.__x; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.imageSmoothingEnabled = true; x.clearRect(0, 0, w, h); return c; };
+// aplica la capa de ajuste l a lo pintado en t (el lienzo temporal de composite); m = transformación escena → t
+function adjRun(t, l, m, cam) {
+  const w = t.width, h = t.height, V = adjAt(l, doc.frame), T = l.adj.t, s = Math.hypot(m.a, m.b) || 1;
+  const read = !["pixel", "blur", "mblur", "wave"].includes(T);
+  let out; if (read) out = adjCv = adjCanvas(adjCv, w, h, true); else out = adjCvG = adjCanvas(adjCvG, w, h); const x = out.__x;
+  if (read) { x.drawImage(t, 0, 0); adjPx(x, w, h, T, V, m, s); }
+  else if (T === "pixel") { const S = Math.max(1, V.s * s), tw = Math.max(1, Math.round(w / S)), th = Math.max(1, Math.round(h / S)); adjCv2 = adjCanvas(adjCv2, tw, th); adjCv2.__x.drawImage(t, 0, 0, tw, th); x.imageSmoothingEnabled = false; x.drawImage(adjCv2, 0, 0, tw, th, 0, 0, w, h); }
+  else if (T === "blur") {
+    const R = V.r * s; if (R < .6) x.drawImage(t, 0, 0);
+    else { // encoger y volver a crecer por pasos: un desenfoque suave sin ctx.filter
+      const f = Math.min(64, Math.max(1.5, R * 1.2)), tw = Math.max(1, Math.round(w / f)), th = Math.max(1, Math.round(h / f));
+      let src = t, cw = w, ch = h; const st = [];
+      while (cw / 2 > tw && st.length < 6) { cw = Math.max(tw, Math.round(cw / 2)); ch = Math.max(th, Math.round(ch / 2)); const d = fxCanvas(20 + st.length, cw, ch); d.getContext("2d").clearRect(0, 0, cw, ch); d.getContext("2d").drawImage(src, 0, 0, cw, ch); st.push(d); src = d; }
+      const up = fxCanvas(30, Math.max(1, tw * 3), Math.max(1, th * 3)); up.getContext("2d").clearRect(0, 0, up.width, up.height); up.getContext("2d").drawImage(src, 0, 0, up.width, up.height);
+      x.drawImage(up, 0, 0, w, h);
+    }
+  } else if (T === "mblur") {
+    const D = V.d * s, n = Math.max(1, Math.min(24, Math.ceil(D / 2))), a = V.a * Math.PI / 180;
+    for (let i = 0; i < n; i++) { const q = n > 1 ? i / (n - 1) - .5 : 0; x.globalAlpha = 1 / (i + 1); x.drawImage(t, Math.cos(a) * D * q, Math.sin(a) * D * q); }
+    x.globalAlpha = 1;
+  } else if (T === "wave") {
+    const A = V.a * s, L = Math.max(1, V.l), ph = doc.frame * V.v * .25, step = 2;
+    for (let y = 0; y < h; y += step) { const yd = (y - m.f) / s; x.drawImage(t, 0, y, w, step, Math.sin(yd / L * 2 * Math.PI + ph) * A, y, w, step); }
+  }
+  // opacidad y máscara (lo pintado en la capa): resultado = original·(1 − k) + ajustado·k
+  const k = l.op, key = heldKey(l, doc.frame), mask = key && key.strokes.length;
+  if (k >= .999 && !mask) return out;
+  if (mask) {
+    adjMk = adjCanvas(adjMk, w, h); const mx = adjMk.__x; mx.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
+    const op = l.op; l.op = 1; try { drawL(mx, l, cam); } finally { l.op = op; }
+  }
+  adjCv2 = adjCanvas(adjCv2, w, h); const o2 = adjCv2.__x;
+  o2.drawImage(t, 0, 0); o2.globalCompositeOperation = "destination-out"; o2.globalAlpha = k; if (mask) o2.drawImage(adjMk, 0, 0); else o2.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = "destination-in"; x.globalAlpha = k; if (mask) x.drawImage(adjMk, 0, 0); else x.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = "lighter"; x.globalAlpha = 1; x.drawImage(adjCv2, 0, 0); x.globalCompositeOperation = "source-over";
+  return out;
+}
+// los de píxel: color y los que leen la posición (viñeta, grano, aberración)
+let adjVg = null;
+function adjPx(x, W0, H0, T, V, m0, s) {
+  // solo el encuadre (la escena) dentro del lienzo: fuera de cámara no hace falta
+  const rx = clampv(Math.floor(m0.e), 0, W0), ry = clampv(Math.floor(m0.f), 0, H0), w = clampv(Math.ceil(m0.e + doc.w * m0.a), 0, W0) - rx, h = clampv(Math.ceil(m0.f + doc.h * m0.d), 0, H0) - ry;
+  if (w <= 0 || h <= 0) return;
+  const m = { e: m0.e - rx, f: m0.f - ry };
+  const im = x.getImageData(rx, ry, w, h), d = im.data, n = d.length;
+  const lerp = (a, b, t) => a + (b - a) * t, cl = v => v < 0 ? 0 : v > 255 ? 255 : v, tab = () => new Float32Array(256);
+  if (T === "hsl") {
+    // giro de tono (matriz de luminancia), saturación respecto a la luminancia y brillo: todo es lineal, una matriz
+    const th = V.h * Math.PI / 180, co = Math.cos(th), si = Math.sin(th), S = 1 + V.s / 100, L = V.l / 100, lr = .2126, lg = .7152, lb = .0722;
+    const H = [.213 + co * .787 - si * .213, .715 - co * .715 - si * .715, .072 - co * .072 + si * .928, .213 - co * .213 + si * .143, .715 + co * .285 + si * .140, .072 - co * .072 - si * .283, .213 - co * .213 - si * .787, .715 - co * .715 + si * .715, .072 + co * .928 + si * .072];
+    const Sm = [S + (1 - S) * lr, (1 - S) * lg, (1 - S) * lb, (1 - S) * lr, S + (1 - S) * lg, (1 - S) * lb, (1 - S) * lr, (1 - S) * lg, S + (1 - S) * lb];
+    const mul = (A, B) => { const o = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o.push(A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]); return o; };
+    const k = L > 0 ? 1 - L : 1 + L, off = L > 0 ? 255 * L : 0, F = mul(Sm, H).map(v => v * k);
+    const t = F.map(() => tab()); for (let v = 0; v < 256; v++) for (let j = 0; j < 9; j++) t[j][v] = F[j] * v;
+    const [a0, a1, a2, b0, b1, b2, c0, c1, c2] = t;
+    for (let i = 0; i < n; i += 4) { if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2]; d[i] = a0[r] + a1[g] + a2[b] + off; d[i + 1] = b0[r] + b1[g] + b2[b] + off; d[i + 2] = c0[r] + c1[g] + c2[b] + off; }
+  } else if (T === "vign") {
+    const key = [w, h, m.e, m.f, s, V.r, V.sf].join();
+    if (!adjVg || adjVg.key !== key) { // el factor de cada píxel (0..1), guardado mientras no cambie la forma
+      const K = new Float32Array(w * h), cx = doc.w / 2, cy = doc.h / 2, hd = Math.hypot(cx, cy), r1 = V.r / 100, r0 = Math.max(0, r1 - V.sf / 100), DX = new Float32Array(w);
+      for (let X = 0; X < w; X++) { const q = ((X - m.e) / s - cx) / hd; DX[X] = q * q; }
+      for (let y = 0, p = 0; y < h; y++) { let dy = ((y - m.f) / s - cy) / hd; dy *= dy; for (let X = 0; X < w; X++, p++) { const q = Math.sqrt(DX[X] + dy) * 1.414, t = q <= r0 ? 0 : q >= r1 ? 1 : (q - r0) / (r1 - r0 || 1); K[p] = t * t * (3 - 2 * t); } }
+      adjVg = { key, K };
+    }
+    const K = adjVg.K, [cr, cg, cb] = rgb(V.c), o = V.o / 100;
+    for (let i = 0, p = 0; i < n; i += 4, p++) { if (!d[i + 3]) continue; const k = K[p] * o; if (k) { d[i] += (cr - d[i]) * k; d[i + 1] += (cg - d[i + 1]) * k; d[i + 2] += (cb - d[i + 2]) * k; } }
+  } else if (T === "grain") {
+    // un valor por celda del grano (en unidades de la escena), buscado por fila y columna
+    const g = Math.max(1, V.s), a = V.o / 100 * 160, seed = V.an ? doc.frame * 7919 : 0, CX = new Int32Array(w);
+    let c0 = Infinity, c1 = -Infinity; for (let X = 0; X < w; X++) { const q = Math.floor((X - m.e) / s / g); CX[X] = q; if (q < c0) c0 = q; if (q > c1) c1 = q; }
+    const nc = c1 - c0 + 1, row = new Float32Array(nc); let gy0 = null;
+    for (let X = 0; X < w; X++) CX[X] -= c0;
+    for (let y = 0, i = 0; y < h; y++) {
+      const gy = Math.floor((y - m.f) / s / g);
+      if (gy !== gy0) { gy0 = gy; for (let j = 0; j < nc; j++) { let q = ((j + c0) * 374761393 + gy * 668265263 + seed * 2246822519) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); q ^= q >>> 16; row[j] = ((q & 1023) / 1023 - .5) * a; } }
+      for (let X = 0; X < w; X++, i += 4) { if (!d[i + 3]) continue; const v = row[CX[X]]; d[i] += v; d[i + 1] += v; d[i + 2] += v; }
+    }
+  } else if (T === "chroma") {
+    const D = V.d * s, an = V.a * Math.PI / 180, ox = Math.round(Math.cos(an) * D), oy = Math.round(Math.sin(an) * D), src = new Uint8ClampedArray(d);
+    const at = (X, y, c) => { X = X < 0 ? 0 : X >= w ? w - 1 : X; y = y < 0 ? 0 : y >= h ? h - 1 : y; return (y * w + X) * 4 + c; };
+    for (let y = 0, i = 0; y < h; y++) for (let X = 0; X < w; X++, i += 4) { const ir = at(X - ox, y - oy, 0), ib = at(X + ox, y + oy, 2), ar = src[ir + 3], ab = src[ib + 1], ag = src[i + 3], A = Math.max(ar, ag, ab); if (!A) continue;
+      d[i] = src[ir] * ar / A; d[i + 1] = src[i + 1] * ag / A; d[i + 2] = src[ib] * ab / A; d[i + 3] = A; }
+  } else if (T === "levels" || T === "invert" || T === "poster") {
+    const lut = new Uint8ClampedArray(256);
+    if (T === "levels") { const c = (V.ct + 100) / 100, f = c <= 1 ? c : 1 / Math.max(.01, 2 - c); for (let v = 0; v < 256; v++) { let q = clampv((v - V.b) / Math.max(1, V.w - V.b), 0, 1); q = Math.pow(q, 1 / V.g); lut[v] = ((q - .5) * f + .5) * 255; } }
+    else if (T === "invert") { const o = V.o / 100; for (let v = 0; v < 256; v++) lut[v] = lerp(v, 255 - v, o); }
+    else { const L = Math.max(2, Math.round(V.n)) - 1; for (let v = 0; v < 256; v++) lut[v] = Math.round(Math.round(v / 255 * L) / L * 255); }
+    for (let i = 0; i < n; i += 4) { if (!d[i + 3]) continue; d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; }
+  } else { // por luminancia (tinte, mapa de degradado, blanco y negro): canal·(1 − o) + tabla[luminancia]
+    const [cr, cg, cb] = rgb(V.c || "#000000"), [dr, dg, db] = rgb(V.c2 || "#ffffff"), o = (V.o ?? 100) / 100, sp = (V.sp || 0) / 100, cy0 = .2126 * cr + .7152 * cg + .0722 * cb || 1;
+    const A = tab(), R = tab(), G = tab(), B = tab();
+    for (let v = 0; v < 256; v++) { A[v] = v * (1 - o); let r, g, b;
+      if (T === "tint") { const k = v / cy0; r = cr * k; g = cg * k; b = cb * k; }
+      else if (T === "gmap") { const t = v / 255; r = lerp(cr, dr, t); g = lerp(cg, dg, t); b = lerp(cb, db, t); }
+      else { r = lerp(v, v * 1.07 + 20, sp); g = lerp(v, v * .95 + 8, sp); b = lerp(v, v * .78 - 6, sp); }
+      R[v] = r * o; G[v] = g * o; B[v] = b * o; }
+    for (let i = 0; i < n; i += 4) { if (!d[i + 3]) continue; const y = (54 * d[i] + 183 * d[i + 1] + 19 * d[i + 2]) >> 8; d[i] = A[d[i]] + R[y]; d[i + 1] = A[d[i + 1]] + G[y]; d[i + 2] = A[d[i + 2]] + B[y]; }
+  }
+  x.putImageData(im, rx, ry);
+}
+// lo ya calculado, por capa de ajuste: { sig, cv }
+const adjMem = new Map();
 function renderNodes(c, N, cam, fx) {
+  // la última capa de ajuste visible: lo de debajo se pinta aparte y se ajusta; lo de encima, encima
+  if (!maskPass) for (let i = N.length - 1; i >= 0; i--) if (N[i].l.adj) {
+    if (!adjLive(N[i].l)) continue;
+    const a = N[i].l, below = N.slice(0, i), m = c.getTransform(), cw = c.canvas.width, ch = c.canvas.height;
+    if (below.length) {
+      const A = [cw, ch, m.a, m.b, m.c, m.d, m.e, m.f, a.op], id = `${doc.id}:${a.id}`;
+      const can = !offscreen && !fx && [...below, N[i]].every(q => lfSig(q, cam, m, [0, 0], A, wigNow)), sig = can && A.join("|"), got = can && adjMem.get(id);
+      if (got && got.sig === sig) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(got.cv, 0, 0); c.restore(); }
+      else composite(c, 1, x => renderNodes(x, below, cam, fx), t => { const img = adjRun(t, a, m, cam);
+        if (can) { const e = adjMem.get(id) || { cv: document.createElement("canvas") }; adjMem.delete(id); if (e.cv.width !== cw || e.cv.height !== ch) { e.cv.width = cw; e.cv.height = ch; } const g = e.cv.getContext("2d"); g.clearRect(0, 0, cw, ch); g.drawImage(img, 0, 0); e.sig = sig; adjMem.set(id, e); while (adjMem.size > 2) adjMem.delete(adjMem.keys().next().value); }
+        return { img, filter: "none", alpha: 1 }; });
+    }
+    N = N.slice(i + 1); break;
+  }
   const clipN = j => j > 0 && !!N[j].l.clip && clipOk(N[j].l) && clipOk(N[j - 1].l);
   for (let i = 0; i < N.length; i++) {
     const n = N[i], l = n.l;
+    if (l.adj) continue; // no se pinta: actúa sobre lo de debajo (arriba)
     if (l.ref) { if (l.vis && !offscreen) drawRef(c, l); continue; }
     // the layers clipped to this one sit right above it
     let j = i + 1;
@@ -3515,7 +3755,8 @@ function renderLayer(c, l) {
   const k = heldKey(l, doc.frame);
   if (!k || !k.strokes.length) return;
   const pw = wigNow; wigNow = wigOf(l, doc.frame) || pw;
-  try { paintLayer(c, l, v, m, x => drawSelKey(x, k)); } finally { wigNow = pw; }
+  const kb = doc.rig && rigBendOf(l) ? rigBendKey(l, k) : k;
+  try { paintLayer(c, l, v, m, x => drawSelKey(x, kb)); } finally { wigNow = pw; }
 }
 // ---------- the camera: an animatable frame over the drawing, with parallax per layer depth ----------
 let camLook = false, camDrag = null, camHandles = null;
@@ -3697,7 +3938,7 @@ function frame() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const fw = doc.w * z, fh = doc.h * z;
   ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(x, y, fw, fh);
-  ctx.fillStyle = viewing ? "#000" : th().dimcam; ctx.fill("evenodd");
+  ctx.fillStyle = viewing ? "#000" : dimFill(); ctx.fill("evenodd");
   if (!viewing) {
   ctx.strokeStyle = "#ff9500"; ctx.lineWidth = 2; ctx.strokeRect(x, y, fw, fh);
   const k = Math.min(60, fw / 6);
@@ -3806,6 +4047,28 @@ function redo() { if (txEd) textOff(); editEnd(); tlp = null; if (!redoS.length)
 
 // ---------- input ----------
 const toWorld = (cx, cy) => [(cx - view.x) / view.z, (cy - view.y) / view.z];
+// ---- espejo de la vista: el lienzo se voltea con CSS y el puntero se refleja aquí, una sola vez por evento ----
+let mirror = false;
+function mirEv(e) {
+  if (!mirror || e.__mir) return e;
+  const r = cv.getBoundingClientRect(), def = (k, v) => Object.defineProperty(e, k, { value: v, configurable: true });
+  def("__mir", 1); def("clientX", r.left + r.right - e.clientX);
+  if (typeof e.pageX === "number") def("pageX", r.left + r.right - e.clientX + scrollX);
+  if (e.tiltX) def("tiltX", -e.tiltX);
+  if (typeof e.deltaX === "number" && e.deltaX) def("deltaX", -e.deltaX);
+  for (const k of ["getCoalescedEvents", "getPredictedEvents"]) if (typeof e[k] === "function") { const f = e[k].bind(e); def(k, () => f().map(mirEv)); }
+  return e;
+}
+for (const t of ["pointerdown", "pointermove", "pointerup", "pointercancel", "pointerover", "pointerenter", "pointerleave", "wheel", "contextmenu", "click", "dblclick"])
+  addEventListener(t, e => { if (e.target === cv) mirEv(e); }, { capture: true, passive: true });
+// lo que se escribe encima del lienzo (cámara, rig, foco) se escribe al revés para que se lea bien en espejo
+{ const c = cv.getContext("2d"), fill = c.fillText;
+  c.fillText = function (t, x, y, w) { if (!mirror) return w === undefined ? fill.call(this, t, x, y) : fill.call(this, t, x, y, w); this.save(); this.translate(x, y); this.scale(-1, 1); w === undefined ? fill.call(this, t, 0, 0) : fill.call(this, t, 0, 0, w); this.restore(); }; }
+function setMirror(on) {
+  mirror = !!on; document.documentElement.classList.toggle("mirror", mirror);
+  const b = $("#tMir"); if (b) { b.classList.toggle("on", mirror); b.setAttribute("aria-pressed", mirror); }
+  tr("espejo", mirror ? 1 : 0); req();
+}
 const pres = ev => ev.pointerType === "pen" ? clamp(ev.pressure || 0, .02, 1) : .6;
 function meter(e) {
   if (e.pointerType === "pen") {
@@ -3879,7 +4142,7 @@ function eyeAt(x, y) {
   for (const u of used) { const [r, g, b] = rgb(u), q = Math.abs(r - d[0]) + Math.abs(g - d[1]) + Math.abs(b - d[2]); if (q < best) { best = q; c = u; } }
   eye.c = c;
   const el = $("#eye"); el.style.setProperty("--new", c); el.querySelector("span").textContent = c.toUpperCase();
-  el.style.left = `${clamp(x, 54, innerWidth - 54)}px`; el.style.top = `${y > 150 ? y - 86 : y + 86}px`; el.classList.add("on");
+  el.style.left = `${clamp(mirror ? innerWidth - x : x, 54, innerWidth - 54)}px`; el.style.top = `${y > 150 ? y - 86 : y + 86}px`; el.classList.add("on");
 }
 function eyeEnd(ok) {
   const c = eye.c; eye = null; $("#eye").classList.remove("on");
@@ -4722,7 +4985,48 @@ function buildPapers() {
   });
   syncUI();
 }
-$("#tPaper").addEventListener("click", () => { buildPapers(); togglePop("#pPaper"); });
+const syncDim = () => { const v = Math.round(dimOf() * 100); $("#dimR").value = v; $("#oDim").textContent = v + " %"; };
+// panel de la capa de ajuste: con keyframes, el cambio va al keyframe de este fotograma (y lo crea si no hay)
+let adPrev = null;
+function openAdj() { const l = curLayer(); if (!l || !l.adj) return; closePops(); adjBuild(); $("#pAdj").classList.add("open"); }
+function adjBuild() {
+  const l = curLayer(); if (!l || !l.adj) return;
+  const T = l.adj.t, V = adjAt(l, doc.frame);
+  $("#adT").innerHTML = Object.keys(AD_D).map(t => `<option value="${t}">${tx(AD_D[t][0])}</option>`).join(""); $("#adT").value = T;
+  $("#adC").innerHTML = AD_D[T][2].map(c => c[2] === "col" ? `<div class="row"><span>${tx(c[1])}</span><input type="color" data-k="${c[0]}" value="${V[c[0]]}"></div>`
+    : c[2] === "ck" ? `<label class="row"><span>${tx(c[1])}</span><input type="checkbox" data-k="${c[0]}"${V[c[0]] ? " checked" : ""}></label>`
+    : `<div class="row"><span>${tx(c[1])}</span><input type="range" data-k="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${V[c[0]]}"><output>${+(+V[c[0]]).toFixed(2)}${c[5]}</output></div>`).join("");
+  $("#adOp").value = l.op; $("#oAdOp").textContent = `${Math.round(l.op * 100)} %`;
+  const K = l.adj.k || [], on = K.some(k => k.f === doc.frame);
+  $("#adKey").classList.toggle("on", on); $("#adDelKey").disabled = !on;
+}
+function adjSet(k, v) {
+  const l = curLayer(); if (!l || !l.adj) return; if (!adPrev) adPrev = snap();
+  const K = l.adj.k;
+  if (K && K.length) { const f = doc.frame, at = K.find(q => q.f === f), nv = { ...(at ? at.v : adjAt(l, f)), [k]: v }; l.adj = { ...l.adj, k: [...K.filter(q => q.f !== f), { f, e: at ? at.e : "io", v: nv }].sort((a, b) => a.f - b.f) }; }
+  else l.adj = { ...l.adj, v: { ...l.adj.v, [k]: v } };
+  dirty = true; req();
+}
+const adjDone = () => { if (adPrev) { pushUndo(adPrev); adPrev = null; save(); drawTL(); } };
+$("#adC").addEventListener("input", e => { const el = e.target, k = el.dataset.k; if (!k) return; const c = AD_D[curLayer().adj.t][2].find(q => q[0] === k);
+  const v = el.type === "checkbox" ? (el.checked ? 1 : 0) : el.type === "color" ? el.value : +el.value; adjSet(k, v);
+  const o = el.nextElementSibling; if (o && o.tagName === "OUTPUT") o.textContent = `${+(+v).toFixed(2)}${c[5] || ""}`; });
+$("#adC").addEventListener("change", () => { tr("ajuste", "valor"); adjDone(); });
+$("#adT").addEventListener("change", e => { const l = curLayer(), t = e.target.value; if (!l || !l.adj || !AD_D[t]) return; const prev = snap();
+  l.adj = { t, v: { ...AD_D[t][1] } }; if (l.name === tx(AD_D[l.adj.t][0]) || Object.values(AD_D).some(D => tx(D[0]) === l.name)) l.name = tx(AD_D[t][0]);
+  pushUndo(prev); tr("ajuste", "tipo " + t); buildLayers(); dirty = true; req(); save(); adjBuild(); });
+$("#adOp").addEventListener("input", e => { const l = curLayer(); if (!adPrev) adPrev = snap(); l.op = +e.target.value; $("#oAdOp").textContent = `${Math.round(l.op * 100)} %`; dirty = true; req(); });
+$("#adOp").addEventListener("change", () => { adjDone(); buildLayers(); });
+$("#adKey").addEventListener("click", () => { const l = curLayer(); if (!l || !l.adj) return; const prev = snap(), f = doc.frame, K = l.adj.k || [];
+  if (!K.some(k => k.f === f)) { const first = !K.length; l.adj = { ...l.adj, k: [...K, { f, e: "io", v: { ...adjAt(l, f) } }].sort((a, b) => a.f - b.f) }; if (first) l.adj.v = { ...l.adj.k[0].v }; pushUndo(prev); save(); tr("ajuste", "keyframe"); }
+  adjBuild(); dirty = true; req(); drawTL(); });
+$("#adDelKey").addEventListener("click", () => { const l = curLayer(); if (!l || !l.adj || !l.adj.k) return; const prev = snap(), v = adjAt(l, doc.frame), K = l.adj.k.filter(k => k.f !== doc.frame);
+  l.adj = { t: l.adj.t, v: K.length ? l.adj.v : { ...v }, ...(K.length ? { k: K } : {}) }; pushUndo(prev); save(); adjBuild(); dirty = true; req(); drawTL(); });
+$("#adLayer").addEventListener("click", () => { closePops(); openLayerMenu(true); });
+$("#tMir").addEventListener("click", () => { setMirror(!mirror); toast(mirror ? "Espejo: lo ves al revés; el dibujo no cambia" : "Sin espejo"); });
+$("#tPaper").addEventListener("click", () => { buildPapers(); syncDim(); togglePop("#pPaper"); });
+$("#dimR").addEventListener("input", e => { doc.dim = +e.target.value / 100; $("#oDim").textContent = e.target.value + " %"; tr("dim", e.target.value); req(); });
+$("#dimR").addEventListener("change", () => save());
 $("#tColor").addEventListener("click", () => {
   prevColor = S.color; $("#cPal").classList.remove("edit"); $("#cEdit").textContent = "Quitar";
   togglePop("#pColor"); if ($("#pColor").classList.contains("open")) syncColor();
@@ -4774,6 +5078,7 @@ addEventListener("keydown", e => {
   if (k === "b") setTool("brush"); else if (k === "e") setTool("eraser"); else if (k === "h") setTool("hand");
   else if (k === "s") setTool("select"); else if (k === "v") setTool("move"); else if (k === "k") setTool("bucket"); else if (k === "l") setTool("liquify");
   else if (k === "0") fitView();
+  else if (k === "m" && !e.metaKey && !e.ctrlKey) setMirror(!mirror);
   else if (k === "arrowleft") { e.preventDefault(); stop(); setFrame(doc.frame - 1); }
   else if (k === "arrowright") { e.preventDefault(); stop(); setFrame(doc.frame + 1); }
   else if (k === "arrowup") { e.preventDefault(); stop(); jumpKey(-1); }
@@ -4963,6 +5268,10 @@ function tick() {
 }
 // theme colors for the canvases, read once per theme change
 const TH_KEYS = ["dimcam", "trsel", "acc", "ink", "tl-ruler", "tl-row", "tl-sep", "tl-t1", "tl-t2", "tl-t3", "tl-txt", "tl-off", "tl-lab", "tl-keysel", "tl-keyedge", "tl-shade", "tl-shade2", "tl-head", "tl-cam", "sel"];
+// fuera de cámara: el color del tema con la opacidad de la escena (doc.dim) si la tiene
+const dimRGBA = () => { const m = /rgba?\(([^)]+)\)/.exec(th().dimcam), v = m ? m[1].split(",").map(Number) : [0, 0, 0, .5]; return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
+const dimOf = () => typeof doc.dim === "number" ? doc.dim : dimRGBA()[3];
+function dimFill() { if (typeof doc.dim !== "number") return th().dimcam; const [r, g, b] = dimRGBA(); return `rgba(${r},${g},${b},${doc.dim})`; }
 function th() {
   if (window.__th) return window.__th;
   const cs = getComputedStyle(document.documentElement), o = {};
@@ -5015,6 +5324,7 @@ function drawTL() {
     if (l.mv) drawMvBar(c, l, y, act);
     if (l.xf && l.xf.keys.length) drawXfKeys(c, l, y, act);
     if (l.fxk && l.fxk.keys.length) drawFxKeys(c, l, y, act);
+    if (l.adj && l.adj.k && l.adj.k.length) drawFxKeys(c, { fxk: { keys: l.adj.k } }, y, act);
     l.keys.forEach((k, j) => {
       const x0 = X(k.f), x1 = X(j + 1 < l.keys.length ? l.keys[j + 1].f : doc.len);
       if (k.strokes.length) { c.fillStyle = col; c.globalAlpha = .15; c.fillRect(x0, cy - 6, Math.max(0, x1 - x0), 12); c.globalAlpha = 1; }
@@ -5228,13 +5538,13 @@ function buildLayers() {
   if (doc.layers.some(q => q.nul && q.nul.rig != null)) doc.layers = rigGlue(doc.layers);
   syncFx();
   const rows = tlRows();
-  $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span>${l.ref ? "" : `<button class="lb fxk${l.wg || l.fxk || l.fx && LFX.has(l.fx) ? " on" : ""}" data-a="fx" aria-label="Efectos de la capa" title="Efectos de la capa">fx</button>`}${l.pc && doc.layers.some(q => q.nul && q.nul.rig === l.id) ? `<button class="lb rgc${rigOpenS.has(l.id) ? " on" : ""}" data-a="rgc" aria-label="Ver sus controles" title="Ver sus controles">${rigOpenS.has(l.id) ? "▾" : "▸"}</button>` : ""}<button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
+  $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span>${l.ref || l.adj ? "" : `<button class="lb fxk${l.wg || l.fxk || l.fx && LFX.has(l.fx) ? " on" : ""}" data-a="fx" aria-label="Efectos de la capa" title="Efectos de la capa">fx</button>`}${l.pc && doc.layers.some(q => q.nul && q.nul.rig === l.id) ? `<button class="lb rgc${rigOpenS.has(l.id) ? " on" : ""}" data-a="rgc" aria-label="Ver sus controles" title="Ver sus controles">${rigOpenS.has(l.id) ? "▾" : "▸"}</button>` : ""}<button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
     + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
     + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:var(--rec)">● Grabando…</span></div>` : "");
   $$("#llist .lr[data-id] .ln").forEach((el, i) => { const q = rows[i], cl = clipped(q); el.classList.toggle("clipd", cl); let dp = 0; for (let g = grpOf(q); g && dp < 16; g = grpOf(g)) dp++;
     el.style.paddingLeft = dp ? `${dp * 14}px` : ""; el.classList.toggle("gdim", !visEff(q) && q.vis);
-    el.textContent = (q.fold ? "📁 " : "") + (cl ? "↳ " : "") + (parOf(q) ? "🔗 " : "") + (q.mk ? "◐ " : "") + (q.text ? `T · ${q.text.s.split("\n")[0] || "Texto"}` : (q.ref ? "▣ " : q.vt ? "▶ " : q.pc ? "✦ " : q.mv ? "🎞 " : q.nul ? "✛ " : "") + q.name); });
+    el.textContent = (q.fold ? "📁 " : "") + (cl ? "↳ " : "") + (parOf(q) ? "🔗 " : "") + (q.mk ? "◐ " : "") + (q.text ? `T · ${q.text.s.split("\n")[0] || "Texto"}` : (q.ref ? "▣ " : q.vt ? "▶ " : q.pc ? "✦ " : q.mv ? "🎞 " : q.nul ? "✛ " : q.adj ? "◑ " : "") + q.name); });
   $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
   $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? rows.length : rows.length + 1 + doc.tracks.length + (rec ? 1 : 0), 2, isPhone() ? (innerWidth > innerHeight ? 2 : 4) : 5) * ROW}px`;
   updVar(); tlDirty();
@@ -5368,6 +5678,15 @@ $("#llist").addEventListener("pointermove", e => {
 for (const t of ["pointerup", "pointercancel"]) $("#llist").addEventListener(t, e => { if (lDrag && lDrag.pid === e.pointerId) lDragEnd(); });
 // en el iPad el dedo quieto que empieza a moverse sería scroll: mientras se arrastra una capa, no
 $("#llist").addEventListener("touchmove", e => { if (lDrag && lDrag.on) e.preventDefault(); }, { passive: false });
+// capa de ajuste: elige el tipo y entra encima de la capa actual (dentro de su grupo)
+function adjMenu(at) { showMenu(at, Object.keys(AD_D).map(t => [AD_D[t][0], () => addAdj(t)])); }
+function addAdj(t) {
+  const prev = snap(), id = doc.nextId++, cur = curLayer(), i = doc.layers.indexOf(cur), L = newLayer(id, tx(AD_D[t][0]), []);
+  L.adj = { t, v: { ...AD_D[t][1] } }; if (cur && cur.in != null && !cur.fold) L.in = cur.in; else if (cur && cur.fold) L.in = cur.id;
+  doc.layers.splice(i + 1, 0, L); doc.active = id; pushUndo(prev); tr("ajuste", "nuevo " + t);
+  buildLayers(); dirty = true; req(); save(); openAdj();
+}
+$("#addA").addEventListener("click", e => adjMenu(e.currentTarget));
 $("#addL").addEventListener("click", () => {
   const prev = snap(), id = doc.nextId++, i = doc.layers.indexOf(curLayer());
   doc.layers.splice(i + 1, 0, newLayer(id, `Capa ${id}`, []));
@@ -5377,6 +5696,7 @@ $("#addL").addEventListener("click", () => {
 function openLayerMenu(plain) {
   const l = curLayer();
   if (l.text && !plain) return openText();
+  if (l.adj && !plain) return openAdj();
   $("#lUngroup").style.display = l.grp || l.fold ? "" : "none"; $("#lUngroup").textContent = l.fold ? "Deshacer grupo" : "Desagrupar"; $("#lXf").disabled = !!l.ref || !!l.vt;
   $("#lGrp").disabled = !!l.ref || !!l.vt; $("#lDup").disabled = !!l.vt; $("#lOut").style.display = grpOf(l) ? "" : "none";
   $("#pLayer h3").textContent = l.fold ? "Grupo" : "Capa"; $("#lDel").textContent = l.fold ? "Borrar grupo" : "Borrar capa";
@@ -5717,13 +6037,13 @@ $(".tlh .tc").addEventListener("click", () => {
   document.addEventListener("contextmenu", e => { if (e.target.closest(".top, .tlh, #side, .lhead, #pMore")) e.preventDefault(); }, true);
 }
 // ---- barra de arriba: lo que no cabe entra en ⋯ (mismos botones e ids; solo cambian de sitio) ----
-const TOP_OUT = ["tBug", "t3d", "tPaper", "clear", "tSide", "fit", "hand", "liquify", "bucket", "cam", "tBrushes", "hideUI", "move", "select"];  // en este orden salen
+const TOP_OUT = ["tBug", "t3d", "tMir", "tPaper", "clear", "tSide", "fit", "hand", "liquify", "bucket", "cam", "tBrushes", "hideUI", "move", "select"];  // en este orden salen
 const topHome = new Map();
 // si los botones de la cabecera de capas no caben (el inglés es más largo), se juntan en «＋ Añadir…», como en el teléfono
 function lheadFit() {
   const root = document.documentElement, h = $(".lhead"), b = h && h.querySelector(".lbtns");
   if (!b || !h.offsetWidth) return;
-  const H = ["addN", "addM", "addR", "addV", "addS", "addT"].map(id => $("#" + id));
+  const H = ["addA", "addN", "addM", "addR", "addV", "addS", "addT"].map(id => $("#" + id)).filter(Boolean);
   root.classList.remove("lnarrow"); H.forEach(e => e.classList.remove("lhide"));
   if (root.classList.contains("phone")) return;
   const over = () => h.scrollWidth > h.clientWidth + 1 || [...b.children].some(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1) || b.getBoundingClientRect().right > h.getBoundingClientRect().right + 1;
@@ -6332,12 +6652,17 @@ const RIG_NOTE = {
   ik: "Toca el último hueso de una cadena (la mano): en la escena, su control lo lleva y la cadena lo sigue. Otra vez para quitarlo.",
   try: "Arrastra un hueso para girarlo, la base del primero para moverlo, o la punta de un hueso con IK para llevarlo. No se guarda.",
 };
+let rigBindM = "pieza";
+const RIG_PIEZA = "Elige la capa en la lista de capas y toca su hueso: la capa lo sigue. Otra vez para soltarla.";
+const RIG_DOBLAR = "La capa elegida se dobla con todos los huesos. Toca huesos para que la doblen solo esos; otra vez para quitarlos.";
 function rigToolSet(t) {
   rigTool = t; if (t !== "try") rigTry = null;
+  if (t === "bind") RIG_NOTE.bind = rigBindM === "doblar" ? RIG_DOBLAR : RIG_PIEZA;
   $$("#rigBar [data-rg]").forEach(b => b.classList.toggle("on", b.dataset.rg === t));
+  $$("#rigBar [data-rgb]").forEach(b => { b.hidden = t !== "bind"; b.classList.toggle("on", b.dataset.rgb === rigBindM); });
   $("#rgNote").textContent = RIG_NOTE[t] || ""; req();
 }
-function rigTryUpd() { if (rigTry) { if (doc.rig) rigTry.m = rigPoseOf(doc.rig, rigTry.D).L; else rigTry = null; } dirty = true; req(); }
+function rigTryUpd() { if (rigTry) { if (doc.rig) { const o = rigPoseOf(doc.rig, rigTry.D); rigTry.m = o.L; rigTry.P = o.P; } else rigTry = null; } dirty = true; req(); }
 // el hueso que hay bajo el punto (en coordenadas del elemento), con la pose de prueba
 function rigHit(x, y, tipOnly) {
   const R = doc.rig; if (!R) return null;
@@ -6364,7 +6689,15 @@ function rigDown(x, y) {
     return req();
   }
   const prev = snap(), mu0 = rigMute(R).size;
-  if (rigTool === "bind") {
+  if (rigTool === "bind" && rigBindM === "doblar") {
+    const l = curLayer();
+    if (!l || l.fold || l.ref || l.vt || l.nul || l.adj || l.text) return toast("Elige en la lista de capas una capa de dibujo");
+    const v = R.bind[l.id];
+    if (!v || v.m !== "doblar") { R.bind[l.id] = { m: "doblar", bones: [h.b.id], soft: v && v.soft || 40 }; toast(tx(`«${l.name}» se dobla con «${h.b.name}»`)); }
+    else if (v.bones.includes(h.b.id)) { R.bind[l.id] = { ...v, bones: v.bones.filter(b => b !== h.b.id) }; toast(tx(`«${h.b.name}» ya no dobla «${l.name}»`)); }
+    else { R.bind[l.id] = { ...v, bones: [...v.bones, h.b.id] }; toast(tx(`«${l.name}» se dobla con «${h.b.name}»`)); }
+    tr("rig", "doblar");
+  } else if (rigTool === "bind") {
     const l = curLayer();
     if (!l || l.fold || l.ref || l.vt || l.nul) return toast("Elige en la lista de capas una capa de dibujo");
     if (R.bind[l.id] && R.bind[l.id].bone === h.b.id) { delete R.bind[l.id]; toast(`«${l.name}» ya no sigue a «${h.b.name}»`); }
@@ -6407,10 +6740,18 @@ function rigDel(id) {
   const prev = snap(), out = new Set([id]);
   for (let i = 0; i < 40; i++) for (const b of R.bones) if (b.par && out.has(b.par)) out.add(b.id);
   R.bones = R.bones.filter(b => !out.has(b.id)); R.ctl = R.ctl.filter(c => !out.has(c.bone));
-  for (const k of Object.keys(R.bind)) if (out.has(R.bind[k].bone)) delete R.bind[k];
+  for (const k of Object.keys(R.bind)) { const v = R.bind[k]; if (v.m === "doblar") R.bind[k] = { ...v, bones: v.bones.filter(b => !out.has(b)) }; else if (out.has(v.bone)) delete R.bind[k]; }
   if (!R.bones.length) delete doc.rig;
   if (rigTry) rigTryUpd();
   pushUndo(prev); dirty = true; req(); save(); rigList(); toast(out.size > 1 ? `${out.size} huesos borrados · puedes deshacer` : "Hueso borrado · puedes deshacer");
+}
+function rigBendList() {
+  const R = doc.rig; if (!R) return "";
+  const L = Object.entries(R.bind).filter(([, v]) => v.m === "doblar").map(([k, v]) => [doc.layers.find(l => l.id === +k), v]).filter(([l]) => l);
+  if (!L.length) return "";
+  return `<h3 style="margin-top:14px">${tx("Capas que se doblan")}</h3>` + L.map(([l, v]) => `<div class="rgrow"><span class="note">${esc(l.name)} · ${v.bones.length ? esc(v.bones.map(id => (R.bones.find(b => b.id === id) || {}).name).filter(Boolean).join(", ")) : tx("todos los huesos")}</span><button class="tb" data-rgx="${l.id}">${tx("Quitar")}</button></div>
+    <div class="row"><span>${tx("Suavidad")}</span><input type="range" min="4" max="200" step="1" value="${v.soft}" data-rgsoft="${l.id}" aria-label="${tx("Suavidad")}"><output>${v.soft}</output></div>`).join("")
+    + `<label class="row"><span>${tx("Ver influencia")}</span><input type="checkbox" id="rgInf"${rigInf ? " checked" : ""}></label>`;
 }
 function rigList() {
   const R = doc.rig, mu = rigMute(R), by = R ? new Map(R.bones.map(b => [b.id, b])) : null, depth = b => { let n = 0; for (let q = b; q && q.par && n < 20; q = by.get(q.par)) n++; return n; };
@@ -6419,7 +6760,7 @@ function rigList() {
       const lay = Object.entries(R.bind).filter(([, v]) => v.bone === b.id).map(([k]) => (doc.layers.find(l => l.id === +k) || {}).name).filter(Boolean), cs = R.ctl.filter(c => c.bone === b.id);
       return `<div class="rgrow" style="padding-left:${depth(b) * 14}px"><button class="tb${b.id === rigSel ? " on" : ""}" data-rgn="${b.id}">${esc(b.name)}</button><span class="note">${esc(lay.join(", "))}${cs.map(c => " " + (c.k === "rot" ? "↻" : c.k === "ik" ? "IK" : "↔")).join("")}${cs.some(c => c.k !== "ik" && mu.has(c.id)) ? ` · ${tx("sin efecto: lo manda un IK")}` : ""}</span><button class="tb${b.st ? " on" : ""}" data-rgs="${b.id}" title="Se estira si el IK no llega">${b.st ? "Estira ✓" : "Estira"}</button><button class="tb" data-rgd="${b.id}" aria-label="Borrar hueso">✕</button></div>`
         + cs.filter(c => c.k === "ik").map(c => `<div class="rgrow" style="padding-left:${depth(b) * 14 + 14}px"><span class="note">${esc(c.name)}${mu.has(c.id) ? ` · ${tx("sin efecto: otro IK mueve estos huesos")}` : ""}</span><button class="tb" data-rgc="${c.id}" title="Cuántos huesos mueve el IK">${tx("Cadena")}: ${c.n || 2}</button><button class="tb${c.flip ? " on" : ""}" data-rgf="${c.id}" title="Dobla el codo hacia el otro lado">Codo ⇄</button></div>`).join("");
-    }).join("");
+    }).join("") + rigBendList();
 }
 function drawBones() {
   const R = doc.rig, sp = p => ({ x: view.x + p.x * view.z, y: view.y + p.y * view.z });
@@ -6438,6 +6779,7 @@ function drawBones() {
       if (cs.some(c => c.k === "ik")) { ctx.beginPath(); ctx.arc(t.x, t.y, 8, 0, Math.PI * 2); ctx.stroke(); ctx.fillText("IK", t.x + 11, t.y - 9); }
     }
   }
+  drawInfluence(sp);
   if (rigDrag && rigDrag.k === "bone") { const a = sp({ x: rigDrag.x0, y: rigDrag.y0 }), t = sp({ x: rigDrag.x1, y: rigDrag.y1 }); ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(t.x, t.y); ctx.stroke(); }
   ctx.restore();
 }
@@ -7175,13 +7517,13 @@ $("#vcOpen").addEventListener("click", async () => {
 // ---------- export: video (real time, with sound), GIF, still image ----------
 let xFmt = "mp4", xJob = null, xResult = null;
 const even = v => Math.max(2, Math.round(v / 2) * 2);
-function exportFrame(x, k, f, flat) {
+function exportFrame(x, k, f, flat, alpha) {
   const keep = doc.frame, ko = offscreen;
   offscreen = true; doc.frame = f; lfTick++;
   try {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, x.canvas.width, x.canvas.height);
     x.setTransform(x.canvas.width / doc.w, 0, 0, x.canvas.height / doc.h, 0, 0);
-    x.fillStyle = flat ? `rgb(${(PAPERS[doc.paper] || PAPERS.smooth).base.join(",")})` : genPaper(doc.paper).pat; x.fillRect(0, 0, doc.w, doc.h);
+    if (!alpha) { x.fillStyle = flat ? `rgb(${(PAPERS[doc.paper] || PAPERS.smooth).base.join(",")})` : genPaper(doc.paper).pat; x.fillRect(0, 0, doc.w, doc.h); }
     renderScene(x);
   } finally { doc.frame = keep; offscreen = ko; }
 }
@@ -7196,6 +7538,7 @@ function syncExport() {
   $("#exSize").innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
   if (opts.some(o => String(o[0]) === was)) $("#exSize").value = was;
   $("#exRangeRow").style.display = xFmt === "png" ? "none" : "";
+  $("#exAlphaRow").style.display = xFmt === "mp4" ? "none" : ""; $("#exAlpha").checked = !!UI.xAlpha; $("#exAlpha").disabled = !!xJob;
   const wc = xFmt === "mp4" && wcCap && wcCap.h264, C = $("#exCodec");
   $("#exCodecRow").style.display = wc ? "" : "none";
   C.options[1].disabled = !(wcCap && wcCap.h265); C.options[1].textContent = wcCap && wcCap.h265 ? "MP4 · H.265 / HEVC (pesa la mitad)" : "H.265 · este dispositivo no lo crea";
@@ -7207,7 +7550,7 @@ function syncExport() {
     const [a, b] = xSpan(), secs = ((b - a + 1) / doc.fps).toFixed(1);
     $("#exNote").textContent = xFmt === "mp4" && wc ? `Se crea cuadro por cuadro, con el sonido de la escena: no hace falta esperar los ${secs} s ni dejar la pantalla encendida.${C.value === "h265" ? " H.265 pesa cerca de la mitad, pero algunas webs y reproductores todavía no lo abren." : ""}`
       : xFmt === "mp4" ? `Se graba en tiempo real: tarda ${secs} s. Lleva el sonido de la escena. Safari lo guarda como MP4.`
-      : xFmt === "gif" ? `${b - a + 1} fotogramas, sin sonido. Los cuadros repetidos se juntan para que pese menos.` : `El fotograma ${doc.frame + 1}, como PNG.`;
+      : (xFmt === "gif" ? `${b - a + 1} fotogramas, sin sonido. Los cuadros repetidos se juntan para que pese menos.` : `El fotograma ${doc.frame + 1}, como PNG.`) + (UI.xAlpha ? " Sin papel, con fondo transparente." : "");
     $("#exBar").style.width = "0";
   }
   $("#exOut").hidden = !xResult;
@@ -7258,10 +7601,11 @@ $("#exGo").addEventListener("click", async () => {
   } catch (err) { xJob = null; syncExport(); xProg(0, `No se pudo exportar: ${err && err.message || err}`); }
   finally { mvLive = false; mvPauseAll(); }
 });
+$("#exAlpha").addEventListener("change", e => { UI.xAlpha = e.target.checked; saveUI(); tr("exportar", "transparente " + (UI.xAlpha ? 1 : 0)); syncExport(); });
 async function exportPng(k) {
   await mvPrep(doc.frame);
   const c = document.createElement("canvas"); c.width = Math.round(doc.w * k); c.height = Math.round(doc.h * k);
-  exportFrame(c.getContext("2d"), k, doc.frame);
+  exportFrame(c.getContext("2d"), k, doc.frame, false, !!UI.xAlpha);
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   xDone(blob, "png");
 }
@@ -7501,27 +7845,40 @@ async function exportMp4(k) {
   xDone(blob, type.includes("mp4") ? "mp4" : "webm");
 }
 // ----- GIF: one palette per frame (most used colours), LZW, repeated frames merged -----
-function gifQuant(d) {
+// mate: con fondo transparente, lo que tiene menos de la mitad de alfa se vuelve transparente y lo demás se mezcla
+// con el color del papel (así el borde no sale con halo). Los transparentes van a un índice propio (gifQuant: tr).
+function gifMatte(d, base) {
+  const clear = new Uint8Array(d.length / 4);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    const a = d[i + 3];
+    if (a < 128) { clear[p] = 1; d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = 0; continue; }
+    if (a < 255) { const t = a / 255; d[i] = Math.round(d[i] * t + base[0] * (1 - t)); d[i + 1] = Math.round(d[i + 1] * t + base[1] * (1 - t)); d[i + 2] = Math.round(d[i + 2] * t + base[2] * (1 - t)); d[i + 3] = 255; }
+  }
+  return clear;
+}
+function gifQuant(d, clear) {
   const n = d.length / 4, cnt = new Uint32Array(32768), sr = new Uint32Array(32768), sg = new Uint32Array(32768), sb = new Uint32Array(32768), key = new Uint16Array(n);
-  for (let i = 0, p = 0; p < n; i += 4, p++) { const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3); key[p] = k; cnt[k]++; sr[k] += d[i]; sg[k] += d[i + 1]; sb[k] += d[i + 2]; }
+  for (let i = 0, p = 0; p < n; i += 4, p++) { if (clear && clear[p]) continue; const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3); key[p] = k; cnt[k]++; sr[k] += d[i]; sg[k] += d[i + 1]; sb[k] += d[i + 2]; }
   const used = []; for (let k = 0; k < 32768; k++) if (cnt[k]) used.push(k);
   used.sort((a, b) => cnt[b] - cnt[a]);
-  const pal = used.slice(0, 256).map(k => [Math.round(sr[k] / cnt[k]), Math.round(sg[k] / cnt[k]), Math.round(sb[k] / cnt[k])]);
+  const pal = used.slice(0, clear ? 255 : 256).map(k => [Math.round(sr[k] / cnt[k]), Math.round(sg[k] / cnt[k]), Math.round(sb[k] / cnt[k])]);
   const map = new Int16Array(32768).fill(-1), idx = new Uint8Array(n);
+  const ti = clear ? pal.length : -1; if (clear) pal.push([0, 0, 0]);
   for (let p = 0; p < n; p++) {
+    if (clear && clear[p]) { idx[p] = ti; continue; }
     const k = key[p];
     let m = map[k];
     if (m < 0) {
       const r = sr[k] / cnt[k], g = sg[k] / cnt[k], b = sb[k] / cnt[k];
       let best = 1e9;
-      for (let j = 0; j < pal.length; j++) { const q = pal[j], e = (q[0] - r) ** 2 * 2 + (q[1] - g) ** 2 * 4 + (q[2] - b) ** 2 * 3; if (e < best) { best = e; m = j; } }
+      for (let j = 0; j < pal.length; j++) { if (j === ti) continue; const q = pal[j], e = (q[0] - r) ** 2 * 2 + (q[1] - g) ** 2 * 4 + (q[2] - b) ** 2 * 3; if (e < best) { best = e; m = j; } }
       map[k] = m;
     }
     idx[p] = m;
   }
   let bits = 1; while ((1 << bits) < pal.length) bits++;
   while (pal.length < (1 << bits)) pal.push([0, 0, 0]);
-  return { pal, idx, bits };
+  return { pal, idx, bits, ti };
 }
 function gifLzw(idx, bits, out) {
   const min = Math.max(2, bits), clear = 1 << min, eoi = clear + 1;
@@ -7543,6 +7900,7 @@ function gifLzw(idx, bits, out) {
   out.push(0);
 }
 async function exportGif(w) {
+  const alpha = !!UI.xAlpha, base = (PAPERS[doc.paper] || PAPERS.smooth).base;
   const k = Math.min(1, w / doc.w), W = Math.round(doc.w * k), H = Math.round(doc.h * k), [f0, f1] = xSpan(), n = f1 - f0 + 1, job = xJob;
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d", { willReadFrequently: true }), frames = [];
@@ -7550,11 +7908,11 @@ async function exportGif(w) {
   for (let f = f0; f <= f1; f++) {
     if (job.cancel) { xJob = null; syncExport(); return xProg(0, "Cancelado"); }
     await mvPrep(f);
-    exportFrame(x, k, f, true);
-    const d = x.getImageData(0, 0, W, H).data, t = Math.round((f - f0 + 1) * 100 / doc.fps) - Math.round((f - f0) * 100 / doc.fps);
+    exportFrame(x, k, f, true, alpha);
+    const d = x.getImageData(0, 0, W, H).data, clear = alpha ? gifMatte(d, base) : null, t = Math.round((f - f0 + 1) * 100 / doc.fps) - Math.round((f - f0) * 100 / doc.fps);
     const same = prev && (() => { const a = new Uint32Array(d.buffer), b = new Uint32Array(prev.buffer); for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; })();
     if (same) frames[frames.length - 1].delay += t;
-    else { frames.push({ q: gifQuant(d), delay: t }); prev = d; }
+    else { frames.push({ q: gifQuant(d, clear), delay: t }); prev = d; }
     xProg((f - f0 + 1) / n * .85, `Fotograma ${f - f0 + 1} / ${n}…`);
     if ((f - f0) % 3 === 2) await new Promise(r => setTimeout(r));
   }
@@ -7565,7 +7923,9 @@ async function exportGif(w) {
   const parts = [new Uint8Array(out)];
   for (const fr of frames) {
     const o = [], dl = Math.max(2, fr.delay);
-    o.push(0x21, 0xf9, 4, 0x04, dl & 255, (dl >> 8) & 255, 0, 0);
+    // con transparencia: cada cuadro borra el anterior (disposal 2) y marca su índice transparente
+    if (fr.q.ti >= 0) o.push(0x21, 0xf9, 4, 0x09, dl & 255, (dl >> 8) & 255, fr.q.ti, 0);
+    else o.push(0x21, 0xf9, 4, 0x04, dl & 255, (dl >> 8) & 255, 0, 0);
     o.push(0x2c, 0, 0, 0, 0, W & 255, W >> 8, H & 255, H >> 8, 0x80 | (fr.q.bits - 1));
     for (const [r, g, b] of fr.q.pal) o.push(r, g, b);
     const lz = []; gifLzw(fr.q.idx, fr.q.bits, lz);
@@ -7777,6 +8137,7 @@ function rigFrom(R) {
   for (const b of bones) if (b.par && (!ids.has(b.par) || b.par === b.id)) delete b.par;
   const bind = {};
   if (R.bind && typeof R.bind === "object") for (const [k, v] of Object.entries(R.bind)) if (Number.isFinite(+k) && v && v.m === "pieza" && ids.has(v.bone)) bind[+k] = { m: "pieza", bone: v.bone };
+    else if (Number.isFinite(+k) && v && v.m === "doblar") bind[+k] = { m: "doblar", bones: (Array.isArray(v.bones) ? v.bones : []).map(id).filter(b => ids.has(b)).slice(0, 64), soft: clampv(Math.round(n(v.soft, 40)), 4, 200) };
   const ctl = (Array.isArray(R.ctl) ? R.ctl : []).filter(c => c && id(c.id) && (c.k === "mover" || c.k === "rot" || c.k === "ik") && ids.has(c.bone)).map(c => ({ id: id(c.id), name: String(c.name || "Control").slice(0, 40), k: c.k, bone: c.bone,
     ...(c.k === "ik" ? { n: clampv(Math.round(n(c.n, 2)), 1, 12), ...(c.flip ? { flip: true } : {}) } : {}) }));
   return bones.length ? { bones, bind, ctl } : null;
@@ -7875,6 +8236,80 @@ function rigM(l) {
   const R = rigPose && rigPose.d === doc ? rigPose : rigTry && rigTry.d === doc ? rigTry : null;
   return R ? R.m.get(l.id) || null : null;
 }
+// ---------- doblar un dibujo con huesos (v53) ----------
+const rigBendOf = l => { const R = doc.rig, v = R && R.bind[l.id]; return v && v.m === "doblar" ? v : null; };
+const rigPoseNow = () => rigPose && rigPose.d === doc ? rigPose : rigTry && rigTry.d === doc ? rigTry : null;
+const BENDW = new WeakMap(); // trazo → pesos (y el último doblado)
+let rigInf = false;
+const bss = (a, b, x) => { const t = clampv((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+// los huesos que doblan la capa (vacío = todos) y lo que mueve cada uno: pose × reposo⁻¹
+function rigBendUse(l) {
+  const B = rigBendOf(l), po = B && rigPoseNow(); if (!po || !po.P) return null;
+  const R = doc.rig, by = new Map(R.bones.map(b => [b.id, b])), use = (B.bones.length ? B.bones : R.bones.map(b => b.id)).filter(id => by.has(id) && po.P.has(id));
+  if (!use.length) return null;
+  const D = new Map(); let moved = false; for (const id of use) { const q = po.P.get(id).multiply(rigRest(by.get(id)).inverse()); D.set(id, q); if (!isIdM(q)) moved = true; }
+  return { B, R, by, use, D, moved };
+}
+function rigBendSig(l) { const u = rigBendUse(l); return u && u.moved ? u.use.map(id => { const m = u.D.get(id); return [m.a, m.b, m.e, m.f].map(r5).join(","); }).join(";") + "|" + u.B.soft : ""; }
+// pesos de un trazo: subdividido, en coordenadas del elemento, con su hueso y (cerca de una articulación) el reparto
+function bendPrep(st, W, use, by, soft) {
+  const P = st.pts, T = st.tilt, n = P.length / 3, L = [], TT = [];
+  const at = i => W ? W.transformPoint({ x: P[i * 3], y: P[i * 3 + 1] }) : { x: P[i * 3], y: P[i * 3 + 1] };
+  for (let i = 0; i < n; i++) {
+    if (i) { const a = at(i - 1), b = at(i), k = Math.min(600, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3));
+      for (let j = 1; j < k; j++) { const t = j / k; L.push(P[i * 3 - 3] + (P[i * 3] - P[i * 3 - 3]) * t, P[i * 3 - 2] + (P[i * 3 + 1] - P[i * 3 - 2]) * t, P[i * 3 - 1] + (P[i * 3 + 2] - P[i * 3 - 1]) * t); if (T) TT.push(T[i * 2 - 2] + (T[i * 2] - T[i * 2 - 2]) * t, T[i * 2 - 1] + (T[i * 2 + 1] - T[i * 2 - 1]) * t); } }
+    L.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (T) TT.push(T[i * 2], T[i * 2 + 1]);
+  }
+  const m = L.length / 3, Q = new Float64Array(m * 2), A = [], C = [], WC = new Float32Array(m), set = new Set(use);
+  const kids = id => use.filter(q => by.get(q).par === id);
+  for (let i = 0; i < m; i++) {
+    const q = W ? W.transformPoint({ x: L[i * 3], y: L[i * 3 + 1] }) : { x: L[i * 3], y: L[i * 3 + 1] }; Q[i * 2] = q.x; Q[i * 2 + 1] = q.y;
+    let best = null, bd = Infinity, bs = 0;
+    for (const id of use) { const b = by.get(id), ca = Math.cos(b.a * Math.PI / 180), sa = Math.sin(b.a * Math.PI / 180), dx = q.x - b.x, dy = q.y - b.y, s0 = dx * ca + dy * sa, s1 = clampv(s0, 0, b.len), d = Math.hypot(dx - ca * s1, dy - sa * s1); if (d < bd) { bd = d; best = b; bs = s0; } }
+    let par = best.id, ch = null, w = 0;
+    if (best.par && set.has(best.par) && bs < soft) { par = best.par; ch = best.id; w = bss(0, soft, bs); }
+    else { const K = kids(best.id); if (K.length) { // la articulación del hijo más cercano a este punto
+      let kb = null, kd = Infinity; for (const id of K) { const c = by.get(id), d = Math.hypot(q.x - c.x, q.y - c.y); if (d < kd) { kd = d; kb = c; } }
+      const ca = Math.cos(best.a * Math.PI / 180), sa = Math.sin(best.a * Math.PI / 180), sj = (kb.x - best.x) * ca + (kb.y - best.y) * sa, s2 = bs - sj;
+      if (s2 > 0) { ch = kb.id; w = bss(0, soft, s2); } } }
+    A.push(par); C.push(ch); WC[i] = w;
+  }
+  return { L, TT: T ? TT : null, Q, A, C, WC, ps: null, out: null };
+}
+// el trazo doblado en esta pose (se guarda mientras la pose no cambie)
+function bendStroke(st, c, D, Wi, by, ps) {
+  if (c.ps === ps && c.out) return c.out;
+  const L = c.L, m = L.length / 3, out = new (st.pts.constructor === Array ? Array : st.pts.constructor)(L.length), QO = new Float64Array(m * 2), ang = M => Math.atan2(M.b, M.a);
+  for (let i = 0; i < m; i++) {
+    const x = c.Q[i * 2], y = c.Q[i * 2 + 1], Dp = D.get(c.A[i]); let X, Y;
+    if (!c.C[i] || !c.WC[i]) { const r = Dp.transformPoint({ x, y }); X = r.x; Y = r.y; }
+    else { const Dc = D.get(c.C[i]), J = by.get(c.C[i]), w = c.WC[i], t = (ang(Dc) - ang(Dp)), tt = Math.atan2(Math.sin(t), Math.cos(t)) * w, co = Math.cos(tt), si = Math.sin(tt);
+      const rx = J.x + (x - J.x) * co - (y - J.y) * si, ry = J.y + (x - J.x) * si + (y - J.y) * co, r = Dp.transformPoint({ x: rx, y: ry }), jp = Dp.transformPoint(J), jc = Dc.transformPoint(J);
+      X = r.x + (jc.x - jp.x) * w; Y = r.y + (jc.y - jp.y) * w; }
+    QO[i * 2] = X; QO[i * 2 + 1] = Y;
+    const lp = Wi ? Wi.transformPoint({ x: X, y: Y }) : { x: X, y: Y }; out[i * 3] = lp.x; out[i * 3 + 1] = lp.y; out[i * 3 + 2] = L[i * 3 + 2];
+  }
+  c.ps = ps; c.qo = QO; c.out = { ...st, pts: out, ...(c.TT ? { tilt: c.TT } : {}) };
+  return c.out;
+}
+// el dibujo de la capa doblado por la pose actual (o el mismo, si no se dobla o los huesos están en reposo)
+function rigBendKey(l, k) {
+  const u = rigBendUse(l); if (!u || !u.moved) return k;
+  const v = l.xf ? xfAt(l, doc.frame) : null, lm = v && xfMat(l, v), p0 = parM(l), W = p0 ? (lm ? p0.multiply(lm) : p0) : lm, Wi = W ? W.inverse() : null;
+  const wk = [u.use.join(), u.B.soft, W ? [W.a, W.b, W.c, W.d, W.e, W.f].map(r5).join() : "", u.R.bones.map(b => [b.id, b.x, b.y, b.a, b.len, b.par || ""].join()).join(";")].join("|"), ps = rigBendSig(l);
+  return { ...k, strokes: k.strokes.map(st => { if (!st.pts || st.pts.length < 3) return st; let c = BENDW.get(st); if (!c || c.wk !== wk) { c = bendPrep(st, W, u.use, u.by, u.B.soft); c.wk = wk; BENDW.set(st, c); } return bendStroke(st, c, u.D, Wi, u.by, ps); }) };
+}
+// «Ver influencia»: cada punto teñido con el color de su hueso (mezcla en las articulaciones)
+function drawInfluence(sp) {
+  const R = doc.rig; if (!R || !rigInf) return;
+  const hue = id => (R.bones.findIndex(b => b.id === id) * 137) % 360;
+  for (const l of doc.layers) { if (!rigBendOf(l) || !l.vis) continue; const k = heldKey(l, doc.frame); if (!k) continue;
+    const u = rigBendUse(l), v = l.xf ? xfAt(l, doc.frame) : null, lm = v && xfMat(l, v), p0 = parM(l), W = p0 ? (lm ? p0.multiply(lm) : p0) : lm;
+    const use = u ? u.use : (rigBendOf(l).bones.length ? rigBendOf(l).bones : R.bones.map(b => b.id)), by = new Map(R.bones.map(b => [b.id, b]));
+    for (const st of k.strokes) { if (!st.pts || st.pts.length < 3) continue; const c = BENDW.get(st) || bendPrep(st, W, use, by, rigBendOf(l).soft), m = c.Q.length / 2;
+      for (let i = 0; i < m; i += 2) { const x = c.qo && u && u.moved ? c.qo[i * 2] : c.Q[i * 2], y = c.qo && u && u.moved ? c.qo[i * 2 + 1] : c.Q[i * 2 + 1], h = c.C[i] ? hue(c.A[i]) + (((hue(c.C[i]) - hue(c.A[i]) + 540) % 360) - 180) * c.WC[i] : hue(c.A[i]), q = sp({ x, y });
+        ctx.fillStyle = `hsl(${h},85%,50%)`; ctx.fillRect(q.x - 2, q.y - 2, 4, 4); } } }
+}
 // en la escena: el null de un control, y cuánto mueve cada control a su hueso (respecto a la capa del elemento)
 const rigCtlOf = (l, c) => doc.layers.find(q => q.nul && q.nul.rig === l.id && q.nul.c === c.id);
 function rigDelta(l, R) {
@@ -7949,7 +8384,7 @@ function drawPc(x, l) {
   const f = pcFrame(l, ed, doc.frame);
   if (f === null) return;
   const keep = rigPose;
-  rigPose = ed.rig ? { d: ed, m: rigPoseOf(ed.rig, rigDelta(l, ed.rig)).L } : null;
+  rigPose = ed.rig ? (o => ({ d: ed, m: o.L, P: o.P }))(rigPoseOf(ed.rig, rigDelta(l, ed.rig))) : null;
   try { drawDocAt(x, ed, f, false); } finally { rigPose = keep; }
 }
 // the drawn part of the element at this frame, for the move tool
@@ -8827,6 +9262,7 @@ function textOn(l, isNew) {
   if (txEd) textOff();
   closePops(); stop();
   if (l.text.f0 > doc.frame || l.text.f1 < doc.frame) setFrame(clamp(doc.frame, l.text.f0, l.text.f1));
+  if (mirror) setMirror(false);
   txEd = { l, prev: snap(), s0: l.text.s, isNew: !!isNew };
   const ta = $("#cvText"); ta.value = l.text.s; ta.classList.add("on"); textPlace();
   ta.focus({ preventScroll: true }); if (isNew) ta.select(); else ta.setSelectionRange(ta.value.length, ta.value.length);
@@ -9437,10 +9873,28 @@ cv.addEventListener("pointermove", e => { if (!rigTakes(e) || !rigDrag) return; 
 for (const t of ["pointerup", "pointercancel"]) cv.addEventListener(t, e => { if (!rigTakes(e) || !rigDrag) return; e.preventDefault(); e.stopImmediatePropagation(); rigUp(); }, true);
 $("#addRig").addEventListener("click", () => { closePops(); rigSet(!rigOn); if (rigOn && !doc.rig) toast("Rig: dibuja los huesos sobre el personaje"); });
 $$("#rigBar [data-rg]").forEach(b => b.addEventListener("click", () => rigToolSet(b.dataset.rg)));
+// Pieza | Doblar: con «Doblar» y una capa de dibujo elegida, la capa se dobla con todos los huesos
+$$("#rigBar [data-rgb]").forEach(b => b.addEventListener("click", () => {
+  rigBindM = b.dataset.rgb; rigToolSet("bind");
+  const l = curLayer(), R = doc.rig;
+  if (rigBindM === "doblar" && R && l && !l.fold && !l.ref && !l.vt && !l.nul && !l.adj && !l.text && !(R.bind[l.id] && R.bind[l.id].m === "doblar")) {
+    const prev = snap(); R.bind[l.id] = { m: "doblar", bones: [], soft: 40 }; pushUndo(prev); dirty = true; req(); save(); tr("rig", "doblar-todos");
+    toast(tx(`«${l.name}» se dobla con todos los huesos`)); if ($("#pRig").classList.contains("open")) rigList();
+  }
+}));
 $("#rgRest").addEventListener("click", () => { if (rigTry) { rigTry.D = {}; rigTryUpd(); } });
 $("#rgList").addEventListener("click", () => { togglePop("#pRig"); rigList(); });
 $("#rgDone").addEventListener("click", () => rigSet(false));
+let rgSoftPrev = null;
+$("#rigList").addEventListener("input", e => {
+  const el = e.target, R = doc.rig; if (!R) return;
+  if (el.id === "rgInf") { rigInf = el.checked; tr("rig", "influencia " + (rigInf ? 1 : 0)); return req(); }
+  const id = el.dataset.rgsoft; if (!id || !R.bind[id]) return; if (!rgSoftPrev) rgSoftPrev = snap();
+  R.bind[id] = { ...R.bind[id], soft: +el.value }; el.nextElementSibling.textContent = el.value; dirty = true; req();
+});
+$("#rigList").addEventListener("change", e => { if (e.target.dataset.rgsoft && rgSoftPrev) { pushUndo(rgSoftPrev); rgSoftPrev = null; save(); tr("rig", "suavidad"); } });
 $("#rigList").addEventListener("click", e => {
+  const x = e.target.closest("[data-rgx]"); if (x && doc.rig) { const prev = snap(); delete doc.rig.bind[x.dataset.rgx]; pushUndo(prev); dirty = true; req(); save(); rigList(); return; }
   const d = e.target.closest("[data-rgd]"); if (d) return rigDel(d.dataset.rgd);
   const o = e.target.closest("[data-rgs],[data-rgc],[data-rgf]");
   if (o && doc.rig) {
@@ -9493,6 +9947,7 @@ async function openItem(p, it, look) {
   return true;
 }
 async function goHome() {
+  if (mirror) setMirror(false);
   if (xJob) {
     if (!confirm("Se está exportando. Si sales ahora, se cancela. ¿Salir?")) return false;
     if (xJob) xJob.cancel = true;
@@ -9733,9 +10188,10 @@ function showMenu(anchor, items) {
 }
 $("#addN").addEventListener("click", () => addNull());
 $("#addAny").addEventListener("click", e => {
-  const film = document.body.classList.contains("film"), it = [["addL", "Capa de dibujo"], ["addT", "Texto"], ["addN", "Null (para colgar capas)"], ["addR", "Referencia o styleframe"], ["addM", "Video"], ["addS", "Escena del proyecto"], ["addV", "Pista de video"], ["addRig", "Rig (huesos)"]];
+  const anchor = e.currentTarget;
+  const film = document.body.classList.contains("film"), it = [["addL", "Capa de dibujo"], ["addT", "Texto"], ["addN", "Null (para colgar capas)"], ["addR", "Referencia o styleframe"], ["addM", "Video"], ["addS", "Escena del proyecto"], ["addV", "Pista de video"], ["addRig", "Rig (huesos)"], ["addA", "Capa de ajuste…"]];
   const elem = document.body.classList.contains("elem");
-  showMenu(e.currentTarget, it.filter(([id]) => (!$("#" + id).classList.contains("fonly") || film) && (!$("#" + id).classList.contains("eonly") || elem)).map(([id, t]) => [t, () => $("#" + id).click()]));
+  showMenu(e.currentTarget, it.filter(([id]) => (!$("#" + id).classList.contains("fonly") || film) && (!$("#" + id).classList.contains("eonly") || elem)).map(([id, t]) => [t, id === "addA" ? () => setTimeout(() => adjMenu(anchor)) : () => $("#" + id).click()]));
 });
 $("#hm").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (!b) return; closeHM(); hmFns[+b.dataset.n](); });
 document.addEventListener("pointerdown", e => { if (!e.target.closest("#hm,[data-menu],[data-imenu],[data-vmenu],[data-nmenu],[data-xmenu],#addAny,#hMore,#hExp")) closeHM(); }, true);
