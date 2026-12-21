@@ -148,6 +148,35 @@
   .bactions .pill { flex: 1; }
   .bactions .danger { color: #ff453a; }
 
+  /* GitHub sync */
+  .ghrow { display: flex; align-items: center; gap: 8px; padding: 6px 6px 4px 10px; }
+  #ghSt { flex: 1; font-size: 13px; color: var(--muted); line-height: 1.3; }
+  #ghBar { top: calc(env(safe-area-inset-top) + 112px); gap: 6px; padding: 8px 10px; flex-wrap: wrap; justify-content: center; border-radius: 22px; }
+  #ghBar span { font-size: 14px; flex: 1 1 100%; text-align: center; padding: 2px 0; }
+  #ghBar .pill { width: auto; height: auto; display: inline-block; padding: 7px 12px; border-radius: 999px; background: rgba(127,127,127,.22); }
+  #ghBar .pill.primary { background: var(--accent); color: #fff; }
+  #ghDlg { position: fixed; inset: 0; z-index: 10004; display: grid; place-items: center; background: rgba(0,0,0,.4); padding: 12px; }
+  #ghDlg[hidden] { display: none; }
+  #ghDlg .card { width: min(460px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; border-radius: 18px; padding: 16px 18px;
+    -webkit-user-select: text; user-select: text; }
+  #ghDlg h2 { margin: 0; font-size: 18px; flex: 1; }
+  .ghhead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .ghnote { color: var(--muted); font-size: 14px; line-height: 1.4; margin: 8px 0; }
+  .ghw { margin: 8px 0; padding-left: 22px; }
+  .ghw li { margin: 0 0 12px; line-height: 1.35; }
+  .ghw li > b { display: block; }
+  .ghw li span { display: block; color: var(--muted); font-size: 14px; margin: 2px 0 6px; }
+  .ghw a.pill { display: inline-block; text-decoration: none; color: var(--fg); }
+  .ghform label { display: block; font-size: 14px; margin: 8px 0; }
+  .ghform input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line);
+    background: rgba(127,127,127,.12); color: var(--fg); font: inherit; -webkit-user-select: text; user-select: text; }
+  .ghform summary { font-size: 14px; color: var(--muted); cursor: pointer; }
+  .ghbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .ghbtns[hidden], .ghform[hidden], #ghPick[hidden], .ghw[hidden], .ghnote[hidden], .ghck[hidden] { display: none; }
+  #ghPick { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .ghck { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 10px 0; line-height: 1.35; }
+  .pill.danger { color: #ff453a; }
+
   #hint { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; text-align: center; color: var(--muted); padding: 0 24px; }
   #hint[hidden] { display: none; }
   #hint h2 { font-size: 18px; margin: 12px 0 6px; color: var(--fg); font-weight: 600; }
@@ -200,7 +229,35 @@
     <button class="pill" id="bRename">Renombrar</button>
     <button class="pill danger" id="bDelete">Eliminar</button>
   </div>
+  <div class="ghrow"><span id="ghSt">Solo en este dispositivo</span><button class="pill" id="ghOpen">GitHub…</button></div>
 </div>
+
+<div class="bar glass" id="ghBar" hidden>
+  <span id="ghBarT"></span>
+  <button class="pill primary" id="ghBothB">Guardar las dos</button>
+  <button class="pill" id="ghMine">Usar la de aquí</button>
+  <button class="pill" id="ghTheirs">Usar la de GitHub</button>
+</div>
+
+<div id="ghDlg" hidden><div class="card glass">
+  <div class="ghhead"><h2>Sincronizar con GitHub</h2><button class="pill" id="ghClose">Cerrar</button></div>
+  <p class="ghnote" id="ghIntro">Tus tableros en el iPad, el iPhone y la Mac, guardados en una carpeta privada de tu cuenta de GitHub, aparte de la de Storyboard. Se prepara una vez.</p>
+  <ol class="ghw" id="ghSteps">
+    <li><b>Entra en GitHub</b><span>Si no tienes cuenta, es gratis. Si ya la usas para Storyboard, inicia sesión y sigue.</span><a class="pill" href="https://github.com/signup" target="_blank" rel="noopener">Crear cuenta ↗</a></li>
+    <li><b>Crea la carpeta privada de tus tableros</b><span>GitHub la llama «repository». Todo va ya relleno: baja y toca <b>Create repository</b>.</span><a class="pill" href="https://github.com/new?name=referencias-tableros&amp;visibility=private&amp;description=Tableros+de+Referencias" target="_blank" rel="noopener">Crear carpeta ↗</a></li>
+    <li><b>Crea la llave</b><span>GitHub la llama «token». En «Repository access» marca <b>Only select repositories</b> y elige <b>referencias-tableros</b>. Toca <b>Generate token</b> y cópiala: solo se ve una vez. ¿Ya tienes la de Storyboard? Sirve la misma: edítala en GitHub y añade referencias-tableros.</span><a class="pill" href="https://github.com/settings/personal-access-tokens/new?name=Referencias&amp;description=Para+sincronizar+mis+tableros+de+Referencias&amp;expires_in=366&amp;contents=write" target="_blank" rel="noopener">Crear llave ↗</a> <a class="pill" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Editar una llave ↗</a></li>
+    <li><b>Pégala aquí</b><span>En tus otros dispositivos basta con este paso y la misma llave.</span></li>
+  </ol>
+  <div class="ghform" id="ghForm">
+    <label>Llave (token)<input id="ghTok" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <details id="ghOther"><summary>Usar otro repositorio</summary><label>Repositorio<input id="ghRepo" placeholder="lo encuentro yo, o escribe usuario/nombre" autocapitalize="off" autocorrect="off" spellcheck="false"></label></details>
+    <div id="ghPick" hidden></div>
+  </div>
+  <div class="ghbtns" id="ghBtns"><button class="pill primary" id="ghSave">Conectar</button></div>
+  <p class="ghnote" id="ghStatus" role="status"></p>
+  <label class="ghck" id="ghAutoRow" hidden><input type="checkbox" id="ghAutoCk"><span>Sincronizar solo: sube lo que cambias y baja lo nuevo de tus otros dispositivos</span></label>
+  <div class="ghbtns" id="ghMore" hidden><button class="pill primary" id="ghNow">Sincronizar ahora</button><button class="pill" id="ghEditB">Cambiar la llave…</button><button class="pill danger" id="ghForget">Desconectar</button></div>
+</div></div>
 
 <div class="bar glass" id="sel" hidden>
   <button id="camBtn" aria-label="Cámara" title="Mover la cámara del modelo"><svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></button>
@@ -315,7 +372,7 @@ const dbPut = (k, v) => idb("readwrite", s => s.put(v, k));
 const dbDel = k => idb("readwrite", s => s.delete(k));
 
 let saveTimer;
-function save() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 250); }
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 250); ghEditAt = Date.now(); }
 async function saveNow() {
   clearTimeout(saveTimer);
   try { await dbPut("board:" + IDX.current, B); await dbPut("index", IDX); }
@@ -1344,7 +1401,9 @@ async function openBoard(id) {
   const data = await dbGet("board:" + id).catch(() => null);
   IDX.current = id; B = data ? { ...freshBoard(), ...data } : freshBoard();
   sel = null; resetModes(); clearNodes(); render(); if (!trayEl.hidden) renderTray();
-  saveNow();
+  fitNew();
+  await saveNow();
+  ghAuto();   // uploads the board just left, brings this one up to date
 }
 $("#bNew").onclick = async () => {
   const name = (prompt("Nombre del tablero nuevo (por ejemplo, el proyecto):", "") || "").trim();
@@ -1364,23 +1423,445 @@ $("#bRename").onclick = () => {
 };
 $("#bDelete").onclick = async () => {
   const b = IDX.boards.find(b => b.id === IDX.current); if (!b) return;
-  if (!confirm(`¿Eliminar el tablero «${b.name}» y todas sus imágenes? No se puede deshacer.`)) return;
-  exitCam();
-  const imgs = new Set([...B.tray.map(t => t.id), ...B.items.map(srcOf)].filter(id => !isLib(id)));
-  for (const id of imgs) {
-    forgetURL("img:" + id); forgetURL("thumb:" + id); models.delete(id);
-    for (const k of ["img:", "thumb:", "model:"]) await dbDel(k + id).catch(() => {});
+  const synced = ghOk() && b.gh;
+  if (!confirm(synced
+    ? `¿Eliminar el tablero «${b.name}» y todas sus imágenes, aquí y en tus otros dispositivos? En GitHub queda una copia.`
+    : `¿Eliminar el tablero «${b.name}» y todas sus imágenes? No se puede deshacer.`)) return;
+  if (synced) { gh.gone = [...(gh.gone || []), b.id]; ghKeep(); }
+  await dropBoard(b.id);
+  ghAuto();
+};
+// A board that came from another device opens showing everything (its view was made for another screen).
+function fitNew() { if (B.fit) { delete B.fit; fitAll(); } }
+// Removes a board and its pictures from this device (the open one or another), then opens another if needed.
+async function dropBoard(id) {
+  const cur = id === IDX.current;
+  if (cur) { exitCam(); clearTimeout(saveTimer); }
+  const data = cur ? B : { ...freshBoard(), ...(await dbGet("board:" + id).catch(() => null) || {}) };
+  const imgs = new Set([...data.tray.map(t => t.id), ...data.items.map(srcOf)].filter(x => !isLib(x)));
+  for (const mid of imgs) {
+    forgetURL("img:" + mid); forgetURL("thumb:" + mid); models.delete(mid);
+    for (const k of ["img:", "thumb:", "model:"]) await dbDel(k + mid).catch(() => {});
   }
-  for (const it of B.items) await dropSnap(it);
-  await dbDel("board:" + b.id).catch(() => {});
-  IDX.boards = IDX.boards.filter(x => x.id !== b.id);
+  for (const it of data.items) await dropSnap(it);
+  await dbDel("board:" + id).catch(() => {});
+  IDX.boards = IDX.boards.filter(x => x.id !== id);
   if (!IDX.boards.length) IDX.boards.push({ id: newId(), name: "Mi tablero" });
-  const next = IDX.boards[0].id;
-  IDX.current = null;
-  const data = await dbGet("board:" + next).catch(() => null);
-  IDX.current = next; B = data ? { ...freshBoard(), ...data } : freshBoard();
-  sel = null; resetModes(); clearNodes(); renderBoards(); render(); if (!trayEl.hidden) renderTray();
-  saveNow();
+  if (cur) {
+    const next = IDX.boards[0].id;
+    IDX.current = null;
+    const nd = await dbGet("board:" + next).catch(() => null);
+    IDX.current = next; B = nd ? { ...freshBoard(), ...nd } : freshBoard();
+    sel = null; resetModes(); clearNodes(); render(); if (!trayEl.hidden) renderTray(); fitNew();
+    await saveNow();
+  } else await dbPut("index", IDX).catch(() => {});
+  if (!$("#boards").hidden) renderBoards();
+}
+
+// ---------- GitHub sync ----------
+// Boards travel to a private repo of the user's, apart from Storyboard's (referencias-tableros):
+//   index.json          { app: "referencias", boards: { <id>: { name, t, n, del? } } }   t = when it was uploaded
+//   boards/<id>.json    { app, v: 1, savedAt, name, board: { items, cam, locked, tray }, media: { <file>: { type?, ext?, name? } } }
+//   media/img-<id>      a picture as stored here (≤ 2400 px)    media/model-<id>  a 3D file    media/thumb-<id>  a model's tray picture
+// A picture never changes under its id, so each file in media/ goes up once. Picture thumbnails and model views are
+// made again on each device. GitHub takes some 80 new files a minute, so a big board goes up in batches, and the
+// board file only once all its pictures are there. Each board remembers when (gh) and with what content (gsig) it
+// last matched GitHub: with that we know which side changed. If both did, nothing is overwritten: #ghBar asks.
+// A board deleted on one device is marked del in the index; the others delete it too unless it changed there.
+const GH_KEY = "referencias-gh", GHC_KEY = "referencias-ghc", GH_NAME = "referencias-tableros";
+let gh = (() => { try { return JSON.parse(localStorage.getItem(GH_KEY)) || {}; } catch { return {}; } })();
+let ghIdx = null, ghBusy = false, ghAgain = false, ghRun = null, ghTimer = 0, ghLast = 0, ghEditAt = 0, ghEdit = false;
+let GH_BATCH = 40, GH_PAUSE = 65000, GH_IDLE = 20000, GH_LOOK = 90000, GH_BIG = 50e6;
+const ghClash = new Set();
+const ghOk = () => !!(gh.tok && /^[\w.-]+\/[\w.-]+$/.test(gh.repo || ""));
+const ghAutoOn = () => ghOk() && gh.auto !== false;
+const ghKeep = () => { try { localStorage.setItem(GH_KEY, JSON.stringify(gh)); } catch {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function bytesB64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+const textB64 = t => bytesB64(new TextEncoder().encode(t));
+const b64Text = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s+/g, "")), c => c.charCodeAt(0)));
+function ghFetch(url, { raw, method = "GET", body, tok = gh.tok } = {}) {
+  return fetch(url.startsWith("https://") ? url : `https://api.github.com/repos/${gh.repo}/${url}`, {
+    method, cache: "no-store", body: body && JSON.stringify(body),
+    headers: { Authorization: `Bearer ${tok}`, Accept: raw ? "application/vnd.github.raw" : "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28", ...(body ? { "Content-Type": "application/json" } : {}) },
+  });
+}
+async function ghErr(r, what) {
+  let m = ""; try { m = (await r.json()).message || ""; } catch {}
+  const e = new Error(`${what}: ${r.status}${m ? ` · ${m}` : ""}`); e.status = r.status;
+  // too many requests: GitHub says how long to wait (a minute if it does not)
+  if (r.status === 429 || (r.status === 403 && /rate limit/i.test(m))) e.wait = (+r.headers.get("retry-after") || 60) * 1000;
+  return e;
+}
+// a small file with its sha (null when missing)
+async function ghFile(path) {
+  const r = await ghFetch(`contents/${path}`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw await ghErr(r, `leer ${path}`);
+  const j = await r.json();
+  let text = j.content ? b64Text(j.content) : null;
+  if (text === null && j.size) {   // over 1 MB the API leaves the content out: ask for it raw
+    const rr = await ghFetch(`contents/${path}`, { raw: true });
+    if (!rr.ok) throw await ghErr(rr, `leer ${path}`);
+    text = await rr.text();
+  }
+  return { sha: j.sha, text };
+}
+async function ghPut(path, content, message, sha) {
+  const r = await ghFetch(`contents/${path}`, { method: "PUT", body: { message, content, ...(sha ? { sha } : {}) } });
+  if (!r.ok) throw await ghErr(r, `guardar ${path}`);
+  return r.json();
+}
+async function ghShaOf(path) { const r = await ghFetch(`contents/${path}`); return r.ok ? (await r.json()).sha : null; }
+async function ghIndex() {
+  const f = await ghFile("index.json");
+  let j = {}; try { j = f ? JSON.parse(f.text) : {}; } catch {}
+  return { sha: f && f.sha, boards: j.boards && typeof j.boards === "object" ? j.boards : {} };
+}
+async function ghIndexSet(id, entry, first) {
+  for (let i = 0; i < 3; i++) {
+    const ix = !i && first ? first : await ghIndex();
+    ix.boards[id] = entry;
+    try {
+      await ghPut("index.json", textB64(JSON.stringify({ app: "referencias", boards: ix.boards }, null, 1)), `índice: ${entry.name || id}${entry.del ? " (borrado)" : ""}`, ix.sha);
+      ghIdx = ix.boards; return;
+    } catch (err) { if (i === 2 || !/409|422/.test(err.message)) throw err; }
+  }
+}
+// What this device knows is already in the repo: media files (ms) and each board file's sha (s), per repo.
+let ghc = null;
+function ghMem() {
+  if (!ghc || ghc.repo !== gh.repo) {
+    let c = {}; try { c = JSON.parse(localStorage.getItem(GHC_KEY)) || {}; } catch {}
+    ghc = c.repo === gh.repo ? { repo: gh.repo, ms: new Set(Array.isArray(c.m) ? c.m : []), s: c.s && typeof c.s === "object" ? c.s : {} }
+      : { repo: gh.repo, ms: new Set(), s: {} };
+  }
+  return ghc;
+}
+function ghMemSave() { const c = ghMem(); try { localStorage.setItem(GHC_KEY, JSON.stringify({ repo: c.repo, m: [...c.ms].slice(-20000), s: c.s })); } catch {} }
+// Fingerprint of what a board holds. Moving around the board (cam) or re-rendering a model view (sv) is not a change.
+function sigOf(v) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  const put = t => { for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ 31, 2654435761); b = Math.imul(b ^ 37, 1597334677); };
+  const go = x => {
+    if (Array.isArray(x)) { put("["); for (const q of x) go(q); put("]"); }
+    else if (x && typeof x === "object") { put("{"); for (const k of Object.keys(x).sort()) if (x[k] !== undefined && k !== "sv") { put(k); go(x[k]); } put("}"); }
+    else put(String(x));
+  };
+  go(v); return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+const boardSig = (name, b) => sigOf([name, b.items || [], b.tray || [], !!b.locked]);
+const bEntry = id => IDX.boards.find(b => b.id === id);
+async function boardData(id) { return id === IDX.current ? B : { ...freshBoard(), ...(await dbGet("board:" + id).catch(() => null) || {}) }; }
+async function ghDirty(e) { return boardSig(e.name, await boardData(e.id)) !== e.gsig; }
+// Busy with the open board: a pull waits for the finger to lift, the camera or the mask to close.
+const handsOn = () => ptrs.size > 0 || !!gest || !!live || !!maskId || picking;
+// The media files a board needs: its pictures, and each model's file and tray picture (the included models are not sent).
+async function mediaOf(b) {
+  const out = new Map();
+  for (const t of b.tray) if (!isLib(t.id)) out.set(t.id, t.kind === "model");
+  for (const i of b.items) { const s = srcOf(i); if (s && !isLib(s) && !out.has(s)) out.set(s, i.type === "model"); }
+  const files = {};
+  for (const [mid, isModel] of out) {
+    if (isModel) { files["model-" + mid] = {}; files["thumb-" + mid] = { type: "image/png" }; }
+    else files["img-" + mid] = {};
+  }
+  return files;
+}
+async function mediaBlob(file, meta) {
+  const k = file.indexOf("-"), kind = file.slice(0, k), mid = file.slice(k + 1);
+  const v = await dbGet(kind + ":" + mid).catch(() => null);
+  if (!v) return null;
+  if (kind === "model") { meta.ext = v.ext; meta.name = v.name; return v.blob; }
+  meta.type = v.type || meta.type || "";
+  return v;
+}
+const ghSaveIdx = () => dbPut("index", IDX).catch(() => {});
+// Uploads a board. true = done or nothing to do; null = not finished (more pictures next batch).
+async function ghPush(id) {
+  const e = bEntry(id); if (!e) return true;
+  if (id === IDX.current) await saveNow();
+  const data = structuredClone(await boardData(id)), name = e.name, sig = boardSig(name, data);
+  const ix = await ghIndex(); ghIdx = ix.boards;
+  const r = ix.boards[id], GC = ghMem();
+  if (r && !r.del && (r.t || 0) > (e.gh || 0)) { ghClash.add(id); return true; }   // changed elsewhere meanwhile
+  if (r && !r.del && r.t === e.gh && e.gsig === sig && GC.s[id]) return true;
+  const files = await mediaOf(data), need = Object.keys(files).filter(f => !GC.ms.has(f));
+  if (need.length && !ghRun.listed) {
+    ghRun.listed = true;
+    const lr = await ghFetch("contents/media");
+    if (lr.ok) { const j = await lr.json(); for (const f of Array.isArray(j) ? j : j.entries || []) GC.ms.add(f.name); ghMemSave(); }
+  }
+  const todo = need.filter(f => !GC.ms.has(f));
+  for (let i = 0; i < todo.length; i++) {
+    if (ghRun.budget <= 0) return null;
+    const f = todo[i], blob = await mediaBlob(f, files[f]);
+    if (!blob) continue;   // not on this device: the board goes without it
+    if (blob.size > GH_BIG) { ghRun.big.add(f); continue; }
+    ghState(`Subiendo «${name}»: ${i + 1} de ${todo.length}…`);
+    try { await ghPut(`media/${f}`, bytesB64(new Uint8Array(await blob.arrayBuffer())), `${name}: ${f}`); }
+    catch (err) { if (err.status !== 422) throw err; }   // 422: already there (an earlier try, or another device)
+    ghRun.budget--; GC.ms.add(f); ghMemSave();
+  }
+  for (const f of Object.keys(files)) if (!files[f].type && !files[f].ext) await mediaBlob(f, files[f]);
+  const t = Date.now(), path = `boards/${id}.json`;
+  const body = textB64(JSON.stringify({ app: "referencias", v: 1, savedAt: t, name,
+    board: { items: data.items, cam: data.cam, locked: !!data.locked, tray: data.tray }, media: files }));
+  const msg = `${name}: ${new Date(t).toISOString()}`;
+  let res;
+  try { res = await ghPut(path, body, msg, id in GC.s ? GC.s[id] : await ghShaOf(path)); }
+  catch (err) { if (!/: (409|422)/.test(err.message)) throw err; res = await ghPut(path, body, msg, await ghShaOf(path)); }
+  GC.s[id] = res?.content?.sha ?? null; ghMemSave();
+  await ghIndexSet(id, { name, t, n: data.items.length }, ix);
+  e.gh = t; e.gsig = sig; ghClash.delete(id); await ghSaveIdx();
+  return true;
+}
+// Brings a board down. true = done; null = left for later (the open board is being touched, or changed meanwhile).
+async function ghPull(id) {
+  const f = await ghFile(`boards/${id}.json`);
+  if (!f) throw new Error(`falta boards/${id}.json`);
+  const d = JSON.parse(f.text), rb = d.board || {}, GC = ghMem(), name = d.name || "Tablero";
+  const e0 = bEntry(id), sig0 = e0 ? boardSig(e0.name, await boardData(id)) : null;
+  const want = Object.entries(d.media || {});
+  for (let i = 0; i < want.length; i++) {
+    const [file, m] = want[i], k = file.indexOf("-"), kind = file.slice(0, k), mid = file.slice(k + 1);
+    if (!/^(img|model|thumb)$/.test(kind) || !mid || await dbGet(kind + ":" + mid).catch(() => null)) continue;
+    ghState(`Bajando «${name}»: ${i + 1} de ${want.length}…`);
+    const r = await ghFetch(`contents/media/${file}`, { raw: true });
+    if (!r.ok) { if (r.status === 404) continue; throw await ghErr(r, `bajar ${file}`); }
+    const blob = new Blob([await r.arrayBuffer()], { type: m.type || (kind === "model" ? "application/octet-stream" : "") });
+    if (kind === "model") await dbPut("model:" + mid, { blob, ext: m.ext || "glb", name: m.name || "" });
+    else await dbPut(kind + ":" + mid, blob);
+    if (kind === "img") try {   // the tray picture is made here
+      const im = await loadImage(blob);
+      await dbPut("thumb:" + mid, await encode(im, THUMB_SIDE, blob.type === "image/png" ? "image/png" : "image/jpeg", 0.8));
+    } catch {}
+    GC.ms.add(file);
+  }
+  ghMemSave();
+  const e = bEntry(id);
+  if (e0 && (!e || boardSig(e.name, await boardData(id)) !== sig0)) return null;   // touched while downloading
+  if (id === IDX.current && handsOn()) return null;
+  const old = id === IDX.current ? B : await dbGet("board:" + id).catch(() => null);
+  const nb = { ...freshBoard(), items: Array.isArray(rb.items) ? rb.items : [], tray: Array.isArray(rb.tray) ? rb.tray : [],
+    locked: !!rb.locked, cam: old?.cam || rb.cam || freshBoard().cam, ...(old ? {} : { fit: 1 }) };
+  // A model card whose view changed (or that has none here) renders it again when shown.
+  const viewKey = i => sigOf([i.model, i.cam, i.light, i.vw, i.w, i.a]);
+  for (const it of nb.items) if (it.type === "model") {
+    const o = old?.items?.find(x => x.id === it.id);
+    if (!o || viewKey(o) !== viewKey(it) || !await dbGet("snap:" + it.id).catch(() => null)) { it.sv = 0; forgetURL("snap:" + it.id); }
+  }
+  // pictures this board no longer has go from this device
+  if (old) {
+    const keep = new Set([...nb.tray.map(t => t.id), ...nb.items.map(srcOf)]);
+    for (const mid of new Set([...(old.tray || []).map(t => t.id), ...(old.items || []).map(srcOf)])) if (!isLib(mid) && !keep.has(mid)) {
+      forgetURL("img:" + mid); forgetURL("thumb:" + mid); models.delete(mid);
+      for (const k of ["img:", "thumb:", "model:"]) await dbDel(k + mid).catch(() => {});
+    }
+  }
+  const t = d.savedAt || Date.now(), en = e || { id };
+  en.name = name; en.gh = t; en.gsig = boardSig(name, nb);
+  if (!e) IDX.boards.push(en);
+  await dbPut("board:" + id, nb);
+  if (id === IDX.current) { B = nb; sel = null; resetModes(); clearNodes(); render(); if (!trayEl.hidden) renderTray(); }
+  GC.s[id] = f.sha; ghMemSave(); ghClash.delete(id);
+  await ghSaveIdx(); render();
+  if (!$("#boards").hidden) renderBoards();
+  return true;
+}
+let ghLine = "";
+function ghState(t) { ghLine = t; const s = $("#ghSt"); if (s) s.textContent = t || (ghOk() ? "GitHub conectado" : "Solo en este dispositivo"); }
+function ghBarShow() {
+  for (const id of ghClash) if (!bEntry(id)) ghClash.delete(id);
+  const id = ghClash.has(IDX.current) ? IDX.current : [...ghClash][0], e = id && bEntry(id);
+  $("#ghBar").hidden = !e;
+  if (e) { $("#ghBar").dataset.id = id; $("#ghBarT").textContent = `«${e.name}» cambió aquí y en otro dispositivo.`; }
+}
+// Uploads what changed here and brings down what changed elsewhere, board by board.
+async function ghAuto() {
+  if (!ghAutoOn()) return;
+  if (navigator.onLine === false) return ghState("Sin conexión · se sincroniza al volver");
+  if (ghBusy) { ghAgain = true; return; }
+  ghBusy = true; ghLast = Date.now(); clearTimeout(ghTimer); ghTimer = 0;
+  ghRun = { budget: GH_BATCH, listed: false, big: new Set() };
+  let err = null, later = false, got = [], gone = [];
+  try {
+    for (const id of [...(gh.gone || [])]) {   // boards deleted here (perhaps while offline)
+      const r = (ghIdx || (ghIdx = (await ghIndex()).boards))[id];
+      if (r && !r.del) await ghIndexSet(id, { name: r.name, t: Date.now(), n: 0, del: true });
+      gh.gone = (gh.gone || []).filter(x => x !== id); ghKeep();
+    }
+    ghIdx = (await ghIndex()).boards;
+    for (const e of [...IDX.boards]) {
+      if (!IDX.boards.includes(e)) continue;
+      const r = ghIdx[e.id], dirty = await ghDirty(e);
+      if (r?.del) {
+        if (!dirty && e.gh) { gone.push(e.name); await dropBoard(e.id); continue; }
+        if (!dirty) continue;   // never was here as synced: leave it
+      }
+      const newer = !!r && !r.del && (r.t || 0) > (e.gh || 0);
+      if (newer && dirty) { ghClash.add(e.id); continue; }
+      ghClash.delete(e.id);
+      let res = true;
+      if (newer) { res = await ghPull(e.id); if (res === true) got.push(e.name); }
+      else if (dirty) {
+        const d = await boardData(e.id);
+        if (e.gh || r || d.items.length || d.tray.length) res = await ghPush(e.id);   // an empty, never-sent board stays here
+      }
+      if (res === null) later = true;
+    }
+    for (const [id, r] of Object.entries(ghIdx)) {   // boards made on another device
+      if (r.del || bEntry(id) || (gh.gone || []).includes(id)) continue;
+      const res = await ghPull(id);
+      if (res === true) got.push(r.name); else if (res === null) later = true;
+    }
+    // The first time, this device's empty starter board makes way for the ones that came.
+    if (gh.fresh && got.length) {
+      const s = IDX.boards.find(b => !b.gh && b.name === "Mi tablero");
+      if (s) { const d = await boardData(s.id); if (!d.items.length && !d.tray.length) await dropBoard(s.id); }
+    }
+    if (gh.fresh) { delete gh.fresh; ghKeep(); }
+  } catch (e) { err = e; }
+  const big = ghRun.big.size;
+  ghBusy = false; ghRun = null;
+  if (err?.wait) { later = true; ghState("GitHub pide una pausa · sigue en un minuto"); ghTimer = setTimeout(ghAuto, err.wait); }
+  else if (err) {
+    const m = err.message || "";
+    ghState(/\b401\b/.test(m) ? "GitHub no acepta la llave: caducó o se borró" : /\b40[34]\b/.test(m) ? "La llave no deja guardar en GitHub"
+      : navigator.onLine === false || err instanceof TypeError ? "Sin conexión · se sincroniza al volver" : "No se pudo sincronizar con GitHub");
+  } else if (later) { ghState("Subiendo por tandas · sigue en un minuto"); ghTimer = setTimeout(ghAuto, GH_PAUSE); }
+  else ghState(ghClash.size ? "Hay un tablero que cambió en los dos lados" : "✓ Sincronizado con GitHub");
+  if (big) toast(`${big} archivo(s) pesan demasiado para GitHub y se quedan solo aquí`);
+  else if (got.length) toast(got.length === 1 ? `«${got[0]}» al día desde GitHub` : `${got.length} tableros al día desde GitHub`);
+  else if (gone.length) toast(`«${gone[0]}» se borró en otro dispositivo`);
+  ghBarShow();
+  if (!$("#boards").hidden) renderBoards();
+  if (ghAgain) { ghAgain = false; if (!err) ghAuto(); }
+}
+// Changed on both sides. «Guardar las dos»: this device's version becomes a board of its own (with its own copies of the
+// pictures), and the other comes down under the old name.
+async function ghBoth(id) {
+  const e = bEntry(id); if (!e || ghBusy) return;
+  ghBusy = true;
+  try {
+    if (id === IDX.current) { exitCam(); await saveNow(); }
+    const src = structuredClone(await boardData(id)), ren = new Map(), nid = newId();
+    const re = x => { if (!x || isLib(x)) return x; if (!ren.has(x)) ren.set(x, newId()); return ren.get(x); };
+    for (const t of src.tray) t.id = re(t.id);
+    for (const it of src.items) {
+      const oid = it.id; it.id = newId();
+      if (it.type === "model") { it.model = re(it.model); const s = await dbGet("snap:" + oid).catch(() => null); if (s) await dbPut("snap:" + it.id, s); }
+      else it.img = re(it.img);
+    }
+    for (const [o, n] of ren) for (const k of ["img:", "thumb:", "model:"]) { const v = await dbGet(k + o).catch(() => null); if (v) await dbPut(k + n, v); }
+    await dbPut("board:" + nid, src);
+    IDX.boards.push({ id: nid, name: `${e.name.slice(0, 40)} (de este dispositivo)` });
+    if (id === IDX.current) { IDX.current = nid; B = { ...freshBoard(), ...src }; sel = null; resetModes(); clearNodes(); render(); if (!trayEl.hidden) renderTray(); }
+    e.gsig = boardSig(e.name, await boardData(id));   // the old one now just takes GitHub's version
+    await ghSaveIdx(); ghClash.delete(id);
+    toast("Guardadas las dos versiones");
+  } finally { ghBusy = false; }
+  ghBarShow(); ghAuto();
+}
+$("#ghBothB").onclick = () => ghBoth($("#ghBar").dataset.id);
+$("#ghMine").onclick = async () => {   // this device's version replaces GitHub's (which stays in the repo's history)
+  const id = $("#ghBar").dataset.id, e = bEntry(id), r = ghIdx?.[id]; if (!e || !r || ghBusy) return;
+  e.gh = r.t; ghClash.delete(id); await ghSaveIdx(); ghBarShow(); ghAuto();
+};
+$("#ghTheirs").onclick = async () => {
+  const id = $("#ghBar").dataset.id, e = bEntry(id); if (!e || ghBusy) return;
+  if (!confirm(`Los cambios de «${e.name}» hechos en este dispositivo se perderán. ¿Usar la versión de GitHub?`)) return;
+  if (id === IDX.current) { exitCam(); await saveNow(); }
+  e.gsig = boardSig(e.name, await boardData(id)); ghClash.delete(id); await ghSaveIdx(); ghBarShow(); ghAuto();
+};
+// Runs by itself: after a pause in the changes, every little while to see what is new, on coming back to the app.
+setInterval(() => {
+  if (!ghAutoOn() || ghBusy || document.hidden || handsOn()) return;
+  const now = Date.now();
+  if ((ghEditAt > ghLast && now - ghEditAt > GH_IDLE) || now - ghLast > GH_LOOK) ghAuto();
+}, 5000);
+document.addEventListener("visibilitychange", () => {
+  if (!ghAutoOn()) return;
+  if (document.hidden) saveNow().then(ghAuto); else ghAuto();
+});
+addEventListener("online", () => ghAuto());
+
+// ---------- GitHub: connecting ----------
+function ghSay(t) { $("#ghStatus").textContent = t; }
+async function ghCheck() {
+  if (!ghOk()) { ghSay(gh.tok || gh.repo ? "Falta la llave, o elegir el repositorio." : ""); return false; }
+  ghSay("Comprobando…");
+  try {
+    const r = await ghFetch(`https://api.github.com/repos/${gh.repo}`);
+    if (r.status === 404 || r.status === 403) { ghSay(`La llave no ve ${gh.repo}. En el paso 3, en «Repository access», elígelo.`); return false; }
+    if (r.status === 401) { ghSay("GitHub no acepta la llave: caducó o no se copió entera. Crea otra con el paso 3."); return false; }
+    if (!r.ok) throw await ghErr(r, "repo");
+    const j = await r.json();
+    if (j.permissions && !j.permissions.push) { ghSay("La llave puede leer pero no guardar: créala otra vez con el enlace del paso 3."); return false; }
+    ghSay(`Conectado a ${j.full_name}${j.private ? " (privado)" : " · ojo: el repositorio es PÚBLICO"}.`);
+    return true;
+  } catch (err) { ghSay(err instanceof TypeError ? "No pude hablar con GitHub. ¿Hay conexión?" : `No pude hablar con GitHub: ${err.message}`); return false; }
+}
+// With the key alone, find the private repo it opens. Storyboard's is never taken for this.
+async function ghFind(tok) {
+  const r = await ghFetch("https://api.github.com/user/repos?per_page=100&affiliation=owner&sort=created", { tok });
+  if (r.status === 401) throw new Error("GitHub no acepta la llave. ¿Se copió entera? Empieza por github_pat_");
+  if (!r.ok) throw await ghErr(r, "buscar tu repositorio");
+  return (await r.json()).filter(x => x.private && (!x.permissions || x.permissions.push)).map(x => x.full_name);
+}
+function ghRender() {
+  const on = ghOk(), ed = !on || ghEdit;
+  $("#ghSteps").hidden = $("#ghIntro").hidden = !ed; $("#ghForm").hidden = $("#ghBtns").hidden = !ed;
+  $("#ghMore").hidden = !on || ed; $("#ghAutoRow").hidden = !on || ed; $("#ghAutoCk").checked = gh.auto !== false;
+  ghState(ghLine);
+}
+async function openGh() {
+  ghEdit = false; $("#ghPick").hidden = true; $("#ghOther").open = false; ghSay("");
+  $("#ghRepo").value = gh.repo || ""; $("#ghTok").value = gh.tok ? "••••••••" : "";
+  $("#boards").hidden = true; $("#ghDlg").hidden = false; ghRender();
+  if (ghOk()) ghCheck();
+}
+async function ghConnect(repo) {
+  const typed = $("#ghTok").value.trim(), tok = typed && !/^•+$/.test(typed) ? typed : gh.tok;
+  if (!tok) { $("#ghTok").focus(); return ghSay("Pega primero la llave del paso 3."); }
+  $("#ghPick").hidden = true;
+  if (!repo) {
+    ghSay("Buscando tu carpeta…");
+    try {
+      const L = await ghFind(tok), mine = L.filter(x => !/\/storyboard-proyectos$/.test(x)), named = mine.filter(x => x.endsWith("/" + GH_NAME));
+      repo = named[0] || (mine.length === 1 ? mine[0] : "");
+      if (!repo && !mine.length) return ghSay(L.length
+        ? "La llave solo ve la carpeta de Storyboard. Haz el paso 2 y añade referencias-tableros a la llave (paso 3)."
+        : "La llave funciona, pero no ve ninguna carpeta privada. Haz el paso 2 y, en el 3, elige referencias-tableros.");
+      if (!repo) {
+        $("#ghPick").innerHTML = mine.slice(0, 12).map(x => `<button class="pill" data-ghrepo="${esc(x)}">${esc(x)}</button>`).join("");
+        $("#ghPick").hidden = false; return ghSay("¿En cuál guardo tus tableros?");
+      }
+    } catch (err) { return ghSay(err instanceof TypeError ? "No pude hablar con GitHub. ¿Hay conexión?" : err.message); }
+  }
+  const was = gh.repo;
+  gh = { ...gh, repo, tok }; if (was !== repo) gh.fresh = true;
+  ghKeep();
+  $("#ghTok").value = "••••••••"; $("#ghRepo").value = gh.repo; ghIdx = null;
+  if (was && was !== repo) for (const b of IDX.boards) { delete b.gh; delete b.gsig; }   // another repo: nothing in it is known yet
+  if (await ghCheck()) { ghEdit = false; ghRender(); ghAuto(); } else { ghEdit = true; ghRender(); }
+}
+$("#ghOpen").onclick = openGh;
+$("#ghClose").onclick = () => { $("#ghDlg").hidden = true; };
+$("#ghDlg").addEventListener("pointerdown", e => { e.stopPropagation(); if (e.target === $("#ghDlg")) $("#ghDlg").hidden = true; });
+$("#ghDlg").addEventListener("keydown", e => e.stopPropagation());
+$("#ghSave").onclick = () => ghConnect($("#ghRepo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/+$/, ""));
+$("#ghTok").addEventListener("keydown", e => { if (e.key === "Enter") $("#ghSave").click(); });
+$("#ghPick").onclick = e => { const b = e.target.closest("[data-ghrepo]"); if (b) ghConnect(b.dataset.ghrepo); };
+$("#ghEditB").onclick = () => { ghEdit = true; $("#ghTok").value = ""; ghRender(); $("#ghTok").focus(); };
+$("#ghNow").onclick = () => { ghLast = 0; ghAuto(); };
+$("#ghAutoCk").onchange = e => { gh.auto = e.target.checked; ghKeep(); if (gh.auto) ghAuto(); else ghState(""); };
+$("#ghForget").onclick = () => {
+  if (!confirm("¿Desconectar este dispositivo de GitHub? Tus tableros se quedan aquí y en GitHub; solo se olvida la llave.")) return;
+  gh = { auto: gh.auto }; ghKeep(); ghc = null; try { localStorage.removeItem(GHC_KEY); } catch {}
+  ghIdx = null; ghClash.clear(); ghBarShow(); ghEdit = false; ghLine = "";
+  $("#ghTok").value = $("#ghRepo").value = ""; ghRender(); ghSay("Desconectado. La llave se olvidó en este dispositivo.");
 };
 
 // ---------- Start ----------
@@ -1392,6 +1873,7 @@ $("#bDelete").onclick = async () => {
       IDX = { ...IDX, ...idx };
       const data = await dbGet("board:" + IDX.current);
       if (data) B = { ...freshBoard(), ...data };
+      fitNew();
     } else {
       // First run, or data from the first version (a single board saved under "state").
       const id = newId();
@@ -1407,6 +1889,7 @@ $("#bDelete").onclick = async () => {
     }
   } catch { toast("Este navegador no deja guardar: las imágenes no se conservarán"); }
   render();
+  ghState(""); ghAuto();
 })();
 
 // Offline: cache the app so it opens without a connection.

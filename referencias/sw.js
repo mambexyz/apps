@@ -1,6 +1,6 @@
 // Offline support for Referencias.
 // Network first (so updates show up when online), cache as fallback (so it opens offline).
-const CACHE = "referencias-v1";
+const CACHE = "referencias-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.png"];
 
 self.addEventListener("install", (e) => {
