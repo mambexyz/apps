@@ -26,7 +26,28 @@
   .handle { position: absolute; right: -13px; bottom: -13px; width: 26px; height: 26px; border-radius: 50%;
     background: var(--accent); border: 2px solid #fff; box-sizing: border-box; display: none; }
   .handle::after { content: ""; position: absolute; inset: -16px; }
-  .item.sel .handle { display: block; }
+  .item.prim .handle { display: block; }
+  /* Pictures sit in a clip box, so a mask (crop window and shape) can hide part of them */
+  .clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+  .clip img { position: absolute; left: 0; top: 0; }
+  /* Mask editing: the rest of the board dims and the cropped-off part of the picture shows through faintly */
+  .item.masking .clip { overflow: visible; }
+  .item.masking::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+    box-shadow: 0 0 0 200vmax rgba(0,0,0,.55); outline: 1.5px solid var(--accent); }
+  /* Free-hand mask: while editing, the outline shows over the picture; afterwards it clips it */
+  .mpath { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; display: none; }
+  .item.masking .mpath { display: block; }
+  .mpath polygon { fill: rgba(255,255,255,.12); stroke: #fff; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .mpath polygon.dash { fill: none; stroke: var(--accent); stroke-dasharray: 6 6; }
+  #marquee { position: fixed; z-index: 9995; border: 1.5px dashed var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+    pointer-events: none; border-radius: 4px; }
+  #marquee[hidden] { display: none; }
+  #multiN { padding: 0 10px 0 8px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #mask .seg { grid-column: auto; margin: 0 4px; }
+  #mask .seg { flex: none; }
+  #mask .seg button.on { color: #fff; }
+  #mask .seg button { width: auto; height: auto; display: block; padding: 7px 12px; white-space: nowrap; }
+  .bar button:disabled { opacity: .35; }
   /* 3D models: the card shows a rendered view; in camera mode the live WebGL canvas covers it */
   /* A model floats on the board: transparent picture, no card shadow; selection is a dashed outline */
   .item.model { box-shadow: none; }
@@ -41,7 +62,7 @@
   .edge[data-side="t"], .edge[data-side="b"] { height: 10px; width: 36px; left: calc(50% - 18px); }
   .edge[data-side="l"] { left: -6px; } .edge[data-side="r"] { right: -6px; }
   .edge[data-side="t"] { top: -6px; } .edge[data-side="b"] { bottom: -6px; }
-  .item.model.sel .edge, .item.cam .edge { display: block; }
+  .item.model.prim .edge, .item.cam .edge, .item.masking .edge { display: block; }
   .item canvas { z-index: 1; }   /* the live canvas is transparent: the old picture must not show through */
   /* Light panel at the right edge, so it does not cover the model in the middle of the screen */
   #lightPanel { position: fixed; z-index: 10000; right: calc(env(safe-area-inset-right) + 12px); top: 50%; transform: translateY(-50%);
@@ -68,8 +89,9 @@
   .bar { position: fixed; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
     padding: 5px 8px; border-radius: 999px; z-index: 10000; max-width: calc(100vw - 24px); box-sizing: border-box; }
   .bar[hidden] { display: none; }
+  .bar [hidden] { display: none !important; }   /* buttons are display:grid, which would override [hidden] */
   #top { top: calc(env(safe-area-inset-top) + 10px); }
-  #sel, #cam { bottom: calc(env(safe-area-inset-bottom) + 16px); }
+  #sel, #cam, #multi, #mask { bottom: calc(env(safe-area-inset-bottom) + 16px); }
   .bar button, .icon-btn { appearance: none; -webkit-appearance: none; border: 0; background: none;
     width: 46px; height: 40px; border-radius: 20px; display: grid; place-items: center; padding: 0; cursor: pointer; flex: none; }
   .bar button:active, .icon-btn:active { background: rgba(127,127,127,.25); }
@@ -186,9 +208,32 @@
   <button id="rotate" aria-label="Girar" title="Girar 90°"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg></button>
   <button id="flip" aria-label="Espejo" title="Espejo"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M12 2v2M12 8v2M12 14v2M12 20v2"/></svg></button>
   <button id="gray" aria-label="Blanco y negro" title="Blanco y negro"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg></button>
+  <button id="maskBtn" aria-label="Máscara" title="Máscara: recortar y dar forma"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="5.5"/></svg></button>
+  <button id="dup" aria-label="Duplicar" title="Duplicar"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button>
+  <button id="ungroup" aria-label="Desagrupar" title="Desagrupar"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M15 3h4a2 2 0 0 1 2 2v4M9 21H5a2 2 0 0 1-2-2v-4"/></svg></button>
   <div class="sep"></div>
   <button id="delete" class="danger" aria-label="Quitar del tablero" title="Quitar del tablero"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
 </div>
+
+<!-- Several picked with a long press: group, duplicate, bring forward, delete -->
+<div class="bar glass" id="multi" hidden>
+  <span id="multiN"></span>
+  <button id="mGroup" aria-label="Agrupar" title="Agrupar"><svg class="i" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg></button>
+  <button id="mUngroup" aria-label="Desagrupar" title="Desagrupar"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M15 3h4a2 2 0 0 1 2 2v4M9 21H5a2 2 0 0 1-2-2v-4"/></svg></button>
+  <button id="mDup" aria-label="Duplicar" title="Duplicar"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button>
+  <button id="mFront" aria-label="Al frente" title="Al frente"><svg class="i" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></button>
+  <div class="sep"></div>
+  <button id="mDelete" class="danger" aria-label="Quitar del tablero" title="Quitar del tablero"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+  <button id="mDone" class="on" aria-label="Listo" title="Listo"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
+</div>
+
+<!-- Mask editing: drag the edges to crop, drag the picture to move it inside, pick a shape -->
+<div class="bar glass" id="mask" hidden>
+  <div class="seg" id="maskShape"><button data-v="">Rectángulo</button><button data-v="round">Redondeado</button><button data-v="ellipse">Elipse</button><button data-v="free">Libre</button></div>
+  <button id="maskReset" aria-label="Quitar máscara" title="Quitar máscara"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <button id="maskDone" class="on" aria-label="Listo" title="Listo"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
+</div>
+<div id="marquee" hidden></div>
 
 <div class="bar glass" id="cam" hidden>
   <button id="camReset" aria-label="Vista inicial" title="Vista inicial"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg></button>
@@ -238,6 +283,12 @@ const MIN_S = 0.05, MAX_S = 8, MAX_SIDE = 2400, THUMB_SIDE = 360;
 let IDX = { boards: [], current: null, light: false };
 let B = freshBoard();
 let sel = null;
+// Several picked at once (after a long press), and the picture whose mask is being edited.
+let picking = false, maskId = null;
+const picks = new Set();
+// An item's group: every item sharing its "gr" moves, scales and is deleted together.
+const members = it => it?.gr ? B.items.filter(i => i.gr === it.gr) : it ? [it] : [];
+function resetModes() { picking = false; picks.clear(); maskId = null; }
 const urls = {};
 function freshBoard() { return { items: [], cam: { x: innerWidth / 2, y: innerHeight / 2, s: 1 }, locked: false, tray: [] }; }
 
@@ -291,22 +342,39 @@ const trayEntry = id => LIBRARY.find(t => t.id === id) || B.tray.find(t => t.id 
 // A model card's viewer is a window onto a larger reference frame (W × H board units) whose vertical
 // field of view is the camera's fov; ox, oy shift the window from that frame's centre. Without vw the
 // window is the whole frame. Moving an edge changes the window only, so the model keeps its size and place.
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const viewOf = it => it.vw ? { ...it.vw } : { W: it.w, H: it.w * it.a, ox: 0, oy: 0 };
+// A free-hand mask is kept in the picture's own coordinates (0–1 across the whole picture), so it stays on
+// the same part of the photo when the crop window or the framing changes.
+function screenToPic(it, cx, cy) {
+  const s = B.cam.s, dx = (cx - B.cam.x) / s - it.x, dy = (cy - B.cam.y) / s - it.y;
+  const r = (it.r || 0) * Math.PI / 180, lx = dx * Math.cos(r) + dy * Math.sin(r), ly = -dx * Math.sin(r) + dy * Math.cos(r);
+  const v = viewOf(it), fx = it.f ? v.ox - lx : v.ox + lx, fy = ly + v.oy;
+  return [+(fx / v.W + 0.5).toFixed(4), +(fy / v.H + 0.5).toFixed(4)];
+}
+function picToWindowPct(it, [u, w2]) {   // → percent of the crop window, as clip-path and the outline use
+  const v = viewOf(it), fx = (u - 0.5) * v.W, fy = (w2 - 0.5) * v.H;
+  const lx = it.f ? v.ox - fx : fx - v.ox, ly = fy - v.oy;
+  return [(lx / it.w + 0.5) * 100, (ly / (it.w * it.a) + 0.5) * 100];
+}
 function reshape(g, dx, dy) {
   const it = findItem(g.id); if (!it) return;
   const r = (it.r || 0) * Math.PI / 180, cos = Math.cos(r), sin = Math.sin(r);
   const lx = dx * cos + dy * sin, ly = -dx * sin + dy * cos;   // the drag in the card's own axes
   const min = 40 / B.cam.s;
   let w = g.w0, h = g.h0, sx = 0, sy = 0;   // new size, and how far the card's centre moves (own axes)
-  if (g.side === "r") { w = Math.max(min, g.w0 + lx); sx = (w - g.w0) / 2; }
-  if (g.side === "l") { w = Math.max(min, g.w0 - lx); sx = -(w - g.w0) / 2; }
-  if (g.side === "b") { h = Math.max(min, g.h0 + ly); sy = (h - g.h0) / 2; }
-  if (g.side === "t") { h = Math.max(min, g.h0 - ly); sy = -(h - g.h0) / 2; }
+  // A model's viewer can grow past its frame; a picture's crop window stays inside the picture.
+  const v = g.vw0, pic = it.type !== "model", posX = (g.side === "r") !== !!it.f;
+  const maxW = pic ? (posX ? v.W / 2 - (v.ox - g.w0 / 2) : v.ox + g.w0 / 2 + v.W / 2) : Infinity;
+  const maxH = pic ? (g.side === "b" ? v.H / 2 - (v.oy - g.h0 / 2) : v.oy + g.h0 / 2 + v.H / 2) : Infinity;
+  if (g.side === "r") { w = clamp(g.w0 + lx, min, maxW); sx = (w - g.w0) / 2; }
+  if (g.side === "l") { w = clamp(g.w0 - lx, min, maxW); sx = -(w - g.w0) / 2; }
+  if (g.side === "b") { h = clamp(g.h0 + ly, min, maxH); sy = (h - g.h0) / 2; }
+  if (g.side === "t") { h = clamp(g.h0 - ly, min, maxH); sy = -(h - g.h0) / 2; }
   it.w = w; it.a = h / w;
   it.x = g.x0 + sx * cos - sy * sin; it.y = g.y0 + sx * sin + sy * cos;
   it.vw = { ...g.vw0, ox: g.vw0.ox + (it.f ? -sx : sx), oy: g.vw0.oy + sy };   // a mirrored card shows the view flipped
 }
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const toScreen = it => ({ x: it.x * B.cam.s + B.cam.x, y: it.y * B.cam.s + B.cam.y });
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 function trayRight() { return trayEl.hidden ? 0 : trayEl.getBoundingClientRect().right; }
@@ -333,11 +401,15 @@ function nodeFor(it) {
     n.className = "item"; n.dataset.id = it.id;
     const img = document.createElement("img"); img.draggable = false; img.alt = "";
     const h = document.createElement("div"); h.className = "handle";
-    n.append(img, h);
+    if (it.type === "model") n.append(img, h);
+    else {
+      const c = document.createElement("div"); c.className = "clip"; c.appendChild(img); n.append(c, h);
+      n.insertAdjacentHTML("beforeend", '<svg class="mpath" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon/><polygon class="dash"/></svg>');
+    }
+    for (const side of "lrtb") { const e = document.createElement("div"); e.className = "edge"; e.dataset.side = side; n.appendChild(e); }
     nodes.set(it.id, n); board.appendChild(n);
     if (it.type === "model") {
       n.classList.add("model");
-      for (const side of "lrtb") { const e = document.createElement("div"); e.className = "edge"; e.dataset.side = side; n.appendChild(e); }
       // The saved view once the camera has been moved, else the default view from the tray.
       blobURL("snap:" + it.id).then(u => u || (isLib(it.model) ? LIBRARY.find(l => l.id === it.model)?.thumb : blobURL("thumb:" + it.model)))
         .then(u => { if (u) img.src = u; });
@@ -356,26 +428,57 @@ function draw() {
   board.style.backgroundPosition = `${x - sp / 2}px ${y - sp / 2}px`;
   const onBoard = new Set(B.items.map(i => i.id));
   for (const [id, n] of nodes) if (!onBoard.has(id)) { n.remove(); nodes.delete(id); }
+  for (const id of picks) if (!onBoard.has(id)) picks.delete(id);
+  if (maskId && !onBoard.has(maskId)) maskId = null;
+  const cur = findItem(sel), grp = new Set(picking ? picks : members(cur).map(i => i.id));
   B.items.forEach((it, i) => {
     const n = nodeFor(it);
     const w = it.w * s, h = w * it.a;
     n.style.width = w + "px"; n.style.height = h + "px";
     n.style.left = (it.x * s + x - w / 2) + "px"; n.style.top = (it.y * s + y - h / 2) + "px";
     n.style.transform = it.r ? `rotate(${it.r}deg)` : "";
-    n.style.zIndex = i + 1;
-    n.classList.toggle("sel", sel === it.id && !B.locked);
+    n.style.zIndex = maskId === it.id ? 9000 : i + 1;   // the picture being masked comes above the others, under the dimmed board
+    n.classList.toggle("sel", grp.has(it.id) && !B.locked && maskId !== it.id);
+    n.classList.toggle("prim", sel === it.id && !picking && !maskId && !B.locked);
+    n.classList.toggle("masking", maskId === it.id);
     n.classList.toggle("cam", live?.it === it);
+    n.style.borderRadius = it.m === "ellipse" ? "50%" : it.m === "round" ? Math.min(w, h) * 0.12 + "px" : "";
+    if (it.type !== "model") {
+      const free = it.m === "free" && it.mp?.length > 2, pts = free ? it.mp.map(p => picToWindowPct(it, p)) : [];
+      const clip = n.querySelector(".clip");
+      clip.style.clipPath = free && maskId !== it.id ? `polygon(${pts.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})` : "";
+      // A cut-out casts its shadow along its outline, not as a box
+      n.style.boxShadow = free ? "none" : ""; n.style.filter = free && maskId !== it.id ? "drop-shadow(0 2px 8px rgba(0,0,0,.35))" : "";
+      const ps = pts.map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2)).join(" ");
+      for (const pg of n.querySelectorAll(".mpath polygon")) pg.setAttribute("points", ps);
+    }
+    if (it.type !== "model") {   // the picture inside its crop window
+      const im = n.querySelector("img"), v = viewOf(it);
+      im.style.width = v.W * s + "px"; im.style.height = v.H * s + "px";
+      im.style.left = ((it.w - v.W) / 2 + (it.f ? v.ox : -v.ox)) * s + "px";
+      im.style.top = ((it.w * it.a - v.H) / 2 - v.oy) * s + "px";
+    }
     for (const el of n.querySelectorAll("img, canvas")) {
       el.style.transform = it.f ? "scaleX(-1)" : "";
       el.style.filter = it.g ? "grayscale(1)" : "";
     }
   });
   if (live) sizeLive();
-  const cur = findItem(sel);
+  const group = members(cur).length > 1;
   $("#hint").hidden = B.items.length > 0;
-  $("#sel").hidden = !cur || B.locked || !!live;
+  $("#sel").hidden = !cur || B.locked || !!live || picking || !!maskId;
+  $("#multi").hidden = !picking || B.locked;
+  $("#mask").hidden = !maskId || B.locked;
   $("#cam").hidden = !live;
-  $("#camBtn").hidden = cur?.type !== "model";
+  $("#camBtn").hidden = cur?.type !== "model" || group;
+  $("#rotate").hidden = $("#flip").hidden = group;
+  $("#maskBtn").hidden = !cur || cur.type === "model" || group;
+  $("#ungroup").hidden = !group;
+  $("#multiN").textContent = picks.size === 1 ? "1 elemento" : picks.size + " elementos";
+  $("#mGroup").disabled = picks.size < 2; $("#mDup").disabled = $("#mFront").disabled = $("#mDelete").disabled = !picks.size;
+  $("#mUngroup").hidden = ![...picks].some(id => findItem(id)?.gr);
+  const mk = findItem(maskId);
+  for (const b of $("#maskShape").children) b.classList.toggle("on", (mk?.m || "") === b.dataset.v);
   $("#lock").classList.toggle("on", B.locked);
   $("#shackle").setAttribute("d", B.locked ? "M7 11V7a5 5 0 0 1 10 0v4" : "M7 11V7a5 5 0 0 1 9.9-1");
   $("#gray").classList.toggle("on", !!cur?.g);
@@ -496,7 +599,9 @@ function removeFromTray(imgId) {
 
 // ---------- Canvas gestures ----------
 // One finger: on an image moves it (unless locked), on its corner dot resizes it, elsewhere pans.
-// Two fingers: zoom and pan.
+// Two fingers: zoom and pan. A long press picks several: on an item it starts picking with that item
+// (then taps add or take away), on the empty board it draws a box that picks what it touches.
+const LONG_MS = 450;
 const ptrs = new Map();
 let gest = null;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -505,7 +610,33 @@ function startPinch() {
   const [a, b] = [...ptrs.values()];
   gest = { type: "pinch", d0: Math.max(1, dist(a, b)), m0: mid(a, b), s0: B.cam.s, cx: B.cam.x, cy: B.cam.y };
 }
-function startPan(p) { gest = { type: "pan", cx: B.cam.x, cy: B.cam.y, px: p.x, py: p.y, moved: true }; }
+function startPan(p) { clearTimeout(gest?.lp); gest = { type: "pan", cx: B.cam.x, cy: B.cam.y, px: p.x, py: p.y, moved: true }; }
+// The items a drag on this item moves: everything picked if it is picked, else its group.
+function moveList(id) {
+  const it = findItem(id);
+  const list = picking && picks.has(id) ? B.items.filter(i => picks.has(i.id)) : members(it);
+  return list.map(i => ({ it: i, x0: i.x, y0: i.y }));
+}
+const pickGroup = (id, on) => { for (const m of members(findItem(id))) on ? picks.add(m.id) : picks.delete(m.id); };
+function longPress() {
+  if (!gest || gest.moved || B.locked || ptrs.size !== 1) return;
+  if (!picking) { picking = true; picks.clear(); }
+  sel = null; maskId = null;
+  if (gest.type === "move") { pickGroup(gest.id, true); gest.list = moveList(gest.id); gest.lpDone = true; }
+  else if (gest.type === "pan") gest = { type: "marquee", x0: gest.px, y0: gest.py, px: gest.px, py: gest.py, moved: true, base: new Set(picks) };
+  navigator.vibrate?.(15);
+  render();
+}
+// Items whose box touches the screen rectangle (rotation by quarter turns is taken into account).
+function itemsIn(x0, y0, x1, y1) {
+  const s = B.cam.s, l = (Math.min(x0, x1) - B.cam.x) / s, r = (Math.max(x0, x1) - B.cam.x) / s;
+  const t = (Math.min(y0, y1) - B.cam.y) / s, b = (Math.max(y0, y1) - B.cam.y) / s;
+  return B.items.filter(it => {
+    const turned = Math.round((it.r || 0) / 90) % 2 !== 0;
+    const w = turned ? it.w * it.a : it.w, h = turned ? it.w : it.w * it.a;
+    return it.x + w / 2 > l && it.x - w / 2 < r && it.y + h / 2 > t && it.y - h / 2 < b;
+  });
+}
 
 board.addEventListener("pointerdown", e => {
   if (e.button > 0) return;
@@ -516,13 +647,25 @@ board.addEventListener("pointerdown", e => {
   if (!(onEdge && live && e.target.closest(".item")?.dataset.id === live.it.id)) exitCam();
   try { board.setPointerCapture(e.pointerId); } catch {}
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 2) { startPinch(); return; }
+  if (ptrs.size === 2) { clearTimeout(gest?.lp); $("#marquee").hidden = true; startPinch(); return; }
   if (ptrs.size > 2) return;
   const el = e.target.closest(".item"), id = el?.dataset.id;
+  if (maskId && id !== maskId) { maskId = null; render(); }
+  if (maskId && id === maskId) {   // editing a mask: edges crop, the picture itself slides inside the window
+    const it = findItem(id), v = viewOf(it);
+    gest = onEdge ? { type: "edge", id, side: e.target.dataset.side, x0: it.x, y0: it.y, w0: it.w, h0: it.w * it.a, vw0: v, px: e.clientX, py: e.clientY, moved: true }
+      : it.m === "free" ? { type: "draw", id, pts: [screenToPic(it, e.clientX, e.clientY)], lx: e.clientX, ly: e.clientY, old: it.mp, px: e.clientX, py: e.clientY, moved: true }
+      : { type: "slide", id, vw0: v, px: e.clientX, py: e.clientY, moved: false };
+    return;
+  }
   if (id && !B.locked && e.target.classList.contains("handle")) {
-    const it = findItem(id), c = toScreen(it);
-    gest = { type: "resize", id, w0: it.w, vw0: it.type === "model" ? viewOf(it) : null,
-      d0: Math.max(1, Math.hypot(e.clientX - c.x, e.clientY - c.y)), px: e.clientX, py: e.clientY, moved: true };
+    // Scales the item, or its whole group around the group's centre.
+    const it = findItem(id), list = members(it);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const m of list) { x0 = Math.min(x0, m.x); x1 = Math.max(x1, m.x); y0 = Math.min(y0, m.y); y1 = Math.max(y1, m.y); }
+    const c = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, cs = toScreen(c);
+    gest = { type: "resize", id, c, d0: Math.max(1, Math.hypot(e.clientX - cs.x, e.clientY - cs.y)), px: e.clientX, py: e.clientY, moved: true,
+      list: list.map(m => ({ it: m, x0: m.x, y0: m.y, w0: m.w, vw0: m.type === "model" ? viewOf(m) : m.vw ? { ...m.vw } : null })) };
   } else if (id && !B.locked && onEdge) {
     const it = findItem(id);
     sel = id;
@@ -530,11 +673,11 @@ board.addEventListener("pointerdown", e => {
       vw0: viewOf(it), px: e.clientX, py: e.clientY, moved: true };
     enterCam(id);   // reshaping happens on the live view, so the model visibly stays where it is
   } else if (id && !B.locked) {
-    const it = findItem(id);
-    gest = { type: "move", id, x0: it.x, y0: it.y, px: e.clientX, py: e.clientY, moved: false, was: sel === id };
+    gest = { type: "move", id, list: moveList(id), px: e.clientX, py: e.clientY, moved: false, was: sel === id && !picking };
   } else {
     gest = { type: "pan", cx: B.cam.x, cy: B.cam.y, px: e.clientX, py: e.clientY, moved: false };
   }
+  if (!B.locked && (gest.type === "move" || gest.type === "pan")) gest.lp = setTimeout(longPress, LONG_MS);
 });
 board.addEventListener("pointermove", e => {
   if (!ptrs.has(e.pointerId)) return;
@@ -549,16 +692,41 @@ board.addEventListener("pointermove", e => {
     return render();
   }
   const dx = e.clientX - gest.px, dy = e.clientY - gest.py;
-  if (!gest.moved && Math.hypot(dx, dy) > 4) gest.moved = true;
+  if (!gest.moved && Math.hypot(dx, dy) > 6) { gest.moved = true; clearTimeout(gest.lp); }
   if (!gest.moved) return;
   if (gest.type === "pan") { B.cam.x = gest.cx + dx; B.cam.y = gest.cy + dy; }
-  else if (gest.type === "move") { const it = findItem(gest.id); sel = gest.id; it.x = gest.x0 + dx / B.cam.s; it.y = gest.y0 + dy / B.cam.s; }
+  else if (gest.type === "move") {
+    if (!picking) sel = gest.id;
+    for (const m of gest.list) { m.it.x = m.x0 + dx / B.cam.s; m.it.y = m.y0 + dy / B.cam.s; }
+  }
   else if (gest.type === "resize") {
-    const it = findItem(gest.id), c = toScreen(it);
-    it.w = Math.max(30 / B.cam.s, gest.w0 * Math.hypot(e.clientX - c.x, e.clientY - c.y) / gest.d0);
-    if (gest.vw0) { const k = it.w / gest.w0, v = gest.vw0; it.vw = { W: v.W * k, H: v.H * k, ox: v.ox * k, oy: v.oy * k }; }
+    const cs = toScreen(gest.c), min = Math.max(...gest.list.map(m => 30 / B.cam.s / m.w0));
+    const k = Math.max(min, Math.hypot(e.clientX - cs.x, e.clientY - cs.y) / gest.d0);
+    for (const m of gest.list) {
+      m.it.w = m.w0 * k; m.it.x = gest.c.x + (m.x0 - gest.c.x) * k; m.it.y = gest.c.y + (m.y0 - gest.c.y) * k;
+      const v = m.vw0; if (v) m.it.vw = { W: v.W * k, H: v.H * k, ox: v.ox * k, oy: v.oy * k };
+    }
   }
   else if (gest.type === "edge") reshape(gest, dx / B.cam.s, dy / B.cam.s);
+  else if (gest.type === "slide") {   // move the picture inside its crop window, never past its edges
+    const it = findItem(gest.id), v = gest.vw0, r = (it.r || 0) * Math.PI / 180;
+    const lx = (dx * Math.cos(r) + dy * Math.sin(r)) / B.cam.s, ly = (-dx * Math.sin(r) + dy * Math.cos(r)) / B.cam.s;
+    const mx = (v.W - it.w) / 2, my = (v.H - it.w * it.a) / 2;
+    it.vw = { ...v, ox: clamp(v.ox + (it.f ? lx : -lx), -mx, mx), oy: clamp(v.oy - ly, -my, my) };
+  }
+  else if (gest.type === "draw") {   // free-hand outline: a point every few pixels
+    if (Math.hypot(e.clientX - gest.lx, e.clientY - gest.ly) < 4) return;
+    const it = findItem(gest.id); gest.lx = e.clientX; gest.ly = e.clientY;
+    gest.pts.push(screenToPic(it, e.clientX, e.clientY));
+    if (gest.pts.length > 2) it.mp = gest.pts;
+  }
+  else if (gest.type === "marquee") {
+    const m = $("#marquee"); m.hidden = false;
+    Object.assign(m.style, { left: Math.min(gest.x0, e.clientX) + "px", top: Math.min(gest.y0, e.clientY) + "px",
+      width: Math.abs(e.clientX - gest.x0) + "px", height: Math.abs(e.clientY - gest.y0) + "px" });
+    picks.clear(); for (const id of gest.base) picks.add(id);
+    for (const it of itemsIn(gest.x0, gest.y0, e.clientX, e.clientY)) pickGroup(it.id, true);
+  }
   render();
 });
 function endPointer(e) {
@@ -571,7 +739,15 @@ function endPointer(e) {
     save(); return;
   }
   if (ptrs.size > 0) return;
-  if (!gest.moved) {
+  clearTimeout(gest.lp);
+  $("#marquee").hidden = true;
+  if (gest.type === "marquee" && !picks.size) picking = false;
+  if (gest.type === "draw" && gest.pts.length < 6) { const it = findItem(gest.id); if (gest.old) it.mp = gest.old; else delete it.mp; }
+  else if (!gest.moved && picking) {
+    // While picking, a tap adds or takes away an item (and its group); a tap on the empty board ends it.
+    if (gest.type === "move" && !gest.lpDone) pickGroup(gest.id, !picks.has(gest.id));
+    else if (gest.type === "pan") resetModes();
+  } else if (!gest.moved && gest.type !== "slide" && gest.type !== "draw") {
     sel = gest.type === "move" ? gest.id : null;
     // A tap on a 3D model that was already selected goes into camera mode.
     if (gest.was && findItem(gest.id)?.type === "model") enterCam(gest.id);
@@ -1088,17 +1264,64 @@ function fitAll() {
   render(); save();
 }
 $("#fit").onclick = fitAll;
-$("#lock").onclick = () => { exitCam(); B.locked = !B.locked; sel = null; toast(B.locked ? "Imágenes bloqueadas" : "Imágenes desbloqueadas"); render(); save(); };
+$("#lock").onclick = () => { exitCam(); resetModes(); B.locked = !B.locked; sel = null; toast(B.locked ? "Imágenes bloqueadas" : "Imágenes desbloqueadas"); render(); save(); };
 $("#theme").onclick = () => { IDX.light = !IDX.light; render(); save(); };
 function withSel(fn) { const it = findItem(sel); if (it) { fn(it); render(); save(); } }
-$("#front").onclick = () => withSel(it => { B.items = B.items.filter(i => i !== it); B.items.push(it); });
+// Actions on a list of items: the selected item's group, or everything picked.
+const picked = () => B.items.filter(i => picks.has(i.id));
+function toFront(list) { const set = new Set(list); B.items = [...B.items.filter(i => !set.has(i)), ...B.items.filter(i => set.has(i))]; }
+function removeItems(list) {
+  const set = new Set(list);
+  B.items = B.items.filter(i => !set.has(i));
+  for (const it of list) { dropSnap(it); gcImage(srcOf(it)); }
+  if (!trayEl.hidden) renderTray();
+}
+// Copies sit a little down and to the right; copied groups become new groups; a model keeps its rendered view.
+async function duplicate(list) {
+  const off = 30 / B.cam.s, groups = new Map(), out = [];
+  for (const it of list) {
+    const c = structuredClone(it); c.id = newId(); c.x += off; c.y += off;
+    if (it.gr) { if (!groups.has(it.gr)) groups.set(it.gr, newId()); c.gr = groups.get(it.gr); }
+    if (it.type === "model") { const b = await dbGet("snap:" + it.id).catch(() => null); if (b) await dbPut("snap:" + c.id, b).catch(() => {}); }
+    out.push(c);
+  }
+  B.items.push(...out);
+  if (!trayEl.hidden) renderTray();
+  return out;
+}
+$("#front").onclick = () => withSel(it => toFront(members(it)));
 $("#rotate").onclick = () => withSel(it => { it.r = ((it.r || 0) + 90) % 360; });
 $("#flip").onclick = () => withSel(it => { it.f = !it.f; });
-$("#gray").onclick = () => withSel(it => { it.g = !it.g; });
-$("#delete").onclick = () => withSel(it => {
-  B.items = B.items.filter(i => i !== it); sel = null;
-  dropSnap(it); gcImage(srcOf(it)); if (!trayEl.hidden) renderTray();
-});
+$("#gray").onclick = () => withSel(it => { const on = !it.g; for (const m of members(it)) m.g = on; });
+$("#delete").onclick = () => withSel(it => { removeItems(members(it)); sel = null; });
+$("#dup").onclick = async () => { const it = findItem(sel); if (!it) return; const out = await duplicate(members(it)); sel = out[members(it).indexOf(it)].id; render(); save(); };
+$("#ungroup").onclick = () => withSel(it => { for (const m of members(it)) delete m.gr; toast("Desagrupado"); });
+$("#maskBtn").onclick = () => withSel(it => { maskId = it.id;
+  toast(it.m === "free" ? "Dibuja el contorno con el dedo sobre la foto" : "Arrastra los bordes para recortar y la foto para encuadrarla"); });
+$("#mGroup").onclick = () => {
+  const list = picked(); if (list.length < 2) return;
+  const gr = newId(); for (const it of list) it.gr = gr;
+  toFront(list); sel = list[list.length - 1].id; picking = false; picks.clear();
+  toast("Agrupado: se mueven y escalan juntos"); render(); save();
+};
+$("#mUngroup").onclick = () => { for (const it of picked()) delete it.gr; toast("Desagrupado"); render(); save(); };
+$("#mDup").onclick = async () => { const out = await duplicate(picked()); picks.clear(); for (const c of out) picks.add(c.id); render(); save(); };
+$("#mFront").onclick = () => { toFront(picked()); render(); save(); };
+$("#mDelete").onclick = () => { removeItems(picked()); resetModes(); render(); save(); };
+$("#mDone").onclick = () => { resetModes(); render(); };
+for (const b of $("#maskShape").children) b.onclick = () => {
+  const it = findItem(maskId); if (!it) return;
+  if (b.dataset.v) it.m = b.dataset.v; else delete it.m;
+  if (it.m === "free") toast(it.mp ? "Dibuja otro contorno para cambiarlo" : "Dibuja el contorno con el dedo sobre la foto");
+  render(); save();
+};
+$("#maskReset").onclick = () => { const it = findItem(maskId); if (!it) return;
+  // Back to the whole picture: the window grows to the picture's size, keeping its centre where the picture's was.
+  if (it.vw) { const v = it.vw, r = (it.r || 0) * Math.PI / 180, dx = it.f ? v.ox : -v.ox, dy = -v.oy;
+    it.x += dx * Math.cos(r) - dy * Math.sin(r); it.y += dx * Math.sin(r) + dy * Math.cos(r); it.w = v.W; it.a = v.H / v.W; delete it.vw; }
+  delete it.m; delete it.mp; render(); save(); };
+$("#maskDone").onclick = () => { maskId = null; render(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && (picking || maskId)) { resetModes(); render(); } });
 for (const b of document.querySelectorAll(".bar, #boards, #lightPanel")) b.addEventListener("pointerdown", e => e.stopPropagation());
 
 // ---------- Boards (one per project) ----------
@@ -1120,7 +1343,7 @@ async function openBoard(id) {
   await saveNow();
   const data = await dbGet("board:" + id).catch(() => null);
   IDX.current = id; B = data ? { ...freshBoard(), ...data } : freshBoard();
-  sel = null; clearNodes(); render(); if (!trayEl.hidden) renderTray();
+  sel = null; resetModes(); clearNodes(); render(); if (!trayEl.hidden) renderTray();
   saveNow();
 }
 $("#bNew").onclick = async () => {
@@ -1130,7 +1353,7 @@ $("#bNew").onclick = async () => {
   await saveNow();
   const id = newId();
   IDX.boards.push({ id, name });
-  IDX.current = id; B = freshBoard(); sel = null; clearNodes();
+  IDX.current = id; B = freshBoard(); sel = null; resetModes(); clearNodes();
   $("#boards").hidden = true;
   setTray(true); render(); saveNow();
 };
@@ -1156,7 +1379,7 @@ $("#bDelete").onclick = async () => {
   IDX.current = null;
   const data = await dbGet("board:" + next).catch(() => null);
   IDX.current = next; B = data ? { ...freshBoard(), ...data } : freshBoard();
-  sel = null; clearNodes(); renderBoards(); render(); if (!trayEl.hidden) renderTray();
+  sel = null; resetModes(); clearNodes(); renderBoards(); render(); if (!trayEl.hidden) renderTray();
   saveNow();
 };
 
