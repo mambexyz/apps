@@ -987,7 +987,7 @@ body.guiado #tour{display:none}
   <div class="row"><span>Tinte</span><input type="range" id="fTA" min="0" max="100" step="1"><output id="oFTA"></output></div>
   <div class="btnrow"><button class="tb" id="fTC"><span class="dot" id="fDot"></span>Tinte = color actual</button></div>
   </div><div class="sec"><h3 class="ph">Trayectoria y curva</h3>
-  <div class="btnrow"><button class="tb" id="fPath" title="Dibuja una línea: la capa la recorrerá entre sus keyframes">〰 Dibujar trayectoria</button><button class="tb" id="fPathOr" title="La capa gira siguiendo la dirección de la trayectoria">Orientar</button><button class="tb" id="fPathDel">Quitar</button></div>
+  <div class="btnrow"><button class="tb" id="fPath" title="Dibuja una línea: la capa la recorrerá entre sus keyframes">〰 Dibujar trayectoria</button><button class="tb" id="fPathMk" title="Convierte el movimiento recto entre keyframes en una trayectoria con un nodo en cada keyframe">〰 Curvar trayectoria</button><button class="tb" id="fPathOr" title="La capa gira siguiendo la dirección de la trayectoria">Orientar</button><button class="tb" id="fPathDel">Quitar</button></div>
   <div id="fKt"></div>
   <div class="row"><span>Curva hacia el siguiente</span><select id="fE"></select><output></output></div>
   <div class="curve" id="fCurveBox"><canvas id="fCurve"></canvas></div>
@@ -1771,6 +1771,19 @@ const TX_EN = {
 "Dibujo vacío · puedes deshacer": "Drawing cleared · you can undo",
 "Cuentagotas cancelado": "Eyedropper canceled",
 "Trayectoria cancelada": "Path canceled",
+"Controles de personajes de dentro": "Controls of characters inside",
+"Los marcados salen también en la escena, junto a los de este personaje.": "The ticked ones also show up in the scene, next to this character's own.",
+"«{0}» saldrá en la escena con este personaje": "“{0}” will show up in the scene with this character",
+"〰 Curvar trayectoria": "〰 Curve the path",
+"Convierte el movimiento recto entre keyframes en una trayectoria con un nodo en cada keyframe": "Turns the straight motion between keyframes into a path with a node at each keyframe",
+"Con Mover: arrastra los nodos (cuadrados) y sus manejadores, toca la línea para añadir un nodo, doble toque para nodo suave o de esquina, y mantén pulsado un nodo para quitarlo.": "With Move: drag the nodes (squares) and their handles, tap the line to add a node, double-tap for a smooth or corner node, and press and hold a node to remove it.",
+"Nodo de esquina: cada manejador va por su lado": "Corner node: each handle moves on its own",
+"Nodo suave": "Smooth node",
+"La trayectoria necesita al menos dos nodos": "The path needs at least two nodes",
+"Nodo quitado · puedes deshacer": "Node removed · you can undo",
+"Nodo nuevo · arrástralo, o tira de sus manejadores": "New node · drag it, or pull its handles",
+"Los keyframes están en el mismo sitio: cambia la posición en alguno": "The keyframes are in the same place: change the position in one of them",
+"Un nodo en cada keyframe: tira de los manejadores para curvar el camino": "A node at each keyframe: pull the handles to curve the path",
 "Es un grupo: elige una capa de dentro para dibujar, o mueve el grupo entero con Mover (V)": "It's a group: choose a layer inside it to draw, or move the whole group with Move (V)",
 "La capa está dentro de un grupo oculto": "The layer is inside a hidden group",
 "La capa está dentro de un grupo bloqueado": "The layer is inside a locked group",
@@ -2633,7 +2646,10 @@ function xfFrom(X) {
     ...(k.u != null && Number.isFinite(+k.u) ? { u: clampv(+k.u, 0, 1) } : {}),
   })).sort((a, b) => a.f - b.f);
   const pp = X.path && Array.isArray(X.path.pts) ? X.path.pts.map(Number) : null;
-  const path = pp && pp.length >= 4 && pp.length % 2 === 0 && pp.every(Number.isFinite) ? { pts: pp.map(v => Math.round(v * 10) / 10), ...(X.path.or ? { or: true } : {}) } : null;
+  const bq = X.path && Array.isArray(X.path.bz) && X.path.bz.length >= 2 && X.path.bz.length <= 500 && X.path.bz.every(n => Array.isArray(n) && n.length >= 6 && n.slice(0, 6).every(v => Number.isFinite(+v)))
+    ? X.path.bz.map(n => [...n.slice(0, 6).map(v => Math.round(+v * 10) / 10), n[6] ? 1 : 0]) : null;
+  const path = bq ? { pts: bzSample(bq).pts, bz: bq, ...(X.path.or ? { or: true } : {}) }
+    : pp && pp.length >= 4 && pp.length % 2 === 0 && pp.every(Number.isFinite) ? { pts: pp.map(v => Math.round(v * 10) / 10), ...(X.path.or ? { or: true } : {}) } : null;
   return { px: n(X.px, 0), py: n(X.py, 0), keys: keys.filter((k, i) => !i || k.f !== keys[i - 1].f), ...(path ? { path } : {}) };
 }
 // depth look of the camera: blur, desaturation, haze toward the air color and fading, growing with distance from the focus
@@ -2642,7 +2658,7 @@ function fxFrom(F) {
   return { bl: n(F.bl, 0, 0, 40), sa: n(F.sa, 0, 0, 1), va: n(F.va, 0, 0, 1), op: n(F.op, 0, 0, 1), col: /^#[0-9a-f]{6}$/i.test(F.col) ? F.col : "#c9d6e3" };
 }
 // APP_V = versión de esta app (pre.py exige que coincida con release.json). needV(doc) = la versión más vieja que lo entiende entero
-const APP_V = 54;
+const APP_V = 55;
 const docNew = D => !!D && +D.minv > APP_V;
 // capas de ajuste: [nombre, valores por defecto, controles] (mismo formato de controles que LF_D)
 const AD_D = {
@@ -2675,6 +2691,8 @@ function adjFrom(A) {
 }
 const rigBends = R => !!R && Object.values(R.bind || {}).some(v => v && v.m === "doblar");
 function needV(d) {
+  const v55 = R => !!(R && R.sub && R.sub.length);
+  if (v55(d.rig) || d.layers.some(l => { const e = l.pc && subDocs.get(l.pc.src); return e && v55(e.rig); })) return 55;
   const hasPoses = R => !!(R && R.poses && R.poses.length);
   const v54 = R => hasPoses(R) || !!R && Object.values(R.bind || {}).some(v => v && (v.hose || v.inf));
   if (v54(d.rig) || d.layers.some(l => { const e = l.pc && subDocs.get(l.pc.src); return e && v54(e.rig); })) return 54;
@@ -4644,6 +4662,7 @@ cv.addEventListener("pointerdown", e => {
       if (erasing && erasing.touch) { doc.layers = erasing.snap.L; erasing = null; dirty = true; tlDirty(); }
       if (selDrag && selDrag.touch) { if (sel) sel.M = null; selDrag = null; dirty = true; }
       if (xfDrag && xfDrag.touch) { if (xfDrag.moved) restore(xfDrag.prev); xfDrag = null; }
+      if (pathDrag && pathDrag.touch) { clearTimeout(pathDrag.hold); if (pathDrag.moved) restore(pathDrag.prev); pathDrag = null; }
       if (liq && liq.touch) { if (liq.changed) restore(liq.prev); liq = null; }
       if (camDrag && camDrag.touch) { if (camDrag.moved) restore(camDrag.prev); camDrag = null; }
       gest.prev = centroid(); req();
@@ -4661,12 +4680,16 @@ cv.addEventListener("pointerdown", e => {
   if (S.tool === "cam") return camDown(e);
   const tl = curLayer();
   if (S.tool === "move") {
+    const ph = pathHit(tl, e);
+    if (ph && ph.k !== "l") return pathDown(e, tl, ph);
+    if (pathSel) { pathSel = null; req(); }
     const n = !pivMode && nulAt(e);
     if (n && n !== tl) {
       const H = tl && !tl.ref && tl.vis ? moveHandles(tl) : null, hh = H && hitHandle(H, e.clientX, e.clientY);
       if (!hh || hh.k === "move") { doc.active = n.id; buildLayers(); req(); tr("mover", "control"); toast(tx(`Moviendo «${n.name}»`)); return moveDown(e, n); }
     }
-    return moveDown(e, tl);
+    moveDown(e, tl); if (ph && xfDrag) xfDrag.lineU = ph.u;
+    return;
   }
   if (S.tool === "bucket") { if (canEdit()) bucketAt(e.clientX, e.clientY); return; }
   if (S.tool === "liquify") return liqDown(e);
@@ -4698,12 +4721,13 @@ cv.addEventListener("pointermove", e => {
   if (e.pointerType === "touch" && touches.has(e.pointerId)) {
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (gest && gest.cam) { camGestMove(); return; }
-    if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag && !selDrag && !xfDrag && !liq && !camDrag)) { navTouch(); return; }
+    if (touches.size > 1 || (gest && !drawing && !erasing && !textDrag && !selDrag && !xfDrag && !pathDrag && !liq && !camDrag)) { navTouch(); return; }
   }
   if (pathDraw && pathDraw.id === e.pointerId) { pathDraw.pts.push(...toScene(pathMode, e.clientX, e.clientY)); req(); return; }
   if (liq && liq.id === e.pointerId) return liqMove(e);
   if (camDrag && camDrag.id === e.pointerId) return camMove(e);
   if (selDrag && selDrag.id === e.pointerId) return selMove(e);
+  if (pathDrag && pathDrag.id === e.pointerId) return pathMove(e);
   if (xfDrag && xfDrag.id === e.pointerId) return moveMove(e);
   if (textDrag && textDrag.id === e.pointerId) {
     const t = textDrag, [wx, wy] = toLayer(t.l, e.clientX, e.clientY);
@@ -4736,12 +4760,13 @@ function up(e) {
     const d = pathDraw, l = pathMode; pathDraw = null; pathMode = null; syncPathMode();
     const pts = e.type === "pointercancel" ? null : pathFromPts(d.pts);
     if (!pts) toast("Trayectoria cancelada: dibuja una línea más larga");
-    else if (doc.layers.includes(l)) setPath(l, pts);
+    else if (doc.layers.includes(l)) { const bz = bzFit(pts, Math.max(2, 3 / view.z)); setPath(l, bzSample(bz).pts, bz); }
     req();
   }
   if (liq && liq.id === e.pointerId) liqUp(e);
   if (camDrag && camDrag.id === e.pointerId) camUp(e);
   if (selDrag && selDrag.id === e.pointerId) selUp(e);
+  if (pathDrag && pathDrag.id === e.pointerId) pathUp(e);
   if (xfDrag && xfDrag.id === e.pointerId) moveUp(e);
   if (textDrag && textDrag.id === e.pointerId) {
     const t = textDrag; textDrag = null;
@@ -5254,6 +5279,7 @@ function delKey() {
 // Backspace with nothing selected: the keyframe under the playhead goes (drawing first, then motion, then camera)
 function delKeyHere() {
   const l = curLayer(), f = doc.frame;
+  if (S.tool === "move" && pathSel && pathSel.l === l && l.xf && l.xf.path && !l.lock) return pathDel(l, pathSel.i);
   if (l.keys.some(x => x.f === f)) return delKey();
   if (l.xf && l.xf.keys.some(x => x.f === f)) {
     if (l.lock) return toast("La capa está bloqueada");
@@ -6319,6 +6345,108 @@ function pathFromPts(raw) {
   }
   return p.map(v => Math.round(v * 10) / 10);
 }
+// ----- trayectoria con nodos y manejadores (v55): pa.bz = [[x, y, ix, iy, ox, oy, esquina], ...], manejadores relativos al nodo -----
+function bzN(a, b) { return clampv(Math.ceil((Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(a[4], a[5]) + Math.hypot(b[2], b[3])) / 8), 6, 64); }
+function bzPt(a, b, t) {
+  const s = 1 - t, c0 = s * s * s, c1 = 3 * s * s * t, c2 = 3 * s * t * t, c3 = t * t * t;
+  return [c0 * a[0] + c1 * (a[0] + a[4]) + c2 * (b[0] + b[2]) + c3 * b[0], c0 * a[1] + c1 * (a[1] + a[5]) + c2 * (b[1] + b[3]) + c3 * b[1]];
+}
+// la curva como línea de puntos (la que recorre la capa) y en qué punto empieza cada tramo
+function bzSample(bz) {
+  const pts = [bz[0][0], bz[0][1]], st = [0]; let i = 0;
+  for (let s = 0; s < bz.length - 1; s++) {
+    const N = bzN(bz[s], bz[s + 1]);
+    for (let j = 1; j <= N; j++) { const q = bzPt(bz[s], bz[s + 1], j / N); pts.push(Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10); }
+    i += N; st.push(i);
+  }
+  return { pts, st };
+}
+const bzGeoM = new WeakMap(), bzOldM = new WeakMap();
+function bzGeo(pa) { let g = bzGeoM.get(pa); if (!g) { g = bzSample(pa.bz).st; bzGeoM.set(pa, g); } return g; }
+// u (parte del largo, 0..1) <-> p (tramo + t)
+function pathU2P(pa, u) {
+  const g = pathOfXf(pa), st = bzGeo(pa), s = clamp(u, 0, 1) * g.L;
+  let i = 1; while (i < g.n - 1 && g.cum[i] < s) i++;
+  const x = i - 1 + (g.cum[i] > g.cum[i - 1] ? (s - g.cum[i - 1]) / (g.cum[i] - g.cum[i - 1]) : 0);
+  let k = 0; while (k < st.length - 2 && st[k + 1] <= x) k++;
+  return k + clamp((x - st[k]) / ((st[k + 1] - st[k]) || 1), 0, 1);
+}
+function pathP2U(pa, p) {
+  const g = pathOfXf(pa), st = bzGeo(pa), k = clamp(Math.floor(p), 0, st.length - 2), t = clamp(p - k, 0, 1), x = st[k] + t * (st[k + 1] - st[k]);
+  const i = Math.max(0, Math.min(Math.floor(x), g.n - 2)), f = x - i;
+  return clamp((g.cum[i] + ((g.cum[i + 1] ?? g.cum[i]) - g.cum[i]) * f) / g.L, 0, 1);
+}
+// una trayectoria de antes (sin nodos) se ajusta a una curva al verla; al editarla se queda con ella
+function bzOf(pa) { if (pa.bz) return pa.bz; let b = bzOldM.get(pa); if (!b) { b = bzFit(pa.pts, 2); bzOldM.set(pa, b); } return b; }
+function bzNear(bz, x, y) { const t = { pts: bzSample(bz).pts, bz }; return pathU2P(t, pathNearest(t, x, y)); }
+// dónde está cada keyframe, en tramo + t
+function pathParams(l) { const pa = l.xf.path; return l.xf.keys.map(k => { if (pa.bz) return pathU2P(pa, k.u ?? 0); const q = pathAt(pa, k.u ?? 0); return bzNear(bzOf(pa), q.x, q.y); }); }
+// ajuste de una línea a curvas (Schneider): pocos nodos suaves que pasan a menos de tol del trazo
+function bzFit(P, tol) {
+  const p = []; for (let i = 0; i < P.length; i += 2) { const n = p.length; if (!n || Math.hypot(P[i] - p[n - 1][0], P[i + 1] - p[n - 1][1]) > .05) p.push([P[i], P[i + 1]]); }
+  if (p.length < 2) p.push([p[0][0] + 1, p[0][1]]);
+  const nrm = v => { const L = Math.hypot(v[0], v[1]) || 1; return [v[0] / L, v[1] / L]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1], out = [];
+  const bez = (b, t) => { const s = 1 - t; return [0, 1].map(j => s * s * s * b[0][j] + 3 * s * s * t * b[1][j] + 3 * s * t * t * b[2][j] + t * t * t * b[3][j]); };
+  const gen = (a, z, u, t1, t2) => {
+    let c00 = 0, c01 = 0, c11 = 0, x0 = 0, x1 = 0;
+    for (let i = 0; i < u.length; i++) {
+      const s = u[i], b0 = (1 - s) ** 3, b1 = 3 * (1 - s) ** 2 * s, b2 = 3 * (1 - s) * s * s, b3 = s ** 3, A0 = [t1[0] * b1, t1[1] * b1], A1 = [t2[0] * b2, t2[1] * b2];
+      c00 += dot(A0, A0); c01 += dot(A0, A1); c11 += dot(A1, A1);
+      const q = p[a + i], tmp = [q[0] - (p[a][0] * (b0 + b1) + p[z][0] * (b2 + b3)), q[1] - (p[a][1] * (b0 + b1) + p[z][1] * (b2 + b3))];
+      x0 += dot(A0, tmp); x1 += dot(A1, tmp);
+    }
+    const det = c00 * c11 - c01 * c01, d = Math.hypot(p[z][0] - p[a][0], p[z][1] - p[a][1]);
+    let al = det ? (x0 * c11 - x1 * c01) / det : 0, ar = det ? (c00 * x1 - c01 * x0) / det : 0;
+    if (!(al > 1e-6 * d) || !(ar > 1e-6 * d)) al = ar = d / 3;
+    return [p[a], [p[a][0] + t1[0] * al, p[a][1] + t1[1] * al], [p[z][0] + t2[0] * ar, p[z][1] + t2[1] * ar], p[z]];
+  };
+  const newton = (b, q, u) => {
+    const d1 = [0, 1, 2].map(i => [3 * (b[i + 1][0] - b[i][0]), 3 * (b[i + 1][1] - b[i][1])]), d2 = [0, 1].map(i => [2 * (d1[i + 1][0] - d1[i][0]), 2 * (d1[i + 1][1] - d1[i][1])]);
+    const s = 1 - u, qu = bez(b, u), q1 = [0, 1].map(j => s * s * d1[0][j] + 2 * s * u * d1[1][j] + u * u * d1[2][j]), q2 = [0, 1].map(j => s * d2[0][j] + u * d2[1][j]);
+    const num = (qu[0] - q[0]) * q1[0] + (qu[1] - q[1]) * q1[1], den = dot(q1, q1) + (qu[0] - q[0]) * q2[0] + (qu[1] - q[1]) * q2[1];
+    return den ? clamp(u - num / den, 0, 1) : u;
+  };
+  const fit = (a, z, t1, t2, depth) => {
+    if (z - a === 1) { const d = Math.hypot(p[z][0] - p[a][0], p[z][1] - p[a][1]) / 3; out.push([p[a], [p[a][0] + t1[0] * d, p[a][1] + t1[1] * d], [p[z][0] + t2[0] * d, p[z][1] + t2[1] * d], p[z]]); return; }
+    let u = [0]; for (let i = a + 1; i <= z; i++) u.push(u[u.length - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    const tot = u[u.length - 1] || 1; u = u.map(x => x / tot);
+    let b = gen(a, z, u, t1, t2), err = 0, sp = a + ((z - a) >> 1);
+    const me = () => { err = 0; sp = a + ((z - a) >> 1); for (let i = a + 1; i < z; i++) { const q = bez(b, u[i - a]), d = (q[0] - p[i][0]) ** 2 + (q[1] - p[i][1]) ** 2; if (d > err) { err = d; sp = i; } } };
+    me();
+    if (err < tol * tol) return void out.push(b);
+    if (err < tol * tol * 16) for (let it = 0; it < 6; it++) { u = u.map((x, i) => newton(b, p[a + i], x)); b = gen(a, z, u, t1, t2); me(); if (err < tol * tol) return void out.push(b); }
+    if (depth > 14) return void out.push(b);
+    const tc = nrm([p[sp - 1][0] - p[sp + 1][0], p[sp - 1][1] - p[sp + 1][1]]);
+    fit(a, sp, t1, tc, depth + 1); fit(sp, z, [-tc[0], -tc[1]], t2, depth + 1);
+  };
+  const n = p.length, j = Math.min(2, n - 1), k = Math.max(n - 3, 0);
+  fit(0, n - 1, nrm([p[j][0] - p[0][0], p[j][1] - p[0][1]]), nrm([p[k][0] - p[n - 1][0], p[k][1] - p[n - 1][1]]), 0);
+  const bz = [[out[0][0][0], out[0][0][1], 0, 0, 0, 0, 0]];
+  for (const c of out) { const L = bz[bz.length - 1]; L[4] = c[1][0] - c[0][0]; L[5] = c[1][1] - c[0][1]; bz.push([c[3][0], c[3][1], c[2][0] - c[3][0], c[2][1] - c[3][1], 0, 0, 0]); }
+  return bz.map(q => q.map((v, i) => i < 6 ? Math.round(v * 10) / 10 : v));
+}
+// manejadores suaves nuevos para el nodo i, según sus vecinos
+function bzSmooth(bz, i) {
+  const n = bz[i], a = bz[i - 1], b = bz[i + 1], A = a || n, B = b || n; let tx = B[0] - A[0], ty = B[1] - A[1]; const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
+  const di = a ? Math.hypot(n[0] - a[0], n[1] - a[1]) / 3 : 0, dO = b ? Math.hypot(b[0] - n[0], b[1] - n[1]) / 3 : 0;
+  n[2] = -tx * di; n[3] = -ty * di; n[4] = tx * dO; n[5] = ty * dO; n[6] = 0;
+}
+// parte el tramo en p (tramo + t) sin cambiar la forma
+function bzSplit(bz, p) {
+  const s = Math.min(Math.floor(p), bz.length - 2), t = p - s, A = bz[s], B = bz[s + 1], L = (a, b) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const P0 = [A[0], A[1]], P1 = [A[0] + A[4], A[1] + A[5]], P2 = [B[0] + B[2], B[1] + B[3]], P3 = [B[0], B[1]];
+  const a1 = L(P0, P1), b1 = L(P1, P2), c1 = L(P2, P3), a2 = L(a1, b1), b2 = L(b1, c1), m = L(a2, b2);
+  A[4] = a1[0] - P0[0]; A[5] = a1[1] - P0[1]; B[2] = c1[0] - P3[0]; B[3] = c1[1] - P3[1];
+  bz.splice(s + 1, 0, [m[0], m[1], a2[0] - m[0], a2[1] - m[1], b2[0] - m[0], b2[1] - m[1], 0]);
+}
+// pone una forma nueva; ps = dónde va cada keyframe (tramo + t), para que no se muevan de su sitio en la curva
+function pathPut(l, bz, ps) {
+  const X = l.xf, old = X.path, r = v => Math.round(v * 10) / 10;
+  bz = bz.map(n => [r(n[0]), r(n[1]), r(n[2]), r(n[3]), r(n[4]), r(n[5]), n[6] ? 1 : 0]);
+  X.path = { pts: bzSample(bz).pts, bz, ...(old && old.or ? { or: true } : {}) };
+  X.keys.forEach((k, i) => { k.u = Math.round(pathP2U(X.path, ps[i] ?? 0) * 10000) / 10000; const q = pathAt(X.path, k.u); k.x = r(q.x); k.y = r(q.y); });
+  dirty = true; req(); tlDirty();
+}
 function xfAt(l, f) {
   const v = xfAt0(l, f), pa = l.xf && l.xf.path;
   if (!v || !pa) return v;
@@ -6694,9 +6822,9 @@ function setXfKey(l, vals) {
   dirty = true; req(); tlDirty();
 }
 // a new path: keys spread along it by time; with fewer than two keys, a two-second move from here
-function setPath(l, pts) {
-  const X = ensureXf(l), prev = snap();
-  X.path = { pts, ...(X.path && X.path.or ? { or: true } : {}) };
+function setPath(l, pts, bz) {
+  const X = ensureXf(l), prev = snap(); pathSel = null;
+  X.path = { pts, ...(bz ? { bz } : {}), ...(X.path && X.path.or ? { or: true } : {}) };
   if (X.keys.length < 2) {
     const f0 = X.keys.length ? X.keys[0].f : doc.frame, f1 = Math.min(doc.len - 1, Math.max(f0 + 1, f0 + doc.fps * 2));
     const base = X.keys[0] || { ...XF_REST(X), f: f0 };
@@ -6716,9 +6844,10 @@ function moveHandles(l) {
   H.pivot = v ? [view.x + pv.x * view.z, view.y + pv.y * view.z] : H.c;
   return H;
 }
+// de la trayectoria de la capa a la pantalla
+function pathS2(l) { const cm = l && camL(l); return (x, y) => { if (cm) { const p = cm.transformPoint({ x, y }); x = p.x; y = p.y; } return [view.x + x * view.z, view.y + y * view.z]; }; }
 function drawPathOverlay() {
-  const pl = pathMode || curLayer(), cm = pl && camL(pl);
-  const S2 = (x, y) => { if (cm) { const p = cm.transformPoint({ x, y }); x = p.x; y = p.y; } return [view.x + x * view.z, view.y + y * view.z]; };
+  const pl = pathMode || curLayer(), S2 = pathS2(pl);
   ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = ctx.lineJoin = "round";
   if (pathDraw) {
     const P = pathDraw.pts; ctx.strokeStyle = "#ff9500"; ctx.lineWidth = 3; ctx.beginPath();
@@ -6730,12 +6859,115 @@ function drawPathOverlay() {
     const P = pa.pts; ctx.strokeStyle = "rgba(255,149,0,.85)"; ctx.lineWidth = 2; ctx.setLineDash([7, 6]); ctx.beginPath();
     for (let i = 0; i < P.length; i += 2) { const [x, y] = S2(P[i], P[i + 1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
     ctx.stroke(); ctx.setLineDash([]);
+    // una marca por fotograma: juntas donde va despacio, separadas donde va deprisa
+    const ks = l.xf.keys, f0 = ks.length ? ks[0].f : 0, f1 = ks.length ? ks[ks.length - 1].f : 0, stp = Math.max(1, Math.ceil((f1 - f0) / 600));
+    ctx.fillStyle = "rgba(255,149,0,.9)";
+    for (let f = f0 + stp; f < f1; f += stp) { const v = xfAt0(l, f); if (!v) continue; const q = pathAt(pa, v.u ?? 0), [x, y] = S2(q.x, q.y); ctx.fillRect(x - 1.5, y - 1.5, 3, 3); }
+    if (S.tool === "move" && !l.lock) {
+      const bz = bzOf(pa), si = pathSel && pathSel.l === l && pathSel.i < bz.length ? pathSel.i : -1;
+      ctx.lineWidth = 1.5;
+      for (const i of [si - 1, si, si + 1]) {
+        if (si < 0 || i < 0 || i >= bz.length) continue;
+        const n = bz[i], [nx, ny] = S2(n[0], n[1]);
+        for (const h of [i > 0 ? 2 : -1, i < bz.length - 1 ? 4 : -1]) {
+          if (h < 0 || Math.hypot(n[h], n[h + 1]) < .5) continue;
+          const [hx, hy] = S2(n[0] + n[h], n[1] + n[h + 1]);
+          ctx.strokeStyle = "rgba(255,149,0,.9)"; ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(hx, hy); ctx.stroke();
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      }
+      for (let i = 0; i < bz.length; i++) {
+        // rellenos (las asas de la capa son huecas): el elegido, más grande y con borde oscuro
+        const [x, y] = S2(bz[i][0], bz[i][1]), r = i === si ? 6 : 4.5;
+        ctx.fillStyle = "#ff9500"; ctx.strokeStyle = i === si ? "#1c1c1e" : "#fff";
+        if (bz[i][6]) { ctx.beginPath(); ctx.moveTo(x, y - r - 1); ctx.lineTo(x + r + 1, y); ctx.lineTo(x, y + r + 1); ctx.lineTo(x - r - 1, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else { ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.strokeRect(x - r, y - r, r * 2, r * 2); }
+      }
+    }
     ctx.fillStyle = "#2f7cf6"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
     for (const k of l.xf.keys) { const q = pathAt(pa, k.u ?? 0), [x, y] = S2(q.x, q.y); ctx.beginPath(); ctx.arc(x, y, k.f === doc.frame ? 7 : 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     const v = xfAt(l, doc.frame);
     if (v) { const [x, y] = S2(v.x, v.y); ctx.fillStyle = "#ff9500"; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); }
   }
   ctx.restore();
+}
+let pathSel = null, pathDrag = null, pathTap = null;
+// qué hay de la trayectoria bajo el toque: un manejador (del nodo elegido y sus vecinos), un nodo, o la línea
+function pathHit(l, e) {
+  if (!l || l.ref || l.lock || !l.vis || !l.xf || !l.xf.path || pivMode || playing) return null;
+  const pa = l.xf.path, bz = bzOf(pa), S2 = pathS2(l), R = e.pointerType === "touch" ? 22 : 14, d = (x, y) => Math.hypot(e.clientX - x, e.clientY - y);
+  const si = pathSel && pathSel.l === l && pathSel.i < bz.length ? pathSel.i : -1; let best = null, bd = R;
+  for (const i of [si - 1, si, si + 1]) {
+    if (si < 0 || i < 0 || i >= bz.length) continue;
+    const n = bz[i];
+    for (const h of [i > 0 ? 2 : -1, i < bz.length - 1 ? 4 : -1]) { if (h < 0 || Math.hypot(n[h], n[h + 1]) < .5) continue; const [x, y] = S2(n[0] + n[h], n[1] + n[h + 1]), q = d(x, y); if (q < bd) { bd = q; best = { k: "h", i, h }; } }
+  }
+  if (best) return best;
+  for (let i = 0; i < bz.length; i++) { const [x, y] = S2(bz[i][0], bz[i][1]), q = d(x, y); if (q < bd) { bd = q; best = { k: "n", i }; } }
+  if (best) return best;
+  const P = pa.pts, r = R * .6;
+  for (let i = 2; i < P.length; i += 2) {
+    const [x0, y0] = S2(P[i - 2], P[i - 1]), [x1, y1] = S2(P[i], P[i + 1]), dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy;
+    const t = L2 ? clamp(((e.clientX - x0) * dx + (e.clientY - y0) * dy) / L2, 0, 1) : 0;
+    if (d(x0 + dx * t, y0 + dy * t) < r) { const [wx, wy] = toScene(l, e.clientX, e.clientY); return { k: "l", u: pathNearest(pa, wx, wy) }; }
+  }
+  return null;
+}
+function pathDown(e, l, h) {
+  const now = Date.now(), dbl = h.k === "n" && pathTap && pathTap.l === l && pathTap.i === h.i && now - pathTap.t < 350;
+  pathSel = { l, i: h.i }; pathTap = h.k === "n" && !dbl ? { l, i: h.i, t: now } : null; req();
+  if (dbl) return pathCorner(l, h.i);
+  pathDrag = { id: e.pointerId, touch: e.pointerType === "touch", l, h, bz0: bzOf(l.xf.path).map(n => [...n]), ps: pathParams(l), s: toScene(l, e.clientX, e.clientY), sx: e.clientX, sy: e.clientY, prev: snap(), moved: false };
+  if (h.k === "n") pathDrag.hold = setTimeout(() => { const d = pathDrag; if (d && !d.moved) { pathDrag = null; pathTap = null; pathDel(d.l, d.h.i); } }, 650);
+}
+function pathMove(e) {
+  const d = pathDrag;
+  if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+  d.moved = true; clearTimeout(d.hold); pathTap = null;
+  const [wx, wy] = toScene(d.l, e.clientX, e.clientY), dx = wx - d.s[0], dy = wy - d.s[1], bz = d.bz0.map(n => [...n]), n = bz[d.h.i], o = d.bz0[d.h.i];
+  if (d.h.k === "n") { n[0] += dx; n[1] += dy; }
+  else {
+    const a = d.h.h, b = a === 4 ? 2 : 4; n[a] = o[a] + dx; n[a + 1] = o[a + 1] + dy;
+    // nodo suave: el otro manejador sigue en línea, con su largo
+    if (!n[6]) { const L = Math.hypot(n[a], n[a + 1]), Lb = Math.hypot(o[b], o[b + 1]); if (L > .01 && Lb > .01) { n[b] = -n[a] / L * Lb; n[b + 1] = -n[a + 1] / L * Lb; } }
+  }
+  pathPut(d.l, bz, d.ps);
+  if ($("#pXf").classList.contains("open")) syncXf();
+}
+function pathUp(e) {
+  const d = pathDrag; pathDrag = null; clearTimeout(d.hold);
+  if (!d.moved) return req();
+  if (e.type === "pointercancel") return restore(d.prev);
+  pushUndo(d.prev); save(); tr("trayectoria", d.h.k === "n" ? "nodo" : "manejador");
+}
+// doble toque: suave -> esquina (manejadores sueltos) -> suave otra vez; una esquina sin manejadores los saca
+function pathCorner(l, i) {
+  const prev = snap(), ps = pathParams(l), bz = bzOf(l.xf.path).map(n => [...n]), n = bz[i];
+  if (!n[6]) { n[6] = 1; toast("Nodo de esquina: cada manejador va por su lado"); }
+  else if (Math.hypot(n[2], n[3]) < .5 && Math.hypot(n[4], n[5]) < .5) { bzSmooth(bz, i); toast("Nodo suave"); }
+  else {
+    const a = Math.hypot(n[4], n[5]) >= .5 ? 4 : 2, b = a === 4 ? 2 : 4, L = Math.hypot(n[a], n[a + 1]), Lb = Math.hypot(n[b], n[b + 1]) || L;
+    if (i > 0 && i < bz.length - 1) { n[b] = -n[a] / L * Lb; n[b + 1] = -n[a + 1] / L * Lb; }
+    n[6] = 0; toast("Nodo suave");
+  }
+  pathPut(l, bz, ps); pushUndo(prev); save(); tr("trayectoria", "esquina");
+}
+function pathDel(l, i) {
+  const bz = bzOf(l.xf.path).map(n => [...n]), m = bz.length;
+  if (m <= 2) return toast("La trayectoria necesita al menos dos nodos");
+  const prev = snap(), ps = pathParams(l).map(p => i === 0 ? Math.max(0, p - 1) : i === m - 1 ? Math.min(p, m - 2) : p < i - 1 ? p : p < i ? i - 1 + (p - i + 1) / 2 : p < i + 1 ? i - .5 + (p - i) / 2 : p - 1);
+  bz.splice(i, 1); pathPut(l, bz, ps); pathSel = null; pushUndo(prev); save(); tr("trayectoria", "quita");
+  if ($("#pXf").classList.contains("open")) syncXf();
+  toast("Nodo quitado · puedes deshacer");
+}
+// tocar la línea: un nodo nuevo ahí, sin cambiar la forma
+function pathAddAt(l, u) {
+  const pa = l.xf && l.xf.path; if (!pa) return;
+  const bz = bzOf(pa).map(n => [...n]), q = pathAt(pa, u), p = pa.bz ? pathU2P(pa, u) : bzNear(bz, q.x, q.y), s = Math.min(Math.floor(p), bz.length - 2), t = p - s;
+  if (t < .03 || t > .97) return;
+  const prev = snap(), ps = pathParams(l).map(r => r < s ? r : r >= s + 1 ? r + 1 : r - s < t ? s + (r - s) / t : s + 1 + (r - s - t) / (1 - t));
+  bzSplit(bz, p); pathPut(l, bz, ps); pathSel = { l, i: s + 1 }; pushUndo(prev); save(); tr("trayectoria", "suma");
+  toast("Nodo nuevo · arrástralo, o tira de sus manejadores");
 }
 const NUL_R = 22;
 function rigSet(on) {
@@ -6886,12 +7118,19 @@ function rigBendList() {
 }
 function rigList() {
   const R = doc.rig, mu = rigMute(R), by = R ? new Map(R.bones.map(b => [b.id, b])) : null, depth = b => { let n = 0; for (let q = b; q && q.par && n < 20; q = by.get(q.par)) n++; return n; };
-  $("#rigList").innerHTML = !R ? `<p class="note">Todavía no hay huesos. Elige «Hueso» y arrastra sobre el dibujo.</p>`
+  $("#rigList").innerHTML = !R ? `<p class="note">Todavía no hay huesos. Elige «Hueso» y arrastra sobre el dibujo.</p>` + rigSubList()
     : rigOrder(R).map(b => {
       const lay = Object.entries(R.bind).filter(([, v]) => v.bone === b.id).map(([k]) => (doc.layers.find(l => l.id === +k) || {}).name).filter(Boolean), cs = R.ctl.filter(c => c.bone === b.id);
       return `<div class="rgrow" style="padding-left:${depth(b) * 14}px"><button class="tb${b.id === rigSel ? " on" : ""}" data-rgn="${b.id}">${esc(b.name)}</button><span class="note">${esc(lay.join(", "))}${cs.map(c => " " + (c.k === "rot" ? "↻" : c.k === "ik" ? "IK" : "↔")).join("")}${cs.some(c => c.k !== "ik" && mu.has(c.id)) ? ` · ${tx("sin efecto: lo manda un IK")}` : ""}</span><button class="tb${b.st ? " on" : ""}" data-rgs="${b.id}" title="Se estira si el IK no llega">${b.st ? "Estira ✓" : "Estira"}</button><button class="tb" data-rgd="${b.id}" aria-label="Borrar hueso">✕</button></div>`
         + cs.filter(c => c.k === "ik").map(c => `<div class="rgrow" style="padding-left:${depth(b) * 14 + 14}px"><span class="note">${esc(c.name)}${mu.has(c.id) ? ` · ${tx("sin efecto: otro IK mueve estos huesos")}` : ""}</span><button class="tb" data-rgc="${c.id}" title="Cuántos huesos mueve el IK">${tx("Cadena")}: ${c.n || 2}</button><button class="tb${c.flip ? " on" : ""}" data-rgf="${c.id}" title="Dobla el codo hacia el otro lado">Codo ⇄</button></div>`).join("");
-    }).join("") + rigBendList() + rigPoseList();
+    }).join("") + rigBendList() + rigPoseList() + rigSubList();
+}
+function rigSubList() {
+  const R = doc.rig, H = doc.layers.filter(l => l.pc && (e => !!(e && e.rig && (e.rig.ctl.length || (e.rig.sub || []).length)))(subDocs.get(l.pc.src)));
+  if (!H.length) return "";
+  return `<h3 style="margin-top:14px">${tx("Controles de personajes de dentro")}</h3><p class="note">${tx("Los marcados salen también en la escena, junto a los de este personaje.")}</p>`
+    + H.map(h => { const e = subDocs.get(h.pc.src).rig;
+      return `<div class="rgrow"><span class="note">${esc(h.name)}</span></div>` + [...e.ctl, ...(e.sub || [])].map(c => `<label class="rgrow" style="padding-left:14px"><input type="checkbox" data-rgsub="${h.id}:${c.id}"${R && (R.sub || []).some(s => s.pc === h.id && s.c === c.id) ? " checked" : ""}> ${esc(c.name)}</label>`).join(""); }).join("");
 }
 function rigPoseList() {
   const P = doc.rig && doc.rig.poses || []; if (!P.length) return "";
@@ -6996,7 +7235,7 @@ function moveUp(e) {
     if (e.type === "pointercancel") return restore(d.prev);
     pushUndo(d.prev); save();
     if (!d.hadXf) toast("Posición fijada. Para animar: ve a otro fotograma y muévela otra vez");
-  } else if (e.type !== "pointercancel" && (!gest || gest.max < 2)) openXf();
+  } else if (e.type !== "pointercancel" && (!gest || gest.max < 2)) { if (d.lineU != null) pathAddAt(d.l, d.lineU); else openXf(); }
   req();
 }
 // «Mover pivote»: mientras está puesto, arrastrar con Mover cambia solo el pivote
@@ -8294,7 +8533,9 @@ function rigFrom(R) {
     for (const c of ctl) if (c.k === "ik" && I[c.id] && Number.isFinite(+I[c.id].x) && Number.isFinite(+I[c.id].y)) (D.$ik || (D.$ik = {}))[c.id] = { x: num(I[c.id].x), y: num(I[c.id].y) };
     poses.push({ id: id(q.id), name: String(q.name || "Pose").slice(0, 40), D });
   }
-  return bones.length ? { bones, bind, ctl, ...(poses.length ? { poses } : {}) } : null;
+  const sub = (Array.isArray(R.sub) ? R.sub : []).filter(q => q && id(q.id) && Number.isFinite(+q.pc) && id(q.c)).slice(0, 64)
+    .map(q => ({ id: id(q.id), name: String(q.name || "Control").slice(0, 60), pc: +q.pc, c: id(q.c) }));
+  return bones.length || sub.length ? { bones, bind, ctl, ...(poses.length ? { poses } : {}), ...(sub.length ? { sub } : {}) } : null;
 }
 // los huesos, cada padre antes que sus hijos (un ciclo roto deja al último sin padre)
 function rigOrder(R) {
@@ -8480,13 +8721,32 @@ function drawInfluence(sp) {
 }
 // en la escena: el null de un control, y cuánto mueve cada control a su hueso (respecto a la capa del elemento)
 const rigCtlOf = (l, c) => doc.layers.find(q => q.nul && q.nul.rig === l.id && q.nul.c === c.id);
+// rigs dentro de rigs (v55): rigSub = { d: el elemento que se dibuja, m: "capa:control" -> lo que la escena suma, en sus coordenadas }
+let rigSub = null;
+const rigSubA = (l, c) => rigSub && rigSub.d === doc ? rigSub.m.get(l.id + ":" + c.id) || null : null;
+function rigSubOf(l, ed) {
+  const W = worldM(l), Wi = W ? W.inverse() : new DOMMatrix(), m = new Map();
+  for (const s of ed.rig.sub) { const q = rigCtlOf(l, s), A = rigSubA(l, s), Q0 = q ? worldM(q) || new DOMMatrix() : W ? DOMMatrix.fromMatrix(W) : new DOMMatrix(); m.set(s.pc + ":" + s.c, Wi.multiply(A ? A.multiply(Q0) : Q0)); }
+  return { d: ed, m };
+}
+// dónde está, dentro del elemento ed, el control de dentro que s saca (para poner su null en la escena)
+function subPivot(ed, s) {
+  const h = ed.layers.find(x => x.id === s.pc && x.pc), hd = h && subDocs.get(h.pc.src), R = hd && hd.rig, c = R && [...R.ctl, ...(R.sub || [])].find(x => x.id === s.c);
+  if (!c) return { x: ed.w / 2, y: ed.h / 2 };
+  const keep = doc, kf = ed.frame; doc = ed; ed.frame = 0;
+  try {
+    const q = rigCtlOf(h, c), b = c.bone && R.bones.find(x => x.id === c.bone);
+    if (q) { const M = worldM(q, 0), p0 = { x: q.xf ? q.xf.px : ed.w / 2, y: q.xf ? q.xf.py : ed.h / 2 }; return M ? M.transformPoint(p0) : p0; }
+    const p0 = b ? (c.k === "ik" ? rigTip(b) : { x: b.x, y: b.y }) : { x: hd.w / 2, y: hd.h / 2 }, M = worldM(h, 0); return M ? M.transformPoint(p0) : p0;
+  } finally { doc = keep; ed.frame = kf; }
+}
 function rigDelta(l, R) {
   const D = {}, W = worldM(l), Wi = W ? W.inverse() : null;
   for (const c of R.ctl) {
-    const q = rigCtlOf(l, c), b = R.bones.find(x => x.id === c.bone);
-    if (!q || !b) continue;
-    const Q = worldM(q) || new DOMMatrix(), M = Wi ? Wi.multiply(Q) : Q, px = q.xf ? q.xf.px : b.x, py = q.xf ? q.xf.py : b.y;
-    if (c.k === "ik") { const tp = rigTip(b), px2 = q.xf ? q.xf.px : tp.x, py2 = q.xf ? q.xf.py : tp.y, t = M.transformPoint({ x: px2, y: py2 }); (D.$ik || (D.$ik = {}))[c.id] = { x: t.x, y: t.y }; continue; }
+    const q = rigCtlOf(l, c), b = R.bones.find(x => x.id === c.bone), A = rigSubA(l, c);
+    if (!b || (!q && !A)) continue;
+    const Q0 = q ? worldM(q) || new DOMMatrix() : W ? DOMMatrix.fromMatrix(W) : new DOMMatrix(), Q = A ? A.multiply(Q0) : Q0, M = Wi ? Wi.multiply(Q) : Q, px = q && q.xf ? q.xf.px : b.x, py = q && q.xf ? q.xf.py : b.y;
+    if (c.k === "ik") { const tp = rigTip(b), px2 = q && q.xf ? q.xf.px : tp.x, py2 = q && q.xf ? q.xf.py : tp.y, t = M.transformPoint({ x: px2, y: py2 }); (D.$ik || (D.$ik = {}))[c.id] = { x: t.x, y: t.y }; continue; }
     const d = D[b.id] || (D[b.id] = { x: 0, y: 0, r: 0 });
     if (c.k === "rot") d.r += Math.atan2(M.b, M.a) * 180 / Math.PI;
     else { const p = M.transformPoint({ x: px, y: py }); d.x += p.x - px; d.y += p.y - py; }
@@ -8519,8 +8779,33 @@ function rigPosePut(l, D) {
   return miss;
 }
 function syncPcPoses(l) {
-  const ed = l.pc && subDocs.get(l.pc.src), P = ed && ed.rig && ed.rig.poses || [];
-  $("#lPcPoses").innerHTML = P.length ? `<h3 style="margin-top:14px">${tx("Poses")}</h3><div class="btnrow">${P.map(q => `<button class="tb" data-ppose="${q.id}" title="${tx("Pone keyframes en sus controles en este fotograma")}">${esc(q.name)}</button>`).join("")}</div>` : "";
+  const ed = l.pc && subDocs.get(l.pc.src), P = ed && ed.rig && ed.rig.poses || [], SP = [];
+  for (const hid of new Set((ed && ed.rig && ed.rig.sub || []).map(s => s.pc))) {
+    const h = ed.layers.find(x => x.id === hid && x.pc), hd = h && subDocs.get(h.pc.src);
+    for (const q of hd && hd.rig && hd.rig.poses || []) SP.push(`<button class="tb" data-ppsub="${hid}:${q.id}" title="${tx("Pone keyframes en sus controles en este fotograma")}">${esc(h.name + " › " + q.name)}</button>`);
+  }
+  $("#lPcPoses").innerHTML = P.length || SP.length ? `<h3 style="margin-top:14px">${tx("Poses")}</h3><div class="btnrow">${P.map(q => `<button class="tb" data-ppose="${q.id}" title="${tx("Pone keyframes en sus controles en este fotograma")}">${esc(q.name)}</button>`).join("")}${SP.join("")}</div>` : "";
+}
+// keyframes en los controles de la escena que salen de la mano (capa hid del elemento) para que llegue a su pose D.
+// Cuenta con lo que la mano ya hace dentro del elemento en este momento. Devuelve cuántos huesos de la pose no se pudieron poner
+function rigSubPosePut(l, hid, D) {
+  const ed = l.pc && subDocs.get(l.pc.src), h = ed && ed.layers.find(x => x.id === hid && x.pc), hd = h && subDocs.get(h.pc.src), RH = hd && hd.rig;
+  if (!RH || !ed.rig) return Object.keys(D).length;
+  const f = pcFrame(l, ed, doc.frame) ?? 0, SB = rigSubOf(l, ed), keep = doc, kf = ed.frame, ks = rigSub; let cur, Wh;
+  doc = ed; ed.frame = f; rigSub = SB;
+  try { cur = rigDelta(h, RH); Wh = worldM(h); } finally { doc = keep; ed.frame = kf; rigSub = ks; }
+  const has = new Set(), m = Wh || new DOMMatrix();
+  for (const s of (ed.rig.sub || []).filter(s => s.pc === hid)) {
+    const c = RH.ctl.find(x => x.id === s.c), q = rigCtlOf(l, s), b = c && RH.bones.find(x => x.id === c.bone);
+    if (!c || !q || !b) continue;
+    if ((!q.xf || !q.xf.keys.length) && doc.frame > 0) { const f0 = doc.frame; doc.frame = 0; setXfKey(q, {}); doc.frame = f0; }
+    const v = curXf(q), t = D[b.id] || { x: 0, y: 0, r: 0 }, c0 = cur[b.id] || { x: 0, y: 0, r: 0 };
+    if (c.k === "rot") { let dr = (t.r || 0) - (c0.r || 0); dr = ((dr + 540) % 360 + 360) % 360 - 180; setXfKey(q, { r: Math.round((v.r + dr) * 100) / 100 }); has.add(b.id + ":r"); }
+    else if (c.k === "mover") { const dx = (t.x || 0) - (c0.x || 0), dy = (t.y || 0) - (c0.y || 0); setXfKey(q, { x: v.x + m.a * dx + m.c * dy, y: v.y + m.b * dx + m.d * dy }); has.add(b.id + ":m"); }
+  }
+  let miss = 0;
+  for (const [k, v] of Object.entries(D)) { if (k === "$ik") continue; if ((v.r && !has.has(k + ":r")) || ((v.x || v.y) && !has.has(k + ":m"))) miss++; }
+  return miss;
 }
 // crea en la escena los controles que faltan (nulls colgados de la capa del elemento) y suelta los que el rig ya no tiene
 function rigSyncAll() {
@@ -8528,7 +8813,7 @@ function rigSyncAll() {
   for (const q of doc.layers) {
     if (!q.nul || q.nul.rig == null) continue;
     const l = doc.layers.find(x => x.id === q.nul.rig && x.pc), ed = l && subDocs.get(l.pc.src);
-    if (!l || (ed && !(ed.rig && ed.rig.ctl.some(c => c.id === q.nul.c)))) { q.nul = true; gone++; ch++; }
+    if (!l || (ed && !(ed.rig && [...ed.rig.ctl, ...(ed.rig.sub || [])].some(c => c.id === q.nul.c)))) { q.nul = true; gone++; ch++; }
   }
   for (const l of [...doc.layers]) {
     const ed = l.pc && subDocs.get(l.pc.src), R = ed && ed.rig;
@@ -8539,6 +8824,13 @@ function rigSyncAll() {
       const b = R.bones.find(x => x.id === c.bone), id = doc.nextId++;
       doc.layers.splice(++at, 0, { id, name: `${l.name} · ${c.name}`, vis: true, lock: false, op: 1, keys: [], nul: { rig: l.id, c: c.id }, par: l.id, ...(l.in != null ? { in: l.in } : {}),
         xf: c.k === "ik" ? { px: Math.round(rigTip(b).x * 10) / 10, py: Math.round(rigTip(b).y * 10) / 10, keys: [] } : { px: Math.round(b.x * 10) / 10, py: Math.round(b.y * 10) / 10, keys: [] } });
+      ch++;
+    }
+    for (const c of R.sub || []) {
+      if (rigCtlOf(l, c)) { at = Math.max(at, doc.layers.indexOf(rigCtlOf(l, c))); continue; }
+      const p = subPivot(ed, c), id = doc.nextId++;
+      doc.layers.splice(++at, 0, { id, name: `${l.name} · ${c.name}`, vis: true, lock: false, op: 1, keys: [], nul: { rig: l.id, c: c.id }, par: l.id, ...(l.in != null ? { in: l.in } : {}),
+        xf: { px: Math.round(p.x * 10) / 10, py: Math.round(p.y * 10) / 10, keys: [] } });
       ch++;
     }
   }
@@ -8580,9 +8872,10 @@ function drawPc(x, l) {
   }
   const f = pcFrame(l, ed, doc.frame);
   if (f === null) return;
-  const keep = rigPose;
+  const keep = rigPose, keepS = rigSub;
   rigPose = ed.rig ? (o => ({ d: ed, m: o.L, P: o.P }))(rigPoseOf(ed.rig, rigDelta(l, ed.rig))) : null;
-  try { drawDocAt(x, ed, f, false); } finally { rigPose = keep; }
+  rigSub = ed.rig && ed.rig.sub && ed.rig.sub.length ? rigSubOf(l, ed) : null;
+  try { drawDocAt(x, ed, f, false); } finally { rigPose = keep; rigSub = keepS; }
 }
 // the drawn part of the element at this frame, for the move tool
 function pcBounds(l) {
@@ -9314,12 +9607,13 @@ function syncXf() {
   requestAnimationFrame(drawCurve); ktSync($("#fKt .ktr"), ktXf());
   $("#fDelKey").disabled = !here; $("#fClear").disabled = !keys.length && !(X && X.path);
   const pa = X && X.path; $("#fPath").textContent = pa ? "〰 Redibujar trayectoria" : "〰 Dibujar trayectoria";
-  $("#fPathOr").style.display = $("#fPathDel").style.display = pa ? "" : "none"; $("#fPathOr").classList.toggle("on", !!(pa && pa.or));
+  $("#fPathOr").style.display = $("#fPathDel").style.display = pa ? "" : "none"; $("#fPathMk").style.display = !pa && keys.length > 1 ? "" : "none"; $("#fPathOr").classList.toggle("on", !!(pa && pa.or));
   $("#fNote").textContent = !keys.length ? "Sin animación todavía. Pon un keyframe aquí, ve a otro fotograma y cambia la posición, el giro o el tamaño: el movimiento entre los dos se calcula solo."
     : here ? `Keyframe en el fotograma ${doc.frame + 1}. Las marcas azules de la línea de tiempo son los keyframes de movimiento: arrástralos para cambiar el tiempo.`
     : "Entre keyframes: lo que ves está calculado. Si cambias algo aquí se crea un keyframe nuevo en este fotograma.";
   $("#fNote").textContent += " El círculo con cruz es el pivote: arrástralo para girar y escalar desde otro punto.";
   if (X && X.path) $("#fNote").textContent += " Con trayectoria, el pivote recorre la línea punteada: al arrastrar la capa se desliza por ella, y la curva de cada keyframe da el ritmo.";
+  if (X && X.path) $("#fNote").textContent += " Con Mover: arrastra los nodos (cuadrados) y sus manejadores, toca la línea para añadir un nodo, doble toque para nodo suave o de esquina, y mantén pulsado un nodo para quitarlo.";
 }
 const xfEdit = fn => e => { const l = curLayer(); if (!l || l.ref) return; editStart(); fn(l, e); syncXf(); save(); };
 $("#fX").addEventListener("input", xfEdit((l, e) => setXfKey(l, { x: +e.target.value })));
@@ -9352,6 +9646,18 @@ $("#fPath").addEventListener("click", () => {
   if (camLook) setLook(false);
   closePops(); pathMode = l; syncPathMode(); dirty = true; req();
   toast("Dibuja la trayectoria en el lienzo · Esc para cancelar");
+});
+$("#fPathMk").addEventListener("click", () => {
+  const l = curLayer(); if (!l || l.ref || !l.xf || l.xf.path || l.xf.keys.length < 2) return;
+  if (l.lock) return toast("La capa está bloqueada");
+  const bz = [], ps = [];
+  for (const k of l.xf.keys) { const L = bz[bz.length - 1]; if (!L || Math.hypot(k.x - L[0], k.y - L[1]) > .5) bz.push([k.x, k.y, 0, 0, 0, 0, 1]); ps.push(bz.length - 1); }
+  if (bz.length < 2) return toast("Los keyframes están en el mismo sitio: cambia la posición en alguno");
+  // nodos de esquina con los manejadores sobre la línea: la forma y el ritmo no cambian hasta que tires de ellos
+  for (let i = 0; i < bz.length; i++) { const n = bz[i], a = bz[i - 1], b = bz[i + 1]; if (a) { n[2] = (a[0] - n[0]) / 3; n[3] = (a[1] - n[1]) / 3; } if (b) { n[4] = (b[0] - n[0]) / 3; n[5] = (b[1] - n[1]) / 3; } }
+  const prev = snap(); pathPut(l, bz, ps); pathSel = { l, i: 0 }; pushUndo(prev); save(); syncXf(); tr("trayectoria", "curvar");
+  if (S.tool !== "move") setTool("move");
+  toast("Un nodo en cada keyframe: tira de los manejadores para curvar el camino");
 });
 $("#fPathOr").addEventListener("click", () => {
   const l = curLayer(); if (!l.xf || !l.xf.path) return;
@@ -10109,6 +10415,17 @@ $("#rigList").addEventListener("input", e => {
   const id = el.dataset.rgsoft; if (!id || !R.bind[id]) return; if (!rgSoftPrev) rgSoftPrev = snap();
   R.bind[id] = { ...R.bind[id], soft: +el.value }; el.nextElementSibling.textContent = el.value; dirty = true; req();
 });
+$("#rigList").addEventListener("change", e => {
+  const k = e.target.dataset && e.target.dataset.rgsub; if (!k) return;
+  const [hid, cid] = k.split(":"), h = doc.layers.find(l => l.id === +hid && l.pc), hr = h && subDocs.get(h.pc.src), c = hr && hr.rig && [...hr.rig.ctl, ...(hr.rig.sub || [])].find(x => x.id === cid);
+  if (!c) return;
+  const prev = snap(); if (!doc.rig) doc.rig = { bones: [], bind: {}, ctl: [] };
+  const R = doc.rig, S = R.sub || [], i = S.findIndex(s => s.pc === h.id && s.c === cid);
+  if (e.target.checked && i < 0) R.sub = [...S, { id: ("s" + h.id + cid).replace(/[^a-z0-9]/gi, "").slice(0, 24), name: `${h.name} › ${c.name}`.slice(0, 60), pc: h.id, c: cid }];
+  else if (!e.target.checked && i >= 0) { R.sub = S.filter((_, j) => j !== i); if (!R.sub.length) delete R.sub; }
+  pushUndo(prev); dirty = true; save(); rigList(); tr("rig", e.target.checked ? "saca-control" : "quita-control");
+  if (e.target.checked) toast(tx(`«${c.name}» saldrá en la escena con este personaje`));
+});
 $("#rigList").addEventListener("change", e => { if (e.target.dataset.rgsoft && rgSoftPrev) { pushUndo(rgSoftPrev); rgSoftPrev = null; save(); tr("rig", "suavidad"); } });
 $("#rigList").addEventListener("click", e => {
   const pa = e.target.closest("[data-rpa],[data-rpr],[data-rpd]"), PS = doc.rig && doc.rig.poses || [], pq = pa && PS.find(q => q.id === (pa.dataset.rpa || pa.dataset.rpr || pa.dataset.rpd));
@@ -10137,6 +10454,13 @@ $("#rigList").addEventListener("click", e => {
 cv.addEventListener("pointerdown", e => { if (!viewing) return; e.preventDefault(); e.stopImmediatePropagation(); syncMtr(true); togglePlay(); }, true);
 for (const t of ["pointermove", "pointerup", "pointercancel", "wheel"]) cv.addEventListener(t, e => { if (viewing) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true, passive: false });
 $("#vBack").addEventListener("click", () => goHome());
+$("#lPcPoses").addEventListener("click", e => {
+  const b = e.target.closest("[data-ppsub]"), l = curLayer(); if (!b || !l || !l.pc) return;
+  const [hid, pid] = b.dataset.ppsub.split(":"), ed = subDocs.get(l.pc.src), h = ed && ed.layers.find(x => x.id === +hid && x.pc), hd = h && subDocs.get(h.pc.src);
+  const P = hd && hd.rig && (hd.rig.poses || []).find(q => q.id === pid); if (!P) return;
+  const prev = snap(), miss = rigSubPosePut(l, +hid, P.D), nm = h.name + " › " + P.name; pushUndo(prev); dirty = true; req(); save(); drawTL(); tr("rig", "poner-pose-dentro");
+  toast(tx(`Pose «${nm}» puesta en el fotograma ${doc.frame + 1}`) + (miss ? " · " + tx(`${miss} huesos de la pose no tienen control en la escena`) : ""));
+});
 $("#lPcPoses").addEventListener("click", e => {
   const b = e.target.closest("[data-ppose]"), l = curLayer(); if (!b || !l || !l.pc) return;
   const ed = subDocs.get(l.pc.src), P = ed && ed.rig && (ed.rig.poses || []).find(q => q.id === b.dataset.ppose); if (!P) return;
