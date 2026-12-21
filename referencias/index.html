@@ -279,7 +279,9 @@ const srcOf = i => i.type === "model" ? i.model : i.img;   // the tray entry an 
 const LIBRARY = [
   ["craneo", "Cráneo", "glb", "Vladimir Petkovic (Khronos), CC0"],
   ["cabeza-masculina", "Cabeza masculina", "glb", "Lee Perry-Smith, CC BY 3.0"],
-  ["maniqui", "Maniquí", "obj", "Referencias, CC0"],
+  ["busto-femenino", "Busto femenino", "glb", "MakeHuman, CC0"],
+  ["cuerpo-masculino", "Cuerpo masculino", "glb", "MakeHuman, CC0"],
+  ["cuerpo-femenino", "Cuerpo femenino", "glb", "MakeHuman, CC0"],
   ["bodegon", "Bodegón", "gltf", "Referencias, CC0"],
   ["nudo", "Nudo", "glb", "Referencias, CC0"],
 ].map(([k, name, ext, credit]) => ({ id: "lib:" + k, kind: "model", a: 1, ext, name, credit,
@@ -803,6 +805,7 @@ function loadModel(mid) {
   if (!models.has(mid)) models.set(mid, dbGet("model:" + mid).then(async rec => {
     if (!rec && isLib(mid)) {   // an included model: fetch it from the site once, then keep it on the device
       const l = LIBRARY.find(l => l.id === mid);
+      if (!l) throw new Error("missing");   // a model the library no longer has, never cached here
       const r = await fetch(l.file);
       if (!r.ok) throw new Error("fetch");
       rec = { blob: await r.blob(), ext: l.ext, name: l.name };
