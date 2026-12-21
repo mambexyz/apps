@@ -145,6 +145,19 @@ body.clean .top{transform:translateY(-140%);opacity:0;pointer-events:none}
 body.clean .side{transform:translate(calc(-100% - 24px),-50%);opacity:0;pointer-events:none}
 body.clean .pop{display:none}
 body.clean .tl{transform:translateY(140%);opacity:0;pointer-events:none}
+#tlGrip{position:absolute;left:50%;top:0;width:64px;height:12px;transform:translateX(-50%);z-index:2;touch-action:none;cursor:ns-resize}
+#tlGrip::before{content:"";position:absolute;left:16px;right:16px;top:3px;height:4px;border-radius:2px;background:var(--line);opacity:.9}
+#tlGrip:hover::before,#tlGrip.on::before{background:var(--acc)}
+.tl.fold #tlGrip{display:none}
+:root.tltop .tl{top:calc(max(8px,env(safe-area-inset-top)) + 62px);bottom:auto}
+:root.tltop body.clean .tl{transform:translateY(-140%)}
+:root.tltop #tlGrip{top:auto;bottom:0}:root.tltop #tlGrip::before{top:auto;bottom:3px}
+:root.tltop .pop{top:calc(max(8px,env(safe-area-inset-top)) + 64px + var(--tlt,0px));max-height:calc(100% - 100px - var(--tlt,0px))}
+:root.tltop .pop.low{top:auto}
+:root.tltop #pXf,:root.tltop #pText,:root.tltop #pFx,:root.tltop #pLayer,:root.tltop #pCam,:root.tltop #pVClip,:root.tltop #pScenes{max-height:calc(100dvh - var(--tlt,0px) - 96px)}
+:root.tltop .side{top:calc((100% + var(--tlt,0px)) / 2 + 30px)}
+:root.tltop .selbar,:root.tltop #ghNew{top:calc(max(8px,env(safe-area-inset-top)) + 64px + var(--tlt,0px))}
+:root.tltop #tour.up{top:calc(max(8px,env(safe-area-inset-top)) + 62px + var(--tlt,0px))}
 .tl{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:4;overflow:hidden;transition:transform .25s,opacity .25s}
 .tlh{display:flex;align-items:center;gap:4px;height:52px;padding:0 6px;overflow-x:auto;scrollbar-width:none}
 .tlh::-webkit-scrollbar{display:none}
@@ -210,6 +223,7 @@ body.sf .xanim{display:none}
 .lr.ah .ln{padding-left:10px}
 .lr.ah button{height:38px;padding:0 9px;border-radius:8px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--acc)}
 .lr.ah button[data-a="arec"]{color:var(--rec)}
+.lr.ah button[data-a="anew"]{padding:0 8px;font-size:17px;margin-right:2px}
 .lr.ah button.recon{color:#fff;background:#c62f22;font-variant-numeric:tabular-nums}
 .lr.tr.on{background:var(--trsel)}
 .lr.tr.on .ln{color:var(--trink);font-weight:600}
@@ -687,6 +701,7 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
   <div class="row"><span>Idioma</span><select id="uiLang" aria-label="Idioma / Language"><option value="es">Español</option><option value="en">English</option></select></div>
   <button class="tog" id="uiFocus"><span>Modo Foco<small>Barra flotante solo con iconos (mantén pulsado para ver el nombre) y línea de tiempo mínima: toca el tiempo para abrirla</small></span><span class="sw" id="uiFocusSw"></span></button>
   <button class="tog" id="uiRight"><span>Barra lateral a la derecha<small>Para dibujar con la mano izquierda</small></span><span class="sw" id="uiRightSw"></span></button>
+  <button class="tog" id="uiTlTop"><span>Línea de tiempo arriba<small>Debajo de la barra de herramientas, en el iPad y el ordenador. Su alto se cambia arrastrando su borde</small></span><span class="sw" id="uiTlTopSw"></span></button>
   <button class="tb" id="pExpBtn">Exportar video, GIF o imagen…</button>
   <button class="tb" id="pHome">‹ Volver al proyecto</button>
   <p class="note">Se guarda solo en este dispositivo. Para una copia de seguridad, usa «Guardar…» en la pantalla del proyecto: como archivo .zip o en GitHub.</p>
@@ -751,6 +766,7 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
 </div>
 
 <div class="tl" id="tl">
+  <div id="tlGrip" role="separator" aria-orientation="horizontal" aria-label="Alto de la línea de tiempo" title="Arrastra para cambiar el alto de la línea de tiempo · doble toque: el de siempre"></div>
   <div class="tlh">
     <span class="sflab">Styleframe</span>
     <button class="ib sm" id="tlFold" title="Plegar la línea de tiempo" aria-label="Plegar línea de tiempo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -834,6 +850,7 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
     <div class="btnrow"><button class="tb" id="lPcPrev" title="En este fotograma, el dibujo anterior del elemento">‹ Dibujo</button><button class="tb" id="lPcNext" title="En este fotograma, el dibujo siguiente del elemento">Dibujo ›</button><button class="tb" id="lPcFree" title="Quita los dibujos elegidos: vuelve a su animación">Animación</button></div>
     <p class="note" id="lPcPick"></p>
     <p class="note" id="lPcNote"></p>
+    <div id="lPcPoses"></div>
   </div>
 </div>
 
@@ -914,7 +931,7 @@ body.home #tour:not(.up){bottom:max(16px,env(safe-area-inset-bottom))}
 </div>
 <div id="v3Hud"><span id="v3Txt">Vista 3D</span><button class="tb" data-v3="34">¾</button><button class="tb" data-v3="front">Frente</button><button class="tb" data-v3="side">Lado</button><button class="tb" data-v3="top">Arriba</button><button class="tb" id="v3Exit">Volver</button></div>
 <div id="camHud"><span id="chTxt"></span><button class="tb" id="chKey" title="Keyframe de cámara en este fotograma">◆ Keyframe</button><button class="tb" id="chSet" title="Ajustes de cámara">Ajustes</button><button class="tb" id="chExit" title="Vuelve a la herramienta anterior">Volver a dibujar</button></div>
-<div id="rigBar" hidden role="toolbar" aria-label="Rig"><button data-rg="bone" title="Dibujar huesos">Hueso</button><button data-rg="bind" title="Unir la capa elegida a un hueso">Unir</button><button class="rgb" data-rgb="pieza" title="La capa entera sigue a un hueso">Pieza</button><button class="rgb" data-rgb="doblar" title="El dibujo de la capa se dobla con los huesos, sin cortarlo">Doblar</button><button data-rg="mover" title="Control que mueve un hueso en la escena">Control ↔</button><button data-rg="rot" title="Control que gira un hueso en la escena">Control ↻</button><button data-rg="ik" title="Control IK: lleva la punta de una cadena y los huesos la siguen">IK</button><button data-rg="try" title="Probar la pose sin guardarla">Probar</button><button id="rgRest" title="Volver a la pose de reposo">Reposo</button><button id="rgList" title="Lista de huesos">Huesos…</button><button id="rgDone">Listo</button><div class="rnote" id="rgNote"></div></div>
+<div id="rigBar" hidden role="toolbar" aria-label="Rig"><button data-rg="bone" title="Dibujar huesos">Hueso</button><button data-rg="bind" title="Unir la capa elegida a un hueso">Unir</button><button class="rgb" data-rgb="pieza" title="La capa entera sigue a un hueso">Pieza</button><button class="rgb" data-rgb="doblar" title="El dibujo de la capa se dobla con los huesos, sin cortarlo">Doblar</button><button data-rg="mover" title="Control que mueve un hueso en la escena">Control ↔</button><button data-rg="rot" title="Control que gira un hueso en la escena">Control ↻</button><button data-rg="ik" title="Control IK: lleva la punta de una cadena y los huesos la siguen">IK</button><button data-rg="inf" title="Pintar dónde manda cada hueso en una capa que se dobla">Influencia</button><button class="rgb" data-rgi="pinta" title="Pinta dónde manda el hueso elegido">Pinta</button><button class="rgb" data-rgi="quita" title="Quita lo pintado del hueso elegido">Quita</button><button data-rg="try" title="Probar la pose sin guardarla">Probar</button><button id="rgRest" title="Volver a la pose de reposo">Reposo</button><button id="rgPose" title="Guardar la pose que estás probando">Guardar pose</button><button id="rgList" title="Lista de huesos">Huesos…</button><button id="rgDone">Listo</button><div class="rnote" id="rgNote"></div></div>
 <div class="pop low" id="pRig">
   <h3>Huesos</h3>
   <div id="rigList"></div>
@@ -1136,6 +1153,42 @@ const TX_EN = {
 "Papel": "Paper",
 "Fuera de cámara": "Off camera",
 "Pieza": "Piece",
+"Moviendo «{0}»": "Moving “{0}”",
+"Influencia": "Influence",
+"Pintar dónde manda cada hueso en una capa que se dobla": "Paint where each bone rules on a bending layer",
+"Pinta": "Paint",
+"Quita": "Remove",
+"Pinta dónde manda el hueso elegido": "Paint where the chosen bone rules",
+"Quita lo pintado del hueso elegido": "Remove what was painted for the chosen bone",
+"Toca un hueso para elegirlo y arrastra sobre el dibujo para pintar dónde manda (más fuerte con más presión). «Quita» borra lo pintado.": "Tap a bone to choose it and drag on the drawing to paint where it rules (stronger with more pressure). “Remove” erases what you painted.",
+"Elige en la lista de capas una capa que se dobla": "Choose a bending layer in the layer list",
+"Pinta dónde manda «{0}»": "Paint where “{0}” rules",
+"Toca primero un hueso": "Tap a bone first",
+"Borrar la influencia pintada": "Clear the painted influence",
+"Influencia borrada · puedes deshacer": "Influence cleared · you can undo",
+"Manguera": "Rubber hose",
+"El giro se reparte por todo el hueso: el brazo se curva entero, como una manguera": "The turn spreads along the whole bone: the arm curves all the way, like a rubber hose",
+"Nueva pista de audio": "New audio track",
+"Pista «{0}» lista: lo que grabes o importes entra aquí": "Track “{0}” ready: what you record or import goes here",
+"Alto de la línea de tiempo": "Timeline height",
+"Arrastra para cambiar el alto de la línea de tiempo · doble toque: el de siempre": "Drag to change the timeline height · double tap: the usual one",
+"Línea de tiempo arriba": "Timeline at the top",
+"Debajo de la barra de herramientas, en el iPad y el ordenador. Su alto se cambia arrastrando su borde": "Below the toolbar, on iPad and computer. Drag its edge to change its height",
+"Línea de tiempo con su alto de siempre": "Timeline back to its usual height",
+"Guardar pose": "Save pose",
+"Guardar la pose que estás probando": "Save the pose you're trying",
+"Prueba una pose primero: en «Probar», arrastra los huesos": "Try a pose first: in “Try”, drag the bones",
+"Nombre de la pose": "Pose name",
+"Pose {0}": "Pose {0}",
+"Pose «{0}» guardada": "Pose “{0}” saved",
+"Poses": "Poses",
+"Pose": "Pose",
+"Ponerla en «Probar»": "Put it in “Try”",
+"Pose borrada · puedes deshacer": "Pose deleted · you can undo",
+"Pone keyframes en sus controles en este fotograma": "Sets keyframes on its controls at this frame",
+"Este personaje no tiene controles en la escena: ponles controles en su rig": "This character has no controls in the scene: give it controls in its rig",
+"Pose «{0}» puesta en el fotograma {1}": "Pose “{0}” set at frame {1}",
+"{0} huesos de la pose no tienen control en la escena": "{0} bones of the pose have no control in the scene",
 "Doblar": "Bend",
 "La capa entera sigue a un hueso": "The whole layer follows a bone",
 "El dibujo de la capa se dobla con los huesos, sin cortarlo": "The layer's drawing bends with the bones, without cutting it",
@@ -2586,7 +2639,7 @@ function fxFrom(F) {
   return { bl: n(F.bl, 0, 0, 40), sa: n(F.sa, 0, 0, 1), va: n(F.va, 0, 0, 1), op: n(F.op, 0, 0, 1), col: /^#[0-9a-f]{6}$/i.test(F.col) ? F.col : "#c9d6e3" };
 }
 // APP_V = versión de esta app (pre.py exige que coincida con release.json). needV(doc) = la versión más vieja que lo entiende entero
-const APP_V = 53;
+const APP_V = 54;
 const docNew = D => !!D && +D.minv > APP_V;
 // capas de ajuste: [nombre, valores por defecto, controles] (mismo formato de controles que LF_D)
 const AD_D = {
@@ -2619,6 +2672,9 @@ function adjFrom(A) {
 }
 const rigBends = R => !!R && Object.values(R.bind || {}).some(v => v && v.m === "doblar");
 function needV(d) {
+  const hasPoses = R => !!(R && R.poses && R.poses.length);
+  const v54 = R => hasPoses(R) || !!R && Object.values(R.bind || {}).some(v => v && (v.hose || v.inf));
+  if (v54(d.rig) || d.layers.some(l => { const e = l.pc && subDocs.get(l.pc.src); return e && v54(e.rig); })) return 54;
   if (d.layers.some(l => l.adj)) return 53;
   if (rigBends(d.rig) || d.layers.some(l => { const e = l.pc && subDocs.get(l.pc.src); return e && rigBends(e.rig); })) return 53;
   if (d.rig && (d.rig.bones.some(b => b.st) || d.rig.ctl.some(c => c.k === "ik"))) return 49;
@@ -4013,7 +4069,7 @@ function resize() {
 }
 function fitView() {
   if (viewing) { const z = Math.min(W / doc.w, H / doc.h); view = { z, x: (W - doc.w * z) / 2, y: (H - doc.h * z) / 2 }; dirty = true; req(); return; }
-  const tl = document.body.classList.contains("clean") ? 0 : $("#tl").offsetHeight + 16, top = isPhone() ? 68 : 74, avail = H - top - tl - (isPhone() ? 8 : 44);
+  const tl = document.body.classList.contains("clean") ? 0 : $("#tl").offsetHeight + 16, top = (isPhone() ? 68 : 74) + (document.documentElement.classList.contains("tltop") ? tl : 0), avail = H - top - (document.documentElement.classList.contains("tltop") ? 0 : tl) - (isPhone() ? 8 : 44);
   let z = Math.max(.05, Math.min((W - 150) / doc.w, avail / doc.h)), h = avail;
   if (isPhone()) {
     // en vertical el cuadro usa todo el ancho y la barra lateral queda debajo, si así se ve más grande
@@ -4601,7 +4657,14 @@ cv.addEventListener("pointerdown", e => {
   if (pathMode) { pathDraw = { id: e.pointerId, pts: [...toScene(pathMode, e.clientX, e.clientY)] }; return; }
   if (S.tool === "cam") return camDown(e);
   const tl = curLayer();
-  if (S.tool === "move") return moveDown(e, tl);
+  if (S.tool === "move") {
+    const n = !pivMode && nulAt(e);
+    if (n && n !== tl) {
+      const H = tl && !tl.ref && tl.vis ? moveHandles(tl) : null, hh = H && hitHandle(H, e.clientX, e.clientY);
+      if (!hh || hh.k === "move") { doc.active = n.id; buildLayers(); req(); tr("mover", "control"); toast(tx(`Moviendo «${n.name}»`)); return moveDown(e, n); }
+    }
+    return moveDown(e, tl);
+  }
   if (S.tool === "bucket") { if (canEdit()) bucketAt(e.clientX, e.clientY); return; }
   if (S.tool === "liquify") return liqDown(e);
   if (S.tool === "select") return selDown(e, tl);
@@ -5229,7 +5292,7 @@ function start() {
   playF0 = doc.frame < a || doc.frame >= b ? a : doc.frame;
   // with audio, the audio clock drives the frames so picture and sound stay together
   const A = hasAudio() ? wake() : null;
-  useAC = !!A; playWall = performance.now();
+  useAC = !!A; playWall = performance.now(); acT0 = -1; acW0 = playWall;
   playT0 = useAC ? (A.currentTime + .06) * 1000 : performance.now();
   audioFrom(playF0, b);
   $("#fPlay").innerHTML = PAUSE; $("#fPlay").setAttribute("aria-label", "Pausa"); syncCamHud(); syncMtr(true);
@@ -5241,11 +5304,16 @@ function stop() {
   if (!playing) return;
   playing = false; dirty = true; req(); audioStop(); $("#fPlay").innerHTML = PLAY; $("#fPlay").setAttribute("aria-label", "Reproducir"); syncCamHud(); syncMtr(true);
   dirty = true; req(); save();
+  if (acBad) { acBad = false; acReset(); }
 }
 function tick() {
   if (!playing) return;
-  if (useAC && ac.state !== "running" && performance.now() - playWall > 1500) {
-    useAC = false; audioStop(); playF0 = doc.frame; playT0 = performance.now(); toast("El audio no arrancó · pulsa ▶ otra vez");
+  if (useAC) {
+    // el reloj de audio tiene que avanzar: en iOS puede volver de segundo plano «running» y parado
+    const w = performance.now(), t = ac.currentTime; if (t !== acT0) { acT0 = t; acW0 = w; }
+    if (ac.state !== "running" ? w - playWall > 1500 : w - acW0 > 700) {
+      useAC = false; audioStop(); playF0 = doc.frame; playT0 = w; acBad = true; tr("audio", "reloj-parado:" + ac.state); toast("El audio no arrancó · pulsa ▶ otra vez");
+    }
   }
   const [a, b] = bounds(), now = clock(), at = () => playF0 + Math.floor(Math.max(0, now - playT0) * doc.fps / 1000);
   let n = at();
@@ -5539,25 +5607,32 @@ function buildLayers() {
   syncFx();
   const rows = tlRows();
   $("#llist").innerHTML = rows.map(l => `<div class="lr${l.id === doc.active ? " on" : ""}" data-id="${l.id}"><button class="lb${l.vis ? "" : " off"}" data-a="vis" aria-label="Mostrar u ocultar">${EYE}</button><span class="ln"></span>${l.ref || l.adj ? "" : `<button class="lb fxk${l.wg || l.fxk || l.fx && LFX.has(l.fx) ? " on" : ""}" data-a="fx" aria-label="Efectos de la capa" title="Efectos de la capa">fx</button>`}${l.pc && doc.layers.some(q => q.nul && q.nul.rig === l.id) ? `<button class="lb rgc${rigOpenS.has(l.id) ? " on" : ""}" data-a="rgc" aria-label="Ver sus controles" title="Ver sus controles">${rigOpenS.has(l.id) ? "▾" : "▸"}</button>` : ""}<button class="lb${l.lock ? " lockon" : ""}" data-a="lock" aria-label="Bloquear">${LOCK}</button><button class="lb" data-a="menu" aria-label="Opciones de capa">⋯</button></div>`).join("")
-    + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button></div>`)
+    + (doc.kind === "frame" ? "" : `<div class="lr ah"><span class="ln">Audio</span>${rec ? `<button data-a="arec" class="recon" id="recB">■ ${recTime()}</button>` : `<button data-a="arec" title="Grabar con el micrófono mientras se reproduce la escena">● Grabar</button>`}<button data-a="aimp">＋ Audio</button><button data-a="anew" id="aNew" title="Nueva pista de audio" aria-label="Nueva pista de audio">＋</button></div>`)
     + (doc.kind === "frame" ? [] : doc.tracks).map(t => `<div class="lr tr${t.id === actTrack ? " on" : ""}" data-t="${t.id}"><button class="lb${t.mute ? " muted" : ""}" data-a="mute" aria-label="Silenciar pista">${t.mute ? SPK_OFF : SPK}</button><span class="ln"></span><button class="lb" data-a="tmenu" aria-label="Opciones de pista">⋯</button></div>`).join("")
     + (rec && rec.doc === doc ? `<div class="lr ah"><span class="ln" style="color:var(--rec)">● Grabando…</span></div>` : "");
   $$("#llist .lr[data-id] .ln").forEach((el, i) => { const q = rows[i], cl = clipped(q); el.classList.toggle("clipd", cl); let dp = 0; for (let g = grpOf(q); g && dp < 16; g = grpOf(g)) dp++;
     el.style.paddingLeft = dp ? `${dp * 14}px` : ""; el.classList.toggle("gdim", !visEff(q) && q.vis);
     el.textContent = (q.fold ? "📁 " : "") + (cl ? "↳ " : "") + (parOf(q) ? "🔗 " : "") + (q.mk ? "◐ " : "") + (q.text ? `T · ${q.text.s.split("\n")[0] || "Texto"}` : (q.ref ? "▣ " : q.vt ? "▶ " : q.pc ? "✦ " : q.mv ? "🎞 " : q.nul ? "✛ " : q.adj ? "◑ " : "") + q.name); });
   $$("#llist .lr[data-t] .ln").forEach((el, i) => el.textContent = doc.tracks[i].name);
-  $("#tlb").style.height = `${RUL + clamp(doc.kind === "frame" ? rows.length : rows.length + 1 + doc.tracks.length + (rec ? 1 : 0), 2, isPhone() ? (innerWidth > innerHeight ? 2 : 4) : 5) * ROW}px`;
+  tlbFit(doc.kind === "frame" ? rows.length : rows.length + 1 + doc.tracks.length + (rec ? 1 : 0));
   updVar(); tlDirty();
 }
+// filas visibles: las de siempre (según las capas y la pantalla) o las que eligió el usuario con el tirador (v54)
+const tlCap = () => { const sh = isPhone() ? 0 : ($("#side").offsetHeight || 0) + 24; return Math.max(2, Math.floor((Math.min(innerHeight * .6, innerHeight - 70 - sh) - 60 - RUL) / ROW)); }; // sin pisar la barra lateral
+function tlbFit(n) {
+  if (n != null) tlbFit.n = n;
+  const k = UI.tlRows ? Math.min(UI.tlRows, tlCap()) : clamp(tlbFit.n || 2, 2, isPhone() ? (innerWidth > innerHeight ? 2 : 4) : 5);
+  $("#tlb").style.height = `${RUL + k * ROW}px`;
+}
 function updVar() {
-  const h = document.body.classList.contains("clean") ? 0 : $("#tl").offsetHeight + 8;
-  document.body.style.setProperty("--tlh", `${h}px`);
+  const h = document.body.classList.contains("clean") ? 0 : $("#tl").offsetHeight + 8, top = document.documentElement.classList.contains("tltop");
+  document.body.style.setProperty("--tlh", `${top ? 0 : h}px`); document.body.style.setProperty("--tlt", `${top ? h : 0}px`);
   document.documentElement.classList.toggle("tlopen", !$("#tl").classList.contains("fold"));
 }
 $("#llist").addEventListener("click", e => {
   const row = e.target.closest(".lr"); if (!row) return;
   const a = e.target.closest("[data-a]");
-  if (row.classList.contains("ah")) { if (a) { closePops(); if (a.dataset.a === "arec") recToggle(); else $("#aFile").click(); } return; }
+  if (row.classList.contains("ah")) { if (a) { closePops(); if (a.dataset.a === "arec") recToggle(); else if (a.dataset.a === "anew") addTrack(); else $("#aFile").click(); } return; }
   if (row.dataset.t) {
     const t = doc.tracks.find(x => x.id === row.dataset.t); if (!t) return;
     actTrack = t.id;
@@ -6077,9 +6152,30 @@ addEventListener("resize", fitTop);
 addEventListener("orientationchange", () => setTimeout(fitTop, 320));
 function applyRight() { document.documentElement.classList.toggle("right", !!UI.right); $("#uiRightSw").classList.toggle("on", !!UI.right); }
 $("#uiRight").addEventListener("click", () => { UI.right = !UI.right; saveUI(); applyRight(); });
+function applyTlTop() {
+  const on = !!UI.tlTop && !isPhone(), was = document.documentElement.classList.contains("tltop");
+  document.documentElement.classList.toggle("tltop", on); $("#uiTlTopSw").classList.toggle("on", !!UI.tlTop);
+  $("#uiTlTop").disabled = isPhone();
+  if (was !== on) { updVar(); if (!document.body.classList.contains("home")) fitView(); }
+}
+$("#uiTlTop").addEventListener("click", () => { UI.tlTop = !UI.tlTop; saveUI(); tr("ui", "tl-top:" + (UI.tlTop ? 1 : 0)); applyTlTop(); });
+addEventListener("resize", () => { applyTlTop(); tlbFit(); updVar(); });
+// el tirador: arrastrar cambia las filas que se ven; doble toque, las de siempre
+{
+  const g = $("#tlGrip"); let d = null;
+  g.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); g.setPointerCapture(e.pointerId); g.classList.add("on");
+    d = { y: e.clientY, k: Math.round(($("#tlb").offsetHeight - RUL) / ROW) }; });
+  g.addEventListener("pointermove", e => {
+    if (!d) return; const dy = (e.clientY - d.y) * (document.documentElement.classList.contains("tltop") ? 1 : -1), k = clamp(Math.round(d.k + dy / ROW), 2, Math.min(12, tlCap()));
+    if (k !== UI.tlRows) { UI.tlRows = k; tlbFit(); updVar(); tlDirty(); }
+  });
+  const end = () => { if (!d) return; d = null; g.classList.remove("on"); saveUI(); tr("ui", "tl-rows:" + (UI.tlRows || 0)); if (!document.body.classList.contains("home")) fitView(); };
+  g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+  g.addEventListener("dblclick", e => { e.preventDefault(); delete UI.tlRows; saveUI(); tlbFit(); updVar(); tlDirty(); if (!document.body.classList.contains("home")) fitView(); toast("Línea de tiempo con su alto de siempre"); });
+}
 $("#sPrev").addEventListener("click", () => $("#fPrev").click());
 $("#sNext").addEventListener("click", () => $("#fNext").click());
-applyTheme(); applyRight(); applyFocus(); fitTop();
+applyTheme(); applyRight(); applyTlTop(); applyFocus(); fitTop();
 // en el teléfono los paneles son hojas de media pantalla: ✕ siempre a la vista y secciones que se abren de una en una
 for (const p of $$(".pop")) {
   if (p.id === "pTop") continue;
@@ -6650,9 +6746,10 @@ const RIG_NOTE = {
   mover: "Toca un hueso para darle un control que lo mueve en la escena. Otra vez para quitarlo.",
   rot: "Toca un hueso para darle un control que lo gira en la escena. Otra vez para quitarlo.",
   ik: "Toca el último hueso de una cadena (la mano): en la escena, su control lo lleva y la cadena lo sigue. Otra vez para quitarlo.",
+  inf: "Toca un hueso para elegirlo y arrastra sobre el dibujo para pintar dónde manda (más fuerte con más presión). «Quita» borra lo pintado.",
   try: "Arrastra un hueso para girarlo, la base del primero para moverlo, o la punta de un hueso con IK para llevarlo. No se guarda.",
 };
-let rigBindM = "pieza";
+let rigBindM = "pieza", rigInfM = "pinta";
 const RIG_PIEZA = "Elige la capa en la lista de capas y toca su hueso: la capa lo sigue. Otra vez para soltarla.";
 const RIG_DOBLAR = "La capa elegida se dobla con todos los huesos. Toca huesos para que la doblen solo esos; otra vez para quitarlos.";
 function rigToolSet(t) {
@@ -6660,6 +6757,8 @@ function rigToolSet(t) {
   if (t === "bind") RIG_NOTE.bind = rigBindM === "doblar" ? RIG_DOBLAR : RIG_PIEZA;
   $$("#rigBar [data-rg]").forEach(b => b.classList.toggle("on", b.dataset.rg === t));
   $$("#rigBar [data-rgb]").forEach(b => { b.hidden = t !== "bind"; b.classList.toggle("on", b.dataset.rgb === rigBindM); });
+  $$("#rigBar [data-rgi]").forEach(b => { b.hidden = t !== "inf"; b.classList.toggle("on", b.dataset.rgi === rigInfM); });
+  if (t === "inf") { rigInf = true; const l = curLayer(); if (!l || !rigBendOf(l)) toast("Elige en la lista de capas una capa que se dobla"); }
   $("#rgNote").textContent = RIG_NOTE[t] || ""; req();
 }
 function rigTryUpd() { if (rigTry) { if (doc.rig) { const o = rigPoseOf(doc.rig, rigTry.D); rigTry.m = o.L; rigTry.P = o.P; } else rigTry = null; } dirty = true; req(); }
@@ -6675,7 +6774,8 @@ function rigHit(x, y, tipOnly) {
   }
   return best;
 }
-function rigDown(x, y) {
+function rigDown(x, y, e) {
+  if (rigTool === "inf") return infDown(x, y, e);
   if (rigTool === "bone") { const h = rigHit(x, y, true), s0 = h ? h.t : { x, y }; rigDrag = { k: "bone", par: h ? h.b.id : null, x0: s0.x, y0: s0.y, x1: s0.x, y1: s0.y }; return req(); }
   const R = doc.rig, h = rigHit(x, y);
   if (!h) return toast(R ? "Toca un hueso" : "Primero dibuja un hueso con «Hueso»");
@@ -6714,8 +6814,29 @@ function rigDown(x, y) {
   }
   rigMuteSay(R, mu0); pushUndo(prev); dirty = true; req(); save(); if ($("#pRig").classList.contains("open")) rigList();
 }
-function rigMove(x, y) {
+// pintar influencia: el mismo hueso otra vez (o fuera de los huesos) pinta; otro hueso, lo elige
+function infDown(x, y, e) {
+  const R = doc.rig, l = curLayer(), B = l && R && R.bind[l.id];
+  if (!B || B.m !== "doblar") return toast("Elige en la lista de capas una capa que se dobla");
+  // un toque (sin arrastrar) elige el hueso; arrastrar pinta con el elegido, aunque pase cerca de otros huesos
+  rigDrag = { k: "inf", prev: snap(), n: 0, l, lx: null, ly: null, hit: rigHit(x, y), x0: x, y0: y, go: false };
+}
+function infPaint(x, y, e) {
+  const g = rigDrag, R = doc.rig, B0 = R && R.bind[g.l.id]; if (!B0) return;
+  if (!g.go) { if (Math.hypot(x - g.x0, y - g.y0) * view.z < 6) return; if (!rigSel || !R.bones.some(b => b.id === rigSel)) { rigDrag = null; return toast("Toca primero un hueso"); } g.go = true; const x1 = x, y1 = y; infPaint(g.x0, g.y0, e); x = x1; y = y1; g.lx = null; }
+  if (g.lx != null && Math.hypot(x - g.lx, y - g.ly) * view.z < 4) return; g.lx = x; g.ly = y;
+  const I = B0.inf ? { ...B0.inf, d: { ...B0.inf.d } } : { g: 16, v: 0, d: {} }, G = I.g, M = { ...(I.d[rigSel] || {}) }, r = 26 / view.z, pr = e && e.pointerType === "pen" && e.pressure > 0 ? e.pressure : .5, sg = rigInfM === "quita" ? -1 : 1;
+  for (let cy = Math.floor((y - r) / G); cy <= Math.floor((y + r) / G); cy++) for (let cx = Math.floor((x - r) / G); cx <= Math.floor((x + r) / G); cx++) {
+    const d = Math.hypot((cx + .5) * G - x, (cy + .5) * G - y); if (d > r + G * .5) continue;
+    const k = cx + "," + cy, v = Math.round(clampv((M[k] || 0) + sg * 60 * pr * (1 - .5 * d / (r + G * .5)), 0, 100)); if (v >= 1) M[k] = v; else delete M[k];
+  }
+  if (Object.keys(M).length) I.d[rigSel] = M; else delete I.d[rigSel];
+  I.v = (I.v || 0) + 1; const B = { ...B0 }; if (Object.keys(I.d).length) B.inf = I; else delete B.inf; R.bind[g.l.id] = B; g.n++;
+  if (rigTry) rigTryUpd(); dirty = true; req();
+}
+function rigMove(x, y, e) {
   const g = rigDrag; if (!g) return;
+  if (g.k === "inf") return infPaint(x, y, e);
   if (g.k === "bone") { g.x1 = x; g.y1 = y; return req(); }
   if (g.k === "ik") { g.t.x = x; g.t.y = y; return rigTryUpd(); }
   if (g.mv) { g.d.x = g.d0.x + x - g.x0; g.d.y = g.d0.y + y - g.y0; }
@@ -6725,6 +6846,10 @@ function rigMove(x, y) {
 function rigUp() {
   const g = rigDrag; rigDrag = null;
   if (!g) return;
+  if (g.k === "inf") {
+    if (!g.go) { if (g.hit) { rigSel = g.hit.b.id; toast(tx(`Pinta dónde manda «${g.hit.b.name}»`)); } else if (!rigSel) toast("Toca primero un hueso"); return req(); }
+    if (g.n) { pushUndo(g.prev); dirty = true; save(); tr("rig", "influencia-pintada"); } return req();
+  }
   if (g.k !== "bone") return req();
   const len = Math.hypot(g.x1 - g.x0, g.y1 - g.y0);
   if (len * view.z < 10) { req(); return toast("Arrastra para dibujar el hueso"); }
@@ -6750,7 +6875,9 @@ function rigBendList() {
   const L = Object.entries(R.bind).filter(([, v]) => v.m === "doblar").map(([k, v]) => [doc.layers.find(l => l.id === +k), v]).filter(([l]) => l);
   if (!L.length) return "";
   return `<h3 style="margin-top:14px">${tx("Capas que se doblan")}</h3>` + L.map(([l, v]) => `<div class="rgrow"><span class="note">${esc(l.name)} · ${v.bones.length ? esc(v.bones.map(id => (R.bones.find(b => b.id === id) || {}).name).filter(Boolean).join(", ")) : tx("todos los huesos")}</span><button class="tb" data-rgx="${l.id}">${tx("Quitar")}</button></div>
-    <div class="row"><span>${tx("Suavidad")}</span><input type="range" min="4" max="200" step="1" value="${v.soft}" data-rgsoft="${l.id}" aria-label="${tx("Suavidad")}"><output>${v.soft}</output></div>`).join("")
+    <div class="row"><span>${tx("Suavidad")}</span><input type="range" min="4" max="200" step="1" value="${v.soft}" data-rgsoft="${l.id}" aria-label="${tx("Suavidad")}"${v.hose ? " disabled" : ""}><output>${v.soft}</output></div>
+    ${v.inf ? `<div class="btnrow"><button class="tb" data-rginf="${l.id}">${tx("Borrar la influencia pintada")}</button></div>` : ""}
+    <label class="row" title="${tx("El giro se reparte por todo el hueso: el brazo se curva entero, como una manguera")}"><span>${tx("Manguera")}</span><input type="checkbox" data-rghose="${l.id}"${v.hose ? " checked" : ""}></label>`).join("")
     + `<label class="row"><span>${tx("Ver influencia")}</span><input type="checkbox" id="rgInf"${rigInf ? " checked" : ""}></label>`;
 }
 function rigList() {
@@ -6760,7 +6887,11 @@ function rigList() {
       const lay = Object.entries(R.bind).filter(([, v]) => v.bone === b.id).map(([k]) => (doc.layers.find(l => l.id === +k) || {}).name).filter(Boolean), cs = R.ctl.filter(c => c.bone === b.id);
       return `<div class="rgrow" style="padding-left:${depth(b) * 14}px"><button class="tb${b.id === rigSel ? " on" : ""}" data-rgn="${b.id}">${esc(b.name)}</button><span class="note">${esc(lay.join(", "))}${cs.map(c => " " + (c.k === "rot" ? "↻" : c.k === "ik" ? "IK" : "↔")).join("")}${cs.some(c => c.k !== "ik" && mu.has(c.id)) ? ` · ${tx("sin efecto: lo manda un IK")}` : ""}</span><button class="tb${b.st ? " on" : ""}" data-rgs="${b.id}" title="Se estira si el IK no llega">${b.st ? "Estira ✓" : "Estira"}</button><button class="tb" data-rgd="${b.id}" aria-label="Borrar hueso">✕</button></div>`
         + cs.filter(c => c.k === "ik").map(c => `<div class="rgrow" style="padding-left:${depth(b) * 14 + 14}px"><span class="note">${esc(c.name)}${mu.has(c.id) ? ` · ${tx("sin efecto: otro IK mueve estos huesos")}` : ""}</span><button class="tb" data-rgc="${c.id}" title="Cuántos huesos mueve el IK">${tx("Cadena")}: ${c.n || 2}</button><button class="tb${c.flip ? " on" : ""}" data-rgf="${c.id}" title="Dobla el codo hacia el otro lado">Codo ⇄</button></div>`).join("");
-    }).join("") + rigBendList();
+    }).join("") + rigBendList() + rigPoseList();
+}
+function rigPoseList() {
+  const P = doc.rig && doc.rig.poses || []; if (!P.length) return "";
+  return `<h3 style="margin-top:14px">${tx("Poses")}</h3>` + P.map(q => `<div class="rgrow"><button class="tb" data-rpa="${q.id}" title="${tx("Ponerla en «Probar»")}">${esc(q.name)}</button><button class="tb" data-rpr="${q.id}" title="${tx("Renombrar")}">✎</button><button class="tb" data-rpd="${q.id}" title="${tx("Borrar")}">✕</button></div>`).join("");
 }
 function drawBones() {
   const R = doc.rig, sp = p => ({ x: view.x + p.x * view.z, y: view.y + p.y * view.z });
@@ -6803,6 +6934,16 @@ function drawMoveOverlay() {
   if (!l || l.ref || !l.vis) return;
   const H = moveHandles(l);
   if (H) drawHandles(H, pivMode ? "#2f7cf6" : "#ff9500", H.pivot);
+}
+// la cruz de null (o de control del rig) más cercana al toque, dentro del margen del dedo o del lápiz (v54)
+function nulAt(e) {
+  const [x, y] = toWorld(e.clientX, e.clientY), R = (e.pointerType === "touch" ? 22 : 14) / view.z; let best = null, bd = R;
+  for (const l of doc.layers) {
+    if (!l.nul || l.lock || !visEff(l)) continue;
+    const X = l.xf || { px: doc.w / 2, py: doc.h / 2 }, m = sceneMat(l), q = m ? m.transformPoint({ x: X.px, y: X.py }) : { x: X.px, y: X.py }, d = Math.hypot(q.x - x, q.y - y);
+    if (d < bd) { bd = d; best = l; }
+  }
+  return best;
 }
 function moveDown(e, l) {
   if (l.ref) return toast("Las referencias no se mueven con esta herramienta");
@@ -8137,10 +8278,19 @@ function rigFrom(R) {
   for (const b of bones) if (b.par && (!ids.has(b.par) || b.par === b.id)) delete b.par;
   const bind = {};
   if (R.bind && typeof R.bind === "object") for (const [k, v] of Object.entries(R.bind)) if (Number.isFinite(+k) && v && v.m === "pieza" && ids.has(v.bone)) bind[+k] = { m: "pieza", bone: v.bone };
-    else if (Number.isFinite(+k) && v && v.m === "doblar") bind[+k] = { m: "doblar", bones: (Array.isArray(v.bones) ? v.bones : []).map(id).filter(b => ids.has(b)).slice(0, 64), soft: clampv(Math.round(n(v.soft, 40)), 4, 200) };
+    else if (Number.isFinite(+k) && v && v.m === "doblar") bind[+k] = { m: "doblar", bones: (Array.isArray(v.bones) ? v.bones : []).map(id).filter(b => ids.has(b)).slice(0, 64), soft: clampv(Math.round(n(v.soft, 40)), 4, 200), ...(v.hose === true ? { hose: true } : {}), ...infFrom(v.inf, ids) };
   const ctl = (Array.isArray(R.ctl) ? R.ctl : []).filter(c => c && id(c.id) && (c.k === "mover" || c.k === "rot" || c.k === "ik") && ids.has(c.bone)).map(c => ({ id: id(c.id), name: String(c.name || "Control").slice(0, 40), k: c.k, bone: c.bone,
     ...(c.k === "ik" ? { n: clampv(Math.round(n(c.n, 2)), 1, 12), ...(c.flip ? { flip: true } : {}) } : {}) }));
-  return bones.length ? { bones, bind, ctl } : null;
+  const num = v => Number.isFinite(+v) ? Math.round(+v * 100) / 100 : 0, poses = [];
+  for (const q of Array.isArray(R.poses) ? R.poses : []) {
+    if (!q || !id(q.id) || !q.D || typeof q.D !== "object" || poses.length >= 64) continue;
+    const D = {};
+    for (const b of bones) { const v = q.D[b.id]; if (v && typeof v === "object") { const o = { x: num(v.x), y: num(v.y), r: clampv(num(v.r), -3600, 3600) }; if (o.x || o.y || o.r) D[b.id] = o; } }
+    const I = q.D.$ik && typeof q.D.$ik === "object" ? q.D.$ik : {};
+    for (const c of ctl) if (c.k === "ik" && I[c.id] && Number.isFinite(+I[c.id].x) && Number.isFinite(+I[c.id].y)) (D.$ik || (D.$ik = {}))[c.id] = { x: num(I[c.id].x), y: num(I[c.id].y) };
+    poses.push({ id: id(q.id), name: String(q.name || "Pose").slice(0, 40), D });
+  }
+  return bones.length ? { bones, bind, ctl, ...(poses.length ? { poses } : {}) } : null;
 }
 // los huesos, cada padre antes que sus hijos (un ciclo roto deja al último sin padre)
 function rigOrder(R) {
@@ -8236,6 +8386,15 @@ function rigM(l) {
   const R = rigPose && rigPose.d === doc ? rigPose : rigTry && rigTry.d === doc ? rigTry : null;
   return R ? R.m.get(l.id) || null : null;
 }
+// influencia pintada (v54): limpia lo que llega de un archivo
+function infFrom(I, ids) {
+  if (!I || typeof I !== "object" || !I.d || typeof I.d !== "object") return {};
+  const g = clampv(Math.round(+I.g || 16), 8, 64), d = {}; let n = 0;
+  for (const [b, m] of Object.entries(I.d)) { if (!ids.has(b) || !m || typeof m !== "object") continue; const o = {};
+    for (const [k, v] of Object.entries(m)) { if (n >= 40000 || !/^-?\d{1,5},-?\d{1,5}$/.test(k)) continue; const x = Math.round(+v); if (x >= 1 && x <= 100) { o[k] = x; n++; } }
+    if (Object.keys(o).length) d[b] = o; }
+  return Object.keys(d).length ? { inf: { g, v: Math.round(+I.v) || 1, d } } : {};
+}
 // ---------- doblar un dibujo con huesos (v53) ----------
 const rigBendOf = l => { const R = doc.rig, v = R && R.bind[l.id]; return v && v.m === "doblar" ? v : null; };
 const rigPoseNow = () => rigPose && rigPose.d === doc ? rigPose : rigTry && rigTry.d === doc ? rigTry : null;
@@ -8250,9 +8409,10 @@ function rigBendUse(l) {
   const D = new Map(); let moved = false; for (const id of use) { const q = po.P.get(id).multiply(rigRest(by.get(id)).inverse()); D.set(id, q); if (!isIdM(q)) moved = true; }
   return { B, R, by, use, D, moved };
 }
-function rigBendSig(l) { const u = rigBendUse(l); return u && u.moved ? u.use.map(id => { const m = u.D.get(id); return [m.a, m.b, m.e, m.f].map(r5).join(","); }).join(";") + "|" + u.B.soft : ""; }
+function rigBendSig(l) { const u = rigBendUse(l); return u && u.moved ? u.use.map(id => { const m = u.D.get(id); return [m.a, m.b, m.e, m.f].map(r5).join(","); }).join(";") + "|" + u.B.soft + (u.B.hose ? "h" : "") + (u.B.inf ? "i" + u.B.inf.v : "") : ""; }
 // pesos de un trazo: subdividido, en coordenadas del elemento, con su hueso y (cerca de una articulación) el reparto
-function bendPrep(st, W, use, by, soft) {
+function bendPrep(st, W, use, by, soft, hose, inf) {
+  const sf = b => hose ? Math.max(1, b.len) : soft, wf = (b, x) => hose ? clampv(x / Math.max(1, b.len), 0, 1) : bss(0, soft, x); // manguera: todo el hueso, a ritmo constante
   const P = st.pts, T = st.tilt, n = P.length / 3, L = [], TT = [];
   const at = i => W ? W.transformPoint({ x: P[i * 3], y: P[i * 3 + 1] }) : { x: P[i * 3], y: P[i * 3 + 1] };
   for (let i = 0; i < n; i++) {
@@ -8260,21 +8420,22 @@ function bendPrep(st, W, use, by, soft) {
       for (let j = 1; j < k; j++) { const t = j / k; L.push(P[i * 3 - 3] + (P[i * 3] - P[i * 3 - 3]) * t, P[i * 3 - 2] + (P[i * 3 + 1] - P[i * 3 - 2]) * t, P[i * 3 - 1] + (P[i * 3 + 2] - P[i * 3 - 1]) * t); if (T) TT.push(T[i * 2 - 2] + (T[i * 2] - T[i * 2 - 2]) * t, T[i * 2 - 1] + (T[i * 2 + 1] - T[i * 2 - 1]) * t); } }
     L.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); if (T) TT.push(T[i * 2], T[i * 2 + 1]);
   }
-  const m = L.length / 3, Q = new Float64Array(m * 2), A = [], C = [], WC = new Float32Array(m), set = new Set(use);
+  const m = L.length / 3, Q = new Float64Array(m * 2), A = [], C = [], WC = new Float32Array(m), set = new Set(use); let OB = null, OV = null;
   const kids = id => use.filter(q => by.get(q).par === id);
   for (let i = 0; i < m; i++) {
     const q = W ? W.transformPoint({ x: L[i * 3], y: L[i * 3 + 1] }) : { x: L[i * 3], y: L[i * 3 + 1] }; Q[i * 2] = q.x; Q[i * 2 + 1] = q.y;
     let best = null, bd = Infinity, bs = 0;
     for (const id of use) { const b = by.get(id), ca = Math.cos(b.a * Math.PI / 180), sa = Math.sin(b.a * Math.PI / 180), dx = q.x - b.x, dy = q.y - b.y, s0 = dx * ca + dy * sa, s1 = clampv(s0, 0, b.len), d = Math.hypot(dx - ca * s1, dy - sa * s1); if (d < bd) { bd = d; best = b; bs = s0; } }
     let par = best.id, ch = null, w = 0;
-    if (best.par && set.has(best.par) && bs < soft) { par = best.par; ch = best.id; w = bss(0, soft, bs); }
+    if (best.par && set.has(best.par) && bs < sf(best)) { par = best.par; ch = best.id; w = wf(best, bs); }
     else { const K = kids(best.id); if (K.length) { // la articulación del hijo más cercano a este punto
       let kb = null, kd = Infinity; for (const id of K) { const c = by.get(id), d = Math.hypot(q.x - c.x, q.y - c.y); if (d < kd) { kd = d; kb = c; } }
       const ca = Math.cos(best.a * Math.PI / 180), sa = Math.sin(best.a * Math.PI / 180), sj = (kb.x - best.x) * ca + (kb.y - best.y) * sa, s2 = bs - sj;
-      if (s2 > 0) { ch = kb.id; w = bss(0, soft, s2); } } }
+      if (s2 > 0) { ch = kb.id; w = wf(kb, s2); } } }
     A.push(par); C.push(ch); WC[i] = w;
+    if (inf) { const k = Math.floor(q.x / inf.g) + "," + Math.floor(q.y / inf.g); let bb = null, bv = 0; for (const id of use) { const v = inf.d[id] && inf.d[id][k] || 0; if (v > bv) { bv = v; bb = id; } } if (bb) { (OB || (OB = []))[i] = bb; (OV || (OV = new Float32Array(m)))[i] = bv / 100; } }
   }
-  return { L, TT: T ? TT : null, Q, A, C, WC, ps: null, out: null };
+  return { L, TT: T ? TT : null, Q, A, C, WC, OB, OV, ps: null, out: null };
 }
 // el trazo doblado en esta pose (se guarda mientras la pose no cambie)
 function bendStroke(st, c, D, Wi, by, ps) {
@@ -8286,6 +8447,7 @@ function bendStroke(st, c, D, Wi, by, ps) {
     else { const Dc = D.get(c.C[i]), J = by.get(c.C[i]), w = c.WC[i], t = (ang(Dc) - ang(Dp)), tt = Math.atan2(Math.sin(t), Math.cos(t)) * w, co = Math.cos(tt), si = Math.sin(tt);
       const rx = J.x + (x - J.x) * co - (y - J.y) * si, ry = J.y + (x - J.x) * si + (y - J.y) * co, r = Dp.transformPoint({ x: rx, y: ry }), jp = Dp.transformPoint(J), jc = Dc.transformPoint(J);
       X = r.x + (jc.x - jp.x) * w; Y = r.y + (jc.y - jp.y) * w; }
+    if (c.OV && c.OV[i]) { const r = D.get(c.OB[i]).transformPoint({ x, y }), v = c.OV[i]; X += (r.x - X) * v; Y += (r.y - Y) * v; } // influencia pintada
     QO[i * 2] = X; QO[i * 2 + 1] = Y;
     const lp = Wi ? Wi.transformPoint({ x: X, y: Y }) : { x: X, y: Y }; out[i * 3] = lp.x; out[i * 3 + 1] = lp.y; out[i * 3 + 2] = L[i * 3 + 2];
   }
@@ -8296,17 +8458,19 @@ function bendStroke(st, c, D, Wi, by, ps) {
 function rigBendKey(l, k) {
   const u = rigBendUse(l); if (!u || !u.moved) return k;
   const v = l.xf ? xfAt(l, doc.frame) : null, lm = v && xfMat(l, v), p0 = parM(l), W = p0 ? (lm ? p0.multiply(lm) : p0) : lm, Wi = W ? W.inverse() : null;
-  const wk = [u.use.join(), u.B.soft, W ? [W.a, W.b, W.c, W.d, W.e, W.f].map(r5).join() : "", u.R.bones.map(b => [b.id, b.x, b.y, b.a, b.len, b.par || ""].join()).join(";")].join("|"), ps = rigBendSig(l);
-  return { ...k, strokes: k.strokes.map(st => { if (!st.pts || st.pts.length < 3) return st; let c = BENDW.get(st); if (!c || c.wk !== wk) { c = bendPrep(st, W, u.use, u.by, u.B.soft); c.wk = wk; BENDW.set(st, c); } return bendStroke(st, c, u.D, Wi, u.by, ps); }) };
+  const wk = [u.use.join(), u.B.soft, !!u.B.hose, u.B.inf ? u.B.inf.g + ":" + u.B.inf.v : "", W ? [W.a, W.b, W.c, W.d, W.e, W.f].map(r5).join() : "", u.R.bones.map(b => [b.id, b.x, b.y, b.a, b.len, b.par || ""].join()).join(";")].join("|"), ps = rigBendSig(l);
+  return { ...k, strokes: k.strokes.map(st => { if (!st.pts || st.pts.length < 3) return st; let c = BENDW.get(st); if (!c || c.wk !== wk) { c = bendPrep(st, W, u.use, u.by, u.B.soft, u.B.hose, u.B.inf); c.wk = wk; BENDW.set(st, c); } return bendStroke(st, c, u.D, Wi, u.by, ps); }) };
 }
 // «Ver influencia»: cada punto teñido con el color de su hueso (mezcla en las articulaciones)
 function drawInfluence(sp) {
   const R = doc.rig; if (!R || !rigInf) return;
+  if (rigTool === "inf" && rigSel) { const l = curLayer(), B = l && rigBendOf(l), M = B && B.inf && B.inf.d[rigSel];
+    if (M) { const g = B.inf.g; ctx.fillStyle = "rgba(255,149,0,.9)"; for (const [k, v] of Object.entries(M)) { const [cx, cy] = k.split(",").map(Number), a = sp({ x: cx * g, y: cy * g }), z = g * view.z; ctx.globalAlpha = .12 + .4 * v / 100; ctx.fillRect(a.x, a.y, z, z); } ctx.globalAlpha = 1; } }
   const hue = id => (R.bones.findIndex(b => b.id === id) * 137) % 360;
   for (const l of doc.layers) { if (!rigBendOf(l) || !l.vis) continue; const k = heldKey(l, doc.frame); if (!k) continue;
     const u = rigBendUse(l), v = l.xf ? xfAt(l, doc.frame) : null, lm = v && xfMat(l, v), p0 = parM(l), W = p0 ? (lm ? p0.multiply(lm) : p0) : lm;
     const use = u ? u.use : (rigBendOf(l).bones.length ? rigBendOf(l).bones : R.bones.map(b => b.id)), by = new Map(R.bones.map(b => [b.id, b]));
-    for (const st of k.strokes) { if (!st.pts || st.pts.length < 3) continue; const c = BENDW.get(st) || bendPrep(st, W, use, by, rigBendOf(l).soft), m = c.Q.length / 2;
+    for (const st of k.strokes) { if (!st.pts || st.pts.length < 3) continue; const c = BENDW.get(st) || bendPrep(st, W, use, by, rigBendOf(l).soft, rigBendOf(l).hose, rigBendOf(l).inf), m = c.Q.length / 2;
       for (let i = 0; i < m; i += 2) { const x = c.qo && u && u.moved ? c.qo[i * 2] : c.Q[i * 2], y = c.qo && u && u.moved ? c.qo[i * 2 + 1] : c.Q[i * 2 + 1], h = c.C[i] ? hue(c.A[i]) + (((hue(c.C[i]) - hue(c.A[i]) + 540) % 360) - 180) * c.WC[i] : hue(c.A[i]), q = sp({ x, y });
         ctx.fillStyle = `hsl(${h},85%,50%)`; ctx.fillRect(q.x - 2, q.y - 2, 4, 4); } } }
 }
@@ -8324,6 +8488,35 @@ function rigDelta(l, R) {
     else { const p = M.transformPoint({ x: px, y: py }); d.x += p.x - px; d.y += p.y - py; }
   }
   return D;
+}
+// poses (v54): una copia de la pose que se prueba, sin lo que no mueve nada
+const rigPoseClone = D => { const o = {}; for (const [k, v] of Object.entries(D || {})) { if (k === "$ik") { if (v && Object.keys(v).length) o.$ik = JSON.parse(JSON.stringify(v)); } else if (v && (v.x || v.y || v.r)) o[k] = { x: v.x || 0, y: v.y || 0, r: v.r || 0 }; } return o; };
+// en la escena: keyframes en los controles del personaje (capa l) para que llegue a la pose D en este fotograma.
+// Devuelve cuántos huesos de la pose no tienen control con el que ponerse
+function rigPosePut(l, D) {
+  const ed = l.pc && subDocs.get(l.pc.src), R = ed && ed.rig; if (!R) return 0;
+  const cur = rigDelta(l, R), W = worldM(l), Wi = W ? W.inverse() : null, by = new Map(R.bones.map(b => [b.id, b]));
+  const noIk = Object.fromEntries(Object.entries(D).filter(([k]) => k !== "$ik")), P0 = rigPoseOf(R, noIk).P, has = new Set();
+  for (const c of R.ctl) {
+    const q = rigCtlOf(l, c), b = by.get(c.bone); if (!q || !b) continue;
+    if ((!q.xf || !q.xf.keys.length) && doc.frame > 0) { const f = doc.frame; doc.frame = 0; setXfKey(q, {}); doc.frame = f; } // lo de antes sigue en reposo
+    const v = curXf(q), Q = worldM(q) || new DOMMatrix(), M = Wi ? Wi.multiply(Q) : Q, Lm = q.xf ? xfMat(q, v) : new DOMMatrix(), Pi = M.multiply(Lm.inverse()).inverse();
+    const vec = (dx, dy) => ({ x: Pi.a * dx + Pi.c * dy, y: Pi.b * dx + Pi.d * dy }), t = D[b.id] || { x: 0, y: 0, r: 0 }, c0 = cur[b.id] || { x: 0, y: 0, r: 0 };
+    if (c.k === "rot") { let dr = (t.r || 0) - (c0.r || 0); dr = ((dr + 540) % 360 + 360) % 360 - 180; setXfKey(q, { r: Math.round((v.r + dr) * 100) / 100 }); has.add(b.id + ":r"); }
+    else if (c.k === "mover") { const d = vec((t.x || 0) - (c0.x || 0), (t.y || 0) - (c0.y || 0)); setXfKey(q, { x: v.x + d.x, y: v.y + d.y }); has.add(b.id + ":m"); }
+    else if (c.k === "ik") {
+      const g = D.$ik && D.$ik[c.id] || (m => m.transformPoint({ x: b.len, y: 0 }))(P0.get(b.id)), g0 = cur.$ik && cur.$ik[c.id];
+      if (!g0) continue; const d = vec(g.x - g0.x, g.y - g0.y); setXfKey(q, { x: v.x + d.x, y: v.y + d.y });
+      for (let n = 0, z = b; z && n < (c.n || 2); n++, z = z.par && by.get(z.par)) has.add(z.id + ":r");
+    }
+  }
+  let miss = 0;
+  for (const [k, v] of Object.entries(D)) { if (k === "$ik") continue; if ((v.r && !has.has(k + ":r")) || ((v.x || v.y) && !has.has(k + ":m"))) miss++; }
+  return miss;
+}
+function syncPcPoses(l) {
+  const ed = l.pc && subDocs.get(l.pc.src), P = ed && ed.rig && ed.rig.poses || [];
+  $("#lPcPoses").innerHTML = P.length ? `<h3 style="margin-top:14px">${tx("Poses")}</h3><div class="btnrow">${P.map(q => `<button class="tb" data-ppose="${q.id}" title="${tx("Pone keyframes en sus controles en este fotograma")}">${esc(q.name)}</button>`).join("")}</div>` : "";
 }
 // crea en la escena los controles que faltan (nulls colgados de la capa del elemento) y suelta los que el rig ya no tiene
 function rigSyncAll() {
@@ -8417,7 +8610,7 @@ async function addPcLayer(id) {
   toast(`«${ed.name}» entra donde está el cabezal y se repite en bucle · muévelo y escálalo aquí, o anímalo con Movimiento`);
 }
 function syncPc(l) {
-  const ed = subDocs.get(l.pc.src);
+  const ed = subDocs.get(l.pc.src); syncPcPoses(l);
   $("#lPcOff").max = Math.max(0, doc.len - 1); $("#lPcOff").value = l.pc.off; $("#oLPcOff").textContent = `f ${l.pc.off + 1}`;
   $("#lPcSp").value = String(l.pc.sp); if ($("#lPcSp").value !== String(l.pc.sp)) $("#lPcSp").value = "1";
   $("#lPcLoop").classList.toggle("on", l.pc.loop); $("#lPcLoop").textContent = l.pc.loop ? "En bucle ✓" : "Una vez (se queda al final)";
@@ -9422,6 +9615,14 @@ function actx() {
   return ac;
 }
 function wake() { const A = actx(); if (A && A.state !== "running") A.resume().catch(() => {}); return A; }
+// un contexto nuevo en vez del que pudo quedar trabado; el siguiente wake() (en un toque) lo crea y lo arranca
+let acT0 = -1, acW0 = 0, acBad = false, acHid = false;
+function acReset() {
+  if (!ac || playing || rec || noteRec || noteBusy || xJob) return false;
+  audioStop(); const old = ac; ac = null; master = null; try { old.close().catch(() => {}); } catch (e) {}
+  tr("audio", "contexto-nuevo"); return true;
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) acHid = !!ac; else if (acHid) { acHid = false; acReset(); } });
 const decode = (A, buf) => new Promise((res, rej) => A.decodeAudioData(buf, res, rej));
 // loudest sample per 1/100 s, for the waveform
 function peaksOf(b) {
@@ -9453,6 +9654,13 @@ function fitLen(endSec) {
   const need = Math.ceil(endSec * doc.fps - 1e-6);
   if (need <= doc.len) return false;
   doc.len = Math.min(Math.ceil(need / doc.fps) * doc.fps, 30 * 600); syncAnim(); return true;
+}
+// una pista de audio nueva y vacía, elegida (v54)
+function addTrack() {
+  const prev = snap(), n = doc.tracks.length + 1, t = { id: uid(), name: `Audio ${n}`, mute: false, v: 1, clips: [] };
+  doc.tracks.push(t); actTrack = t.id; selClip = null; pushUndo(prev); dirty = true; save(); buildLayers(); tr("audio", "pista-nueva");
+  toast(tx(`Pista «${t.name}» lista: lo que grabes o importes entra aquí`));
+  return t;
 }
 // the active track if the span is free there, else the first free track, else a new track
 function trackFor(t0, t1) {
@@ -9868,12 +10076,13 @@ async function viewItem(p, it) {
 }
 // pantalla de rig: el lápiz y el ratón editan los huesos; los dedos también, salvo con «Solo el Pencil» (entonces mueven la vista)
 const rigTakes = e => rigOn && !viewing && (e.pointerType !== "touch" || !S.penOnly);
-cv.addEventListener("pointerdown", e => { if (!rigTakes(e)) return; e.preventDefault(); e.stopImmediatePropagation(); try { cv.setPointerCapture(e.pointerId); } catch (err) {} const [x, y] = toWorld(e.clientX, e.clientY); rigDown(x, y); }, true);
-cv.addEventListener("pointermove", e => { if (!rigTakes(e) || !rigDrag) return; e.preventDefault(); e.stopImmediatePropagation(); const [x, y] = toWorld(e.clientX, e.clientY); rigMove(x, y); }, true);
+cv.addEventListener("pointerdown", e => { if (!rigTakes(e)) return; e.preventDefault(); e.stopImmediatePropagation(); try { cv.setPointerCapture(e.pointerId); } catch (err) {} const [x, y] = toWorld(e.clientX, e.clientY); rigDown(x, y, e); }, true);
+cv.addEventListener("pointermove", e => { if (!rigTakes(e) || !rigDrag) return; e.preventDefault(); e.stopImmediatePropagation(); const [x, y] = toWorld(e.clientX, e.clientY); rigMove(x, y, e); }, true);
 for (const t of ["pointerup", "pointercancel"]) cv.addEventListener(t, e => { if (!rigTakes(e) || !rigDrag) return; e.preventDefault(); e.stopImmediatePropagation(); rigUp(); }, true);
 $("#addRig").addEventListener("click", () => { closePops(); rigSet(!rigOn); if (rigOn && !doc.rig) toast("Rig: dibuja los huesos sobre el personaje"); });
 $$("#rigBar [data-rg]").forEach(b => b.addEventListener("click", () => rigToolSet(b.dataset.rg)));
 // Pieza | Doblar: con «Doblar» y una capa de dibujo elegida, la capa se dobla con todos los huesos
+$$("#rigBar [data-rgi]").forEach(b => b.addEventListener("click", () => { rigInfM = b.dataset.rgi; rigToolSet("inf"); }));
 $$("#rigBar [data-rgb]").forEach(b => b.addEventListener("click", () => {
   rigBindM = b.dataset.rgb; rigToolSet("bind");
   const l = curLayer(), R = doc.rig;
@@ -9883,17 +10092,32 @@ $$("#rigBar [data-rgb]").forEach(b => b.addEventListener("click", () => {
   }
 }));
 $("#rgRest").addEventListener("click", () => { if (rigTry) { rigTry.D = {}; rigTryUpd(); } });
+$("#rgPose").addEventListener("click", () => {
+  const R = doc.rig, D = rigTry && rigPoseClone(rigTry.D);
+  if (!R || !D || !Object.keys(D).length) return toast("Prueba una pose primero: en «Probar», arrastra los huesos");
+  const P = R.poses || [], v = prompt(tx("Nombre de la pose"), tx(`Pose ${P.length + 1}`)); if (v == null || !v.trim()) return;
+  const prev = snap(); R.poses = [...P, { id: uid(), name: v.trim().slice(0, 40), D }].slice(-64); pushUndo(prev); dirty = true; save(); tr("rig", "guardar-pose");
+  toast(tx(`Pose «${v.trim().slice(0, 40)}» guardada`)); if ($("#pRig").classList.contains("open")) rigList();
+});
 $("#rgList").addEventListener("click", () => { togglePop("#pRig"); rigList(); });
 $("#rgDone").addEventListener("click", () => rigSet(false));
 let rgSoftPrev = null;
 $("#rigList").addEventListener("input", e => {
   const el = e.target, R = doc.rig; if (!R) return;
   if (el.id === "rgInf") { rigInf = el.checked; tr("rig", "influencia " + (rigInf ? 1 : 0)); return req(); }
+  if (el.dataset.rghose && R.bind[el.dataset.rghose]) { const prev = snap(), v = { ...R.bind[el.dataset.rghose] }; if (el.checked) v.hose = true; else delete v.hose; R.bind[el.dataset.rghose] = v; pushUndo(prev); dirty = true; req(); save(); tr("rig", "manguera:" + (el.checked ? 1 : 0)); return rigList(); }
   const id = el.dataset.rgsoft; if (!id || !R.bind[id]) return; if (!rgSoftPrev) rgSoftPrev = snap();
   R.bind[id] = { ...R.bind[id], soft: +el.value }; el.nextElementSibling.textContent = el.value; dirty = true; req();
 });
 $("#rigList").addEventListener("change", e => { if (e.target.dataset.rgsoft && rgSoftPrev) { pushUndo(rgSoftPrev); rgSoftPrev = null; save(); tr("rig", "suavidad"); } });
 $("#rigList").addEventListener("click", e => {
+  const pa = e.target.closest("[data-rpa],[data-rpr],[data-rpd]"), PS = doc.rig && doc.rig.poses || [], pq = pa && PS.find(q => q.id === (pa.dataset.rpa || pa.dataset.rpr || pa.dataset.rpd));
+  if (pq) {
+    if (pa.dataset.rpa) { rigToolSet("try"); rigTry = { d: doc, D: JSON.parse(JSON.stringify(pq.D)), m: new Map() }; rigTryUpd(); tr("rig", "aplicar-pose"); return; }
+    if (pa.dataset.rpr) { const v = prompt(tx("Nombre de la pose"), pq.name); if (v == null || !v.trim()) return; const prev = snap(); doc.rig.poses = PS.map(q => q === pq ? { ...q, name: v.trim().slice(0, 40) } : q); pushUndo(prev); dirty = true; save(); return rigList(); }
+    const prev = snap(); doc.rig.poses = PS.filter(q => q !== pq); if (!doc.rig.poses.length) delete doc.rig.poses; pushUndo(prev); dirty = true; save(); toast("Pose borrada · puedes deshacer"); return rigList();
+  }
+  const xi = e.target.closest("[data-rginf]"); if (xi && doc.rig && doc.rig.bind[xi.dataset.rginf]) { const prev = snap(), v = { ...doc.rig.bind[xi.dataset.rginf] }; delete v.inf; doc.rig.bind[xi.dataset.rginf] = v; pushUndo(prev); dirty = true; req(); save(); if (rigTry) rigTryUpd(); toast("Influencia borrada · puedes deshacer"); return rigList(); }
   const x = e.target.closest("[data-rgx]"); if (x && doc.rig) { const prev = snap(); delete doc.rig.bind[x.dataset.rgx]; pushUndo(prev); dirty = true; req(); save(); rigList(); return; }
   const d = e.target.closest("[data-rgd]"); if (d) return rigDel(d.dataset.rgd);
   const o = e.target.closest("[data-rgs],[data-rgc],[data-rgf]");
@@ -9913,6 +10137,13 @@ $("#rigList").addEventListener("click", e => {
 cv.addEventListener("pointerdown", e => { if (!viewing) return; e.preventDefault(); e.stopImmediatePropagation(); syncMtr(true); togglePlay(); }, true);
 for (const t of ["pointermove", "pointerup", "pointercancel", "wheel"]) cv.addEventListener(t, e => { if (viewing) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true, passive: false });
 $("#vBack").addEventListener("click", () => goHome());
+$("#lPcPoses").addEventListener("click", e => {
+  const b = e.target.closest("[data-ppose]"), l = curLayer(); if (!b || !l || !l.pc) return;
+  const ed = subDocs.get(l.pc.src), P = ed && ed.rig && (ed.rig.poses || []).find(q => q.id === b.dataset.ppose); if (!P) return;
+  if (!doc.layers.some(q => q.nul && q.nul.rig === l.id)) return toast("Este personaje no tiene controles en la escena: ponles controles en su rig");
+  const prev = snap(), miss = rigPosePut(l, P.D); pushUndo(prev); dirty = true; req(); save(); if (typeof buildTL === "function") buildTL(); drawTL(); tr("rig", "poner-pose");
+  toast(tx(`Pose «${P.name}» puesta en el fotograma ${doc.frame + 1}`) + (miss ? " · " + tx(`${miss} huesos de la pose no tienen control en la escena`) : ""));
+});
 addEventListener("resize", () => { if (viewing) requestAnimationFrame(fitView); });
 async function openItem(p, it, look) {
   const D = await idb.get("docs", it.id).catch(() => null);
