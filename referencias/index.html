@@ -27,12 +27,49 @@
     background: var(--accent); border: 2px solid #fff; box-sizing: border-box; display: none; }
   .handle::after { content: ""; position: absolute; inset: -16px; }
   .item.sel .handle { display: block; }
+  /* 3D models: the card shows a rendered view; in camera mode the live WebGL canvas covers it */
+  /* A model floats on the board: transparent picture, no card shadow; selection is a dashed outline */
+  .item.model { box-shadow: none; }
+  .item.model.sel, .item.cam { outline: 1.5px dashed var(--accent); }
+  .item canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .item.cam .handle { display: none; }
+  .item.cam img { visibility: hidden; }
+  /* Edge handles of a model's viewer: crop or widen the frame without scaling the model */
+  .edge { position: absolute; z-index: 2; display: none; background: var(--accent); border: 2px solid #fff; box-sizing: border-box; border-radius: 6px; }
+  .edge::after { content: ""; position: absolute; inset: -14px; }
+  .edge[data-side="l"], .edge[data-side="r"] { width: 10px; height: 36px; top: calc(50% - 18px); }
+  .edge[data-side="t"], .edge[data-side="b"] { height: 10px; width: 36px; left: calc(50% - 18px); }
+  .edge[data-side="l"] { left: -6px; } .edge[data-side="r"] { right: -6px; }
+  .edge[data-side="t"] { top: -6px; } .edge[data-side="b"] { bottom: -6px; }
+  .item.model.sel .edge, .item.cam .edge { display: block; }
+  .item canvas { z-index: 1; }   /* the live canvas is transparent: the old picture must not show through */
+  /* Light panel at the right edge, so it does not cover the model in the middle of the screen */
+  #lightPanel { position: fixed; z-index: 10000; right: calc(env(safe-area-inset-right) + 12px); top: 50%; transform: translateY(-50%);
+    width: min(340px, calc(100vw - 24px)); box-sizing: border-box;
+    border-radius: 18px; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  #lightPanel[hidden] { display: none; }
+  .presets { display: flex; flex-wrap: wrap; gap: 5px; padding-bottom: 4px; }
+  .presets .pill { padding: 5px 10px; font-size: 13px; }
+  .presets .pill.on { background: var(--accent); color: #fff; }
+  .lrow { display: grid; grid-template-columns: 78px 1fr 54px; align-items: center; gap: 8px; color: var(--muted); }
+  .lrow input { width: 100%; accent-color: var(--accent); }
+  .lrow[hidden] { display: none; }
+  .plabel { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+  .lrow b { color: var(--fg); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  #lTemp { accent-color: #fff; }
+  .seg { grid-column: 2 / 4; display: flex; background: rgba(127,127,127,.2); border-radius: 999px; padding: 2px; }
+  .seg button { flex: 1; appearance: none; border: 0; background: none; border-radius: 999px; padding: 5px 0; cursor: pointer; font-size: 13px; }
+  .seg button.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .slider { display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 13px; color: var(--muted); flex: none; }
+  .slider svg.i { width: 20px; height: 20px; }
+  .slider input { width: 110px; accent-color: var(--accent); }
+  .slider b { color: var(--fg); font-weight: 600; min-width: 50px; font-variant-numeric: tabular-nums; }
   .glass { background: var(--bar); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 2px 14px rgba(0,0,0,.28); }
   .bar { position: fixed; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
     padding: 5px 8px; border-radius: 999px; z-index: 10000; max-width: calc(100vw - 24px); box-sizing: border-box; }
   .bar[hidden] { display: none; }
   #top { top: calc(env(safe-area-inset-top) + 10px); }
-  #sel { bottom: calc(env(safe-area-inset-bottom) + 16px); }
+  #sel, #cam { bottom: calc(env(safe-area-inset-bottom) + 16px); }
   .bar button, .icon-btn { appearance: none; -webkit-appearance: none; border: 0; background: none;
     width: 46px; height: 40px; border-radius: 20px; display: grid; place-items: center; padding: 0; cursor: pointer; flex: none; }
   .bar button:active, .icon-btn:active { background: rgba(127,127,127,.25); }
@@ -60,6 +97,16 @@
   .thumb .x { display: none; position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%;
     background: #ff453a; color: #fff; font-weight: 700; line-height: 26px; text-align: center; font-size: 15px; }
   #tray.editing .thumb .x { display: block; }
+  .thumb.model::before { content: "3D"; position: absolute; left: 5px; bottom: 5px; padding: 1px 5px; border-radius: 6px;
+    background: rgba(0,0,0,.55); color: #fff; font-size: 11px; font-weight: 700; }
+  .traysec { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; padding: 6px 2px 2px;
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .traysec a { margin-left: auto; color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 12px; }
+  .thumb.lib .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 5px 4px; font-size: 11px; font-weight: 600;
+    color: #fff; text-align: right; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+  #tray.editing .thumb.lib .x { display: none; }
+  .thumb.lib::before { bottom: auto; top: 5px; }   /* "3D" badge up top, so the name has the bottom */
+  .thumb.lib .name { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 18px; }
   .trayempty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 30px 12px; line-height: 1.4; }
   .ghost { position: fixed; left: 0; top: 0; width: 120px; pointer-events: none; z-index: 10002; opacity: .9;
     border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
@@ -98,7 +145,7 @@
   <div>
     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
     <h2>Tablero vacío</h2>
-    <p>Abre la bandeja (botón de la izquierda arriba), agrega fotos del carrete y arrástralas aquí. También puedes arrastrar desde la app Fotos o pegar una imagen copiada.</p>
+    <p>Abre la bandeja (botón de la izquierda arriba), agrega fotos del carrete o modelos 3D (.glb, .gltf, .obj) y arrástralos aquí. También puedes arrastrar desde la app Fotos o pegar una imagen copiada.</p>
   </div>
 </div>
 <div id="drop"></div>
@@ -118,6 +165,7 @@
   <div class="trayhead">
     <h3>Bandeja</h3>
     <button class="pill" id="trayEdit">Editar</button>
+    <button class="pill" id="trayAdd3d">+ 3D</button>
     <button class="pill primary" id="trayAdd">+ Fotos</button>
   </div>
   <div class="grid" id="trayGrid"></div>
@@ -133,6 +181,7 @@
 </div>
 
 <div class="bar glass" id="sel" hidden>
+  <button id="camBtn" aria-label="Cámara" title="Mover la cámara del modelo"><svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></button>
   <button id="front" aria-label="Al frente" title="Al frente"><svg class="i" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></button>
   <button id="rotate" aria-label="Girar" title="Girar 90°"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg></button>
   <button id="flip" aria-label="Espejo" title="Espejo"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M12 2v2M12 8v2M12 14v2M12 20v2"/></svg></button>
@@ -141,7 +190,35 @@
   <button id="delete" class="danger" aria-label="Quitar del tablero" title="Quitar del tablero"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
 </div>
 
+<div class="bar glass" id="cam" hidden>
+  <button id="camReset" aria-label="Vista inicial" title="Vista inicial"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <div class="sep"></div>
+  <label class="slider" title="Lente (cambia la perspectiva manteniendo el tamaño del modelo)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><input type="range" id="lens" min="0" max="100" step="0.5"><b id="lensVal">50 mm</b></label>
+  <button id="lightBtn" aria-label="Luz" title="Luz y sombras"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <div class="sep"></div>
+  <button id="camShot" aria-label="Guardar vista" title="Guardar esta vista como foto en la bandeja"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  <button id="camDone" class="on" aria-label="Listo" title="Listo"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
+</div>
+
+<div id="lightPanel" class="glass" hidden>
+  <div class="plabel">Luz</div>
+  <div class="presets" id="lightPresets"></div>
+  <label class="lrow" title="Desde dónde llega la luz principal, alrededor del modelo"><span>Dirección</span><input type="range" id="lAz" min="0" max="360" step="1"><b id="lAzV"></b></label>
+  <label class="lrow" title="Altura de la luz principal: negativa es desde abajo"><span>Altura</span><input type="range" id="lEl" min="-60" max="90" step="1"><b id="lElV"></b></label>
+  <label class="lrow" title="Fuerza de la luz principal"><span>Intensidad</span><input type="range" id="lK" min="0" max="5" step="0.05"><b id="lKV"></b></label>
+  <label class="lrow" title="Luz ambiente que rellena las sombras"><span>Relleno</span><input type="range" id="lAmb" min="0" max="1.5" step="0.01"><b id="lAmbV"></b></label>
+  <label class="lrow" title="Luz desde detrás del modelo que marca el borde"><span>Contraluz</span><input type="range" id="lRim" min="0" max="5" step="0.05"><b id="lRimV"></b></label>
+  <label class="lrow" title="Temperatura de color de la luz principal"><span>Color</span><input type="range" id="lTemp" min="2000" max="10000" step="100"><b id="lTempV"></b></label>
+  <div class="plabel">Material</div>
+  <div class="presets" id="lMat" title="Material del modelo"></div>
+  <label class="lrow" id="lColorRow" title="Color del material"><span>Color mat.</span><input type="color" id="lColor"><b></b></label>
+  <label class="lrow" id="lCutRow" title="Dónde se corta la luz de la sombra en el estudio de valores"><span>Corte</span><input type="range" id="lCut" min="0.05" max="0.9" step="0.01"><b id="lCutV"></b></label>
+  <div class="lrow"><span>Sombras</span><div class="seg" id="lSh"><button data-v="0">No</button><button data-v="1">Duras</button><button data-v="2">Suaves</button></div></div>
+</div>
+
 <input type="file" id="file" accept="image/*" multiple hidden>
+<!-- No accept filter: iOS greys out .glb/.obj files when one is set. The extension is checked on import. -->
+<input type="file" id="file3d" multiple hidden>
 
 <script>
 "use strict";
@@ -152,9 +229,12 @@ const MIN_S = 0.05, MAX_S = 8, MAX_SIDE = 2400, THUMB_SIDE = 360;
 // Storage layout (IndexedDB, store "kv"):
 //   index          { boards: [{id, name}], current, light }
 //   board:<id>     { items, cam, locked, tray }
-//   img:<imgId>    full image blob      thumb:<imgId>  small blob for the tray
+//   img:<imgId>    full image blob      thumb:<imgId>  small blob for the tray (photos and models)
+//   model:<id>     { blob, ext, name }  a 3D model file (.glb, .gltf, .obj)
+//   snap:<itemId>  the rendered view a model card shows, from its saved camera
 // Board item: { id, img, x, y (centre, world units), w, a (h/w), r (deg), f (mirror), g (grayscale) }
-// Tray entry: { id: imgId, a }
+//   3D model item: same, but { type: "model", model: <id>, cam: { p, t, fov } | null, light (deg) } instead of img
+// Tray entry: { id: imgId, a }   or for a model { id, a, kind: "model", ext }
 let IDX = { boards: [], current: null, light: false };
 let B = freshBoard();
 let sel = null;
@@ -193,6 +273,37 @@ async function saveNow() {
 
 // ---------- Helpers ----------
 const findItem = id => B.items.find(i => i.id === id);
+const srcOf = i => i.type === "model" ? i.model : i.img;   // the tray entry an item came from
+// Models that come with the app, served from referencias/modelos/ (see CREDITOS.md there). They show in
+// every board's tray and are cached on the device the first time one is used.
+const LIBRARY = [
+  ["craneo", "Cráneo", "glb", "Vladimir Petkovic (Khronos), CC0"],
+  ["cabeza-masculina", "Cabeza masculina", "glb", "Lee Perry-Smith, CC BY 3.0"],
+  ["maniqui", "Maniquí", "obj", "Referencias, CC0"],
+  ["bodegon", "Bodegón", "gltf", "Referencias, CC0"],
+  ["nudo", "Nudo", "glb", "Referencias, CC0"],
+].map(([k, name, ext, credit]) => ({ id: "lib:" + k, kind: "model", a: 1, ext, name, credit,
+  file: `modelos/${k}.${ext}`, thumb: `modelos/${k}.png` }));
+const isLib = id => typeof id === "string" && id.startsWith("lib:");
+const trayEntry = id => LIBRARY.find(t => t.id === id) || B.tray.find(t => t.id === id);
+// A model card's viewer is a window onto a larger reference frame (W × H board units) whose vertical
+// field of view is the camera's fov; ox, oy shift the window from that frame's centre. Without vw the
+// window is the whole frame. Moving an edge changes the window only, so the model keeps its size and place.
+const viewOf = it => it.vw ? { ...it.vw } : { W: it.w, H: it.w * it.a, ox: 0, oy: 0 };
+function reshape(g, dx, dy) {
+  const it = findItem(g.id); if (!it) return;
+  const r = (it.r || 0) * Math.PI / 180, cos = Math.cos(r), sin = Math.sin(r);
+  const lx = dx * cos + dy * sin, ly = -dx * sin + dy * cos;   // the drag in the card's own axes
+  const min = 40 / B.cam.s;
+  let w = g.w0, h = g.h0, sx = 0, sy = 0;   // new size, and how far the card's centre moves (own axes)
+  if (g.side === "r") { w = Math.max(min, g.w0 + lx); sx = (w - g.w0) / 2; }
+  if (g.side === "l") { w = Math.max(min, g.w0 - lx); sx = -(w - g.w0) / 2; }
+  if (g.side === "b") { h = Math.max(min, g.h0 + ly); sy = (h - g.h0) / 2; }
+  if (g.side === "t") { h = Math.max(min, g.h0 - ly); sy = -(h - g.h0) / 2; }
+  it.w = w; it.a = h / w;
+  it.x = g.x0 + sx * cos - sy * sin; it.y = g.y0 + sx * sin + sy * cos;
+  it.vw = { ...g.vw0, ox: g.vw0.ox + (it.f ? -sx : sx), oy: g.vw0.oy + sy };   // a mirrored card shows the view flipped
+}
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const toScreen = it => ({ x: it.x * B.cam.s + B.cam.x, y: it.y * B.cam.s + B.cam.y });
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -222,7 +333,14 @@ function nodeFor(it) {
     const h = document.createElement("div"); h.className = "handle";
     n.append(img, h);
     nodes.set(it.id, n); board.appendChild(n);
-    blobURL("img:" + it.img).then(u => { if (u) img.src = u; });
+    if (it.type === "model") {
+      n.classList.add("model");
+      for (const side of "lrtb") { const e = document.createElement("div"); e.className = "edge"; e.dataset.side = side; n.appendChild(e); }
+      // The saved view once the camera has been moved, else the default view from the tray.
+      blobURL("snap:" + it.id).then(u => u || (isLib(it.model) ? LIBRARY.find(l => l.id === it.model)?.thumb : blobURL("thumb:" + it.model)))
+        .then(u => { if (u) img.src = u; });
+      if (it.sv !== SNAP_V) refreshSnap(it);   // cards from before transparent views: render them again
+    } else blobURL("img:" + it.img).then(u => { if (u) img.src = u; });
   }
   return n;
 }
@@ -234,8 +352,8 @@ function draw() {
   let sp = 40 * s; while (sp < 18) sp *= 4;
   board.style.backgroundSize = `${sp}px ${sp}px`;
   board.style.backgroundPosition = `${x - sp / 2}px ${y - sp / 2}px`;
-  const live = new Set(B.items.map(i => i.id));
-  for (const [id, n] of nodes) if (!live.has(id)) { n.remove(); nodes.delete(id); }
+  const onBoard = new Set(B.items.map(i => i.id));
+  for (const [id, n] of nodes) if (!onBoard.has(id)) { n.remove(); nodes.delete(id); }
   B.items.forEach((it, i) => {
     const n = nodeFor(it);
     const w = it.w * s, h = w * it.a;
@@ -244,13 +362,18 @@ function draw() {
     n.style.transform = it.r ? `rotate(${it.r}deg)` : "";
     n.style.zIndex = i + 1;
     n.classList.toggle("sel", sel === it.id && !B.locked);
-    const img = n.firstChild;
-    img.style.transform = it.f ? "scaleX(-1)" : "";
-    img.style.filter = it.g ? "grayscale(1)" : "";
+    n.classList.toggle("cam", live?.it === it);
+    for (const el of n.querySelectorAll("img, canvas")) {
+      el.style.transform = it.f ? "scaleX(-1)" : "";
+      el.style.filter = it.g ? "grayscale(1)" : "";
+    }
   });
+  if (live) sizeLive();
   const cur = findItem(sel);
   $("#hint").hidden = B.items.length > 0;
-  $("#sel").hidden = !cur || B.locked;
+  $("#sel").hidden = !cur || B.locked || !!live;
+  $("#cam").hidden = !live;
+  $("#camBtn").hidden = cur?.type !== "model";
   $("#lock").classList.toggle("on", B.locked);
   $("#shackle").setAttribute("d", B.locked ? "M7 11V7a5 5 0 0 1 10 0v4" : "M7 11V7a5 5 0 0 1 9.9-1");
   $("#gray").classList.toggle("on", !!cur?.g);
@@ -267,15 +390,30 @@ function draw() {
 // ---------- Tray ----------
 function renderTray() {
   grid.textContent = "";
+  const used = new Set(B.items.map(srcOf));
+  const sec = (text, link) => {
+    const h = document.createElement("div"); h.className = "traysec"; h.textContent = text;
+    if (link) { const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.textContent = "Créditos"; h.appendChild(a); }
+    grid.appendChild(h);
+  };
+  // The included models: in every board, always there, never removed.
+  sec("Modelos incluidos", "modelos/CREDITOS.md");
+  for (const t of LIBRARY) {
+    const d = document.createElement("div");
+    d.className = "thumb model lib" + (used.has(t.id) ? " used" : ""); d.dataset.id = t.id; d.title = t.credit;
+    const img = document.createElement("img"); img.draggable = false; img.alt = ""; img.src = t.thumb;
+    const n = document.createElement("div"); n.className = "name"; n.textContent = t.name;
+    d.append(img, n); grid.appendChild(d);
+  }
+  sec("Tus archivos");
   if (!B.tray.length) {
     const e = document.createElement("div"); e.className = "trayempty";
-    e.textContent = "Toca «+ Fotos» y elige todas las imágenes del carrete que quieras tener a mano para este tablero.";
+    e.textContent = "Toca «+ Fotos» o «+ 3D» y elige lo que quieras tener a mano para este tablero.";
     grid.appendChild(e); return;
   }
-  const used = new Set(B.items.map(i => i.img));
   for (const t of B.tray) {
     const d = document.createElement("div");
-    d.className = "thumb" + (used.has(t.id) ? " used" : ""); d.dataset.id = t.id;
+    d.className = "thumb" + (used.has(t.id) ? " used" : "") + (t.kind === "model" ? " model" : ""); d.dataset.id = t.id;
     const img = document.createElement("img"); img.draggable = false; img.alt = "";
     const x = document.createElement("div"); x.className = "x"; x.textContent = "×";
     d.append(img, x); grid.appendChild(d);
@@ -289,6 +427,7 @@ $("#trayEdit").onclick = () => {
   $("#trayEdit").textContent = on ? "Listo" : "Editar";
 };
 $("#trayAdd").onclick = () => { pickTarget = "tray"; $("#file").click(); };
+$("#trayAdd3d").onclick = () => $("#file3d").click();
 
 // Drag a thumbnail out of the tray onto the canvas (horizontal swipe starts the drag,
 // vertical swipe scrolls the tray). A tap places it in the middle of the visible canvas.
@@ -316,7 +455,7 @@ window.addEventListener("pointermove", e => {
 });
 window.addEventListener("pointerup", e => {
   if (!td || e.pointerId !== td.pid) return;
-  const t = B.tray.find(t => t.id === td.id);
+  const t = trayEntry(td.id);
   if (td.ghost) {
     td.ghost.remove();
     if (t && e.clientX > trayRight()) placeImage(t, e.clientX, e.clientY);
@@ -329,15 +468,24 @@ window.addEventListener("pointercancel", e => { if (td && e.pointerId === td.pid
 
 function placeImage(t, sx, sy) {
   const s = B.cam.s;
-  const it = { id: newId(), img: t.id, x: (sx - B.cam.x) / s, y: (sy - B.cam.y) / s,
+  const it = { id: newId(), x: (sx - B.cam.x) / s, y: (sy - B.cam.y) / s,
     w: Math.min(420, innerWidth * 0.35) / s, a: t.a, r: 0, f: false, g: false };
+  if (t.kind === "model") Object.assign(it, { type: "model", model: t.id, cam: null, light: { ...DEF_L } });
+  else it.img = t.id;
+  exitCam();
   B.items.push(it); sel = it.id;
+  if (it.type === "model") refreshSnap(it);
   save(); render(); if (!trayEl.hidden) renderTray();
 }
-async function gcImage(imgId) {
-  if (B.tray.some(t => t.id === imgId) || B.items.some(i => i.img === imgId)) return;
-  forgetURL("img:" + imgId); forgetURL("thumb:" + imgId);
-  await dbDel("img:" + imgId).catch(() => {}); await dbDel("thumb:" + imgId).catch(() => {});
+// Deletes a picture or model once neither the tray nor the board uses it.
+async function gcImage(id) {
+  if (isLib(id) || B.tray.some(t => t.id === id) || B.items.some(i => srcOf(i) === id)) return;
+  forgetURL("img:" + id); forgetURL("thumb:" + id); models.delete(id);
+  for (const k of ["img:", "thumb:", "model:"]) await dbDel(k + id).catch(() => {});
+}
+async function dropSnap(it) {
+  if (it.type !== "model") return;
+  forgetURL("snap:" + it.id); await dbDel("snap:" + it.id).catch(() => {});
 }
 function removeFromTray(imgId) {
   B.tray = B.tray.filter(t => t.id !== imgId);
@@ -360,6 +508,10 @@ function startPan(p) { gest = { type: "pan", cx: B.cam.x, cy: B.cam.y, px: p.x, 
 board.addEventListener("pointerdown", e => {
   if (e.button > 0) return;
   $("#boards").hidden = true;
+  // Touches on the live 3D canvas never reach the board, so this is a touch outside it
+  // (except on the viewer's own edge handles, which reshape it while orbiting).
+  const onEdge = e.target.classList.contains("edge");
+  if (!(onEdge && live && e.target.closest(".item")?.dataset.id === live.it.id)) exitCam();
   try { board.setPointerCapture(e.pointerId); } catch {}
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 2) { startPinch(); return; }
@@ -367,10 +519,17 @@ board.addEventListener("pointerdown", e => {
   const el = e.target.closest(".item"), id = el?.dataset.id;
   if (id && !B.locked && e.target.classList.contains("handle")) {
     const it = findItem(id), c = toScreen(it);
-    gest = { type: "resize", id, w0: it.w, d0: Math.max(1, Math.hypot(e.clientX - c.x, e.clientY - c.y)), px: e.clientX, py: e.clientY, moved: true };
+    gest = { type: "resize", id, w0: it.w, vw0: it.type === "model" ? viewOf(it) : null,
+      d0: Math.max(1, Math.hypot(e.clientX - c.x, e.clientY - c.y)), px: e.clientX, py: e.clientY, moved: true };
+  } else if (id && !B.locked && onEdge) {
+    const it = findItem(id);
+    sel = id;
+    gest = { type: "edge", id, side: e.target.dataset.side, x0: it.x, y0: it.y, w0: it.w, h0: it.w * it.a,
+      vw0: viewOf(it), px: e.clientX, py: e.clientY, moved: true };
+    enterCam(id);   // reshaping happens on the live view, so the model visibly stays where it is
   } else if (id && !B.locked) {
     const it = findItem(id);
-    gest = { type: "move", id, x0: it.x, y0: it.y, px: e.clientX, py: e.clientY, moved: false };
+    gest = { type: "move", id, x0: it.x, y0: it.y, px: e.clientX, py: e.clientY, moved: false, was: sel === id };
   } else {
     gest = { type: "pan", cx: B.cam.x, cy: B.cam.y, px: e.clientX, py: e.clientY, moved: false };
   }
@@ -395,7 +554,9 @@ board.addEventListener("pointermove", e => {
   else if (gest.type === "resize") {
     const it = findItem(gest.id), c = toScreen(it);
     it.w = Math.max(30 / B.cam.s, gest.w0 * Math.hypot(e.clientX - c.x, e.clientY - c.y) / gest.d0);
+    if (gest.vw0) { const k = it.w / gest.w0, v = gest.vw0; it.vw = { W: v.W * k, H: v.H * k, ox: v.ox * k, oy: v.oy * k }; }
   }
+  else if (gest.type === "edge") reshape(gest, dx / B.cam.s, dy / B.cam.s);
   render();
 });
 function endPointer(e) {
@@ -408,7 +569,11 @@ function endPointer(e) {
     save(); return;
   }
   if (ptrs.size > 0) return;
-  if (!gest.moved) sel = gest.type === "move" ? gest.id : null;
+  if (!gest.moved) {
+    sel = gest.type === "move" ? gest.id : null;
+    // A tap on a 3D model that was already selected goes into camera mode.
+    if (gest.was && findItem(gest.id)?.type === "model") enterCam(gest.id);
+  }
   gest = null;
   save(); render();
 }
@@ -445,8 +610,9 @@ function encode(img, maxSide, type, q) {
 // Stores a picture (full + thumbnail) and adds it to the top of this board's tray.
 async function importBlob(blob) {
   const img = await loadImage(blob);
-  const full = await encode(img, MAX_SIDE, blob.type === "image/png" ? "image/png" : "image/jpeg", 0.9);
-  const thumb = await encode(img, THUMB_SIDE, "image/jpeg", 0.8);
+  const type = blob.type === "image/png" ? "image/png" : "image/jpeg";   // PNG keeps transparency
+  const full = await encode(img, MAX_SIDE, type, 0.9);
+  const thumb = await encode(img, THUMB_SIDE, type, 0.8);
   const id = newId();
   await dbPut("img:" + id, full);
   await dbPut("thumb:" + id, thumb);
@@ -456,23 +622,32 @@ async function importBlob(blob) {
 }
 // Adds files to the tray; with a screen point, also places them on the canvas there.
 async function addFiles(files, at) {
-  let i = 0, failed = 0;
-  const list = [...files].filter(isImage);
-  if (list.length > 3) toast(`Agregando ${list.length} imágenes…`);
+  let i = 0, failed = [];
+  const all = [...files];
+  const list = all.filter(f => isImage(f) || isModel(f));
+  if (!list.length) return toast(all.length ? "Eso no es una imagen ni un modelo 3D (.glb, .gltf, .obj)" : "No hay nada que agregar");
+  const nModels = list.filter(isModel).length;
+  const noun = n => nModels === list.length ? (n === 1 ? "modelo 3D" : "modelos 3D")
+    : nModels ? (n === 1 ? "archivo" : "archivos") : (n === 1 ? "imagen" : "imágenes");
+  if (list.length > 3) toast(`Agregando ${list.length} ${noun(2)}…`);
+  else if (nModels) toast("Cargando 3D…");
   for (const f of list) {
     try {
-      const t = await importBlob(f);
+      const t = isModel(f) ? await importModel(f) : await importBlob(f);
       if (at) placeImage(t, at.x + i * 36, at.y + i * 36);
       i++;
-    } catch { failed++; }
+    } catch (e) { failed.push({ name: f.name, e }); }
   }
   save(); if (!trayEl.hidden) renderTray();
-  if (failed) toast(failed === 1 ? "No pude abrir una imagen" : `No pude abrir ${failed} imágenes`);
-  else if (!at && i) toast(i === 1 ? "1 imagen en la bandeja" : `${i} imágenes en la bandeja`);
+  if (failed.length === 1) toast(failed[0].e?.message === "gltf-external"
+    ? "Ese .gltf usa archivos aparte: expórtalo como .glb" : `No pude abrir «${failed[0].name || noun(1)}»`);
+  else if (failed.length) toast(`No pude abrir ${failed.length} ${noun(2)}`);
+  else if (!at && i) toast(`${i} ${noun(i)} en la bandeja`);
 }
 
 let pickTarget = "tray";
 $("#file").onchange = e => { addFiles(e.target.files, pickTarget === "canvas" ? visibleCenter() : null); e.target.value = ""; };
+$("#file3d").onchange = e => { addFiles(e.target.files, null); e.target.value = ""; };
 
 const dropEl = $("#drop");
 let dragDepth = 0;
@@ -482,7 +657,7 @@ window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth =
 window.addEventListener("drop", e => {
   e.preventDefault(); dragDepth = 0; dropEl.classList.remove("on");
   const files = [...(e.dataTransfer?.files || [])];
-  if (!files.length) return toast("Eso no era una imagen");
+  if (!files.length) return toast("Eso no era una imagen ni un modelo 3D");
   const onTray = e.clientX <= trayRight();
   addFiles(files, onTray ? null : { x: e.clientX, y: e.clientY });
 });
@@ -502,6 +677,397 @@ $("#paste").onclick = async () => {
   } catch { toast("No pude leer el portapapeles"); }
 };
 
+// ---------- 3D models ----------
+// three.js loads only when a model is first needed. One WebGL renderer serves every model: cards show a
+// rendered picture, and camera mode puts the renderer's canvas on top of the one card being orbited.
+// Models are normalised to a unit sphere at the origin, so saved cameras are in those units.
+// Views are transparent PNGs, so a model floats on the board; SNAP_V marks views made that way.
+const MODEL_EXT = /\.(glb|gltf|obj)$/i, DEF_MM = 50, SNAP_SIDE = 900, SHOT_SIDE = 2000, SNAP_V = 3;
+const isModel = f => MODEL_EXT.test(f.name || "");
+// Lighting of a model card. az: key light around the model (0 = its front), el: key light height,
+// k: key strength, amb: ambient fill, rim: back light behind the model as seen from the camera,
+// temp: key colour in kelvin, sh: shadows 0 none / 1 hard / 2 soft. Older cards stored only az, as a number.
+// mat: the material the model is shown in (see MATERIALS); color: tint of bronze and plastic; cut: values threshold.
+const DEF_L = { az: 45, el: 40, k: 1.8, amb: 0.45, rim: 0, temp: 5600, sh: 2, mat: "orig", color: null, cut: 0.4 };
+const MATERIALS = [   // [key, name, default colour]
+  ["orig", "Original"], ["clay", "Arcilla"], ["plaster", "Yeso"], ["marble", "Mármol"],
+  ["bronze", "Bronce", "#b07a43"], ["skin", "Piel"], ["plastic", "Plástico", "#d23c3c"], ["values", "Valores"],
+];
+const LIGHT_PRESETS = [
+  ["Estudio",   { az: 45, el: 40, k: 1.8, amb: 0.45, rim: 0, temp: 5600, sh: 2 }],
+  ["Rembrandt", { az: 50, el: 45, k: 2.6, amb: 0.12, rim: 0, temp: 4800, sh: 2 }],
+  ["Lateral",   { az: 90, el: 5, k: 3, amb: 0.06, rim: 0, temp: 5600, sh: 1 }],
+  ["Cenital",   { az: 0, el: 85, k: 2.6, amb: 0.15, rim: 0, temp: 5600, sh: 1 }],
+  ["Contraluz", { az: 180, el: 20, k: 2.5, amb: 0.2, rim: 2.5, temp: 6500, sh: 2 }],
+  ["Desde abajo", { az: 15, el: -45, k: 2.4, amb: 0.08, rim: 0, temp: 5600, sh: 1 }],
+  ["Atardecer", { az: 120, el: 12, k: 2.4, amb: 0.3, rim: 1.2, temp: 3000, sh: 2 }],
+  ["Plana",     { az: 0, el: 25, k: 0.5, amb: 1.2, rim: 0, temp: 5600, sh: 0 }],
+];
+function lightOf(it) {
+  const L = it.light && typeof it.light === "object" ? { ...DEF_L, ...it.light }
+    : { ...DEF_L, az: typeof it.light === "number" ? it.light : DEF_L.az };
+  if (L.clay) L.mat = "clay";   // the earlier Original / Arcilla switch
+  delete L.clay;
+  return L;
+}
+// Approximate RGB (0–1) of a black body at k kelvin.
+function kelvinRGB(k) {
+  const t = k / 100, c = v => Math.min(255, Math.max(0, v)) / 255;
+  const r = t <= 66 ? 255 : 329.7 * Math.pow(t - 60, -0.1332);
+  const g = t <= 66 ? 99.47 * Math.log(t) - 161.12 : 288.12 * Math.pow(t - 60, -0.0755);
+  const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04;
+  return [c(r), c(g), c(b)];
+}
+const mmToFov = mm => 2 * Math.atan(12 / mm) * 180 / Math.PI;          // vertical FOV of a full-frame lens
+const fovToMm = fov => 12 / Math.tan(fov * Math.PI / 360);
+const sliderToMm = v => 14 * Math.pow(200 / 14, v / 100);              // 14–200 mm, even steps by ratio
+const mmToSlider = mm => 100 * Math.log(mm / 14) / Math.log(200 / 14);
+const models = new Map();   // model id -> Promise<{ scene, root, light }>
+let G3 = null, live = null, MATS = null, notan = null;
+
+function three() {
+  G3 ||= import("./vendor/three3d.min.js").then(T => {
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = T.NeutralToneMapping;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
+    const pm = new T.PMREMGenerator(renderer);
+    const env = pm.fromScene(new T.RoomEnvironment(), 0.04).texture; pm.dispose();
+    const cv = renderer.domElement;
+    // Touches on the live canvas belong to the camera, not to the board underneath.
+    let down = null, lastTap = { t: 0, x: 0, y: 0 };
+    cv.addEventListener("pointerdown", e => { e.stopPropagation(); down = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
+    cv.addEventListener("wheel", e => e.stopPropagation(), { passive: false });
+    cv.addEventListener("pointerup", e => {   // double tap: orbit around the point tapped
+      const d = down; down = null;
+      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || e.timeStamp - d.t > 300) return;
+      if (e.timeStamp - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+        lastTap.t = 0; focusAt(e.clientX, e.clientY);
+      } else lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+    });
+    // Shared study materials. Marble and skin fake their soft translucency with sheen (real transmission
+    // would turn dark on the transparent background).
+    MATS = {
+      clay: new T.MeshStandardMaterial({ color: 0xbdbdbd, roughness: 0.75 }),
+      plaster: new T.MeshStandardMaterial({ color: 0xf3f0ea, roughness: 0.95 }),
+      marble: new T.MeshPhysicalMaterial({ color: 0xf1ece3, roughness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.25,
+        sheen: 0.6, sheenColor: 0xfff4e6, sheenRoughness: 0.5 }),
+      bronze: new T.MeshStandardMaterial({ color: 0xb07a43, metalness: 1, roughness: 0.35 }),
+      skin: new T.MeshPhysicalMaterial({ color: 0xd9a58a, roughness: 0.55, sheen: 0.7, sheenColor: 0xff8f73, sheenRoughness: 0.55,
+        specularIntensity: 0.4 }),
+      plastic: new T.MeshPhysicalMaterial({ color: 0xd23c3c, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    };
+    return { T, renderer, env };
+  }).catch(e => { G3 = null; throw e; });
+  return G3;
+}
+
+async function buildModel(blob, ext) {
+  const { T, env } = await three();
+  const buf = await blob.arrayBuffer();
+  let obj;
+  if (ext === "obj") {
+    obj = new T.OBJLoader().parse(new TextDecoder().decode(buf));
+    const mat = new T.MeshStandardMaterial({ color: 0xb4b4b4, roughness: 0.6 });
+    obj.traverse(o => { if (o.isMesh) o.material = mat; });
+  } else {
+    if (ext === "gltf") {   // a .gltf that points at separate .bin or texture files cannot be read alone
+      const j = JSON.parse(new TextDecoder().decode(buf));
+      if ([...(j.buffers || []), ...(j.images || [])].some(r => r.uri && !r.uri.startsWith("data:"))) throw new Error("gltf-external");
+    }
+    obj = (await new T.GLTFLoader().parseAsync(buf, "")).scene;
+  }
+  const sph = new T.Box3().setFromObject(obj).getBoundingSphere(new T.Sphere());
+  if (!(sph.radius > 0 && isFinite(sph.radius))) throw new Error("empty");
+  obj.position.sub(sph.center);
+  const root = new T.Group(); root.add(obj); root.scale.setScalar(1 / sph.radius);
+  obj.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    // Glass-like (transmission) materials render dark on a transparent background: show them as solid.
+    for (const mt of [o.material].flat()) if (mt.transmission > 0) { mt.transmission = 0; mt.thickness = 0; mt.needsUpdate = true; }
+    o.userData.mat = o.material;
+  });
+  const scene = new T.Scene(); scene.environment = env;
+  // Key light (casts shadows), rim light, and an invisible floor under the model that only shows shadows.
+  const key = new T.DirectionalLight(0xffffff, DEF_L.k), rim = new T.DirectionalLight(0xffffff, 0);
+  Object.assign(key.shadow.camera, { left: -2.2, right: 2.2, top: 2.2, bottom: -2.2, near: 0.1, far: 10 });
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+  const floor = new T.Mesh(new T.PlaneGeometry(8, 8), new T.ShadowMaterial({ opacity: 0.3 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+  floor.position.y = new T.Box3().setFromObject(root).min.y - 0.001;
+  scene.add(root, key, rim, floor);
+  return { scene, root, key, rim, floor };
+}
+function loadModel(mid) {
+  if (!models.has(mid)) models.set(mid, dbGet("model:" + mid).then(async rec => {
+    if (!rec && isLib(mid)) {   // an included model: fetch it from the site once, then keep it on the device
+      const l = LIBRARY.find(l => l.id === mid);
+      const r = await fetch(l.file);
+      if (!r.ok) throw new Error("fetch");
+      rec = { blob: await r.blob(), ext: l.ext, name: l.name };
+      dbPut("model:" + mid, rec).catch(() => {});
+    }
+    if (!rec) throw new Error("missing");
+    return buildModel(rec.blob, rec.ext);
+  }).catch(e => { models.delete(mid); throw e; }));
+  return models.get(mid);
+}
+
+// Default view: a three-quarter view from slightly above, through a 50 mm lens, framing the whole model.
+function defaultCam(aspect) {
+  const fov = mmToFov(DEF_MM), v = Math.tan(fov * Math.PI / 360);
+  const half = Math.atan(Math.min(v, v * aspect));
+  const d = 1.08 / Math.sin(half), dir = [0.55, 0.3, 1], k = d / Math.hypot(...dir);
+  return { p: dir.map(x => x * k), t: [0, 0, 0], fov };
+}
+// Points a camera's projection at an item's viewer window (see viewOf).
+function applyView(cam, it) {
+  const v = viewOf(it), w = it.w, h = it.w * it.a;
+  cam.aspect = v.W / v.H;
+  cam.setViewOffset(v.W, v.H, (v.W - w) / 2 + v.ox, (v.H - h) / 2 + v.oy, w, h);
+}
+function makeCamera(T, c, aspect) {
+  const cam = new T.PerspectiveCamera(c.fov, aspect, 0.005, 500);
+  cam.position.fromArray(c.p); cam.lookAt(new T.Vector3().fromArray(c.t));
+  return cam;
+}
+// Sets a model's lights from a lighting object (see DEF_L) for a given camera.
+function lightUp(m, L, cam) {
+  const az = L.az * Math.PI / 180, el = L.el * Math.PI / 180;
+  m.key.position.set(Math.cos(el) * Math.sin(az) * 3, Math.sin(el) * 3, Math.cos(el) * Math.cos(az) * 3);
+  m.key.intensity = L.k; m.key.color.setRGB(...kelvinRGB(L.temp));
+  m.key.castShadow = L.sh > 0; m.key.shadow.radius = L.sh === 2 ? 6 : 1; m.key.shadow.blurSamples = 16;
+  m.floor.visible = L.sh > 0;
+  // Values renders a clay model and then posterises it (see renderScene).
+  const key = L.mat === "values" ? "clay" : MATS[L.mat] ? L.mat : "orig";
+  const def = MATERIALS.find(x => x[0] === key)?.[2];
+  if (def) MATS[key].color.set(L.color || def);
+  if (m.mat !== key) {   // swap every mesh between its own material and a shared study one
+    m.mat = key;
+    m.root.traverse(o => { if (o.isMesh) o.material = key === "orig" ? o.userData.mat : MATS[key]; });
+  }
+  // The rim light sits behind the model, opposite the camera and a little above.
+  // (Horizontal only: from a high camera the full opposite direction would put the rim light under the model.)
+  const back = cam.position.clone().setY(0);
+  if (back.lengthSq() < 1e-6) back.set(0, 0, 1);
+  back.normalize().multiplyScalar(-3).setY(1.5);
+  m.rim.position.copy(back); m.rim.intensity = L.rim;
+  m.scene.environmentIntensity = L.amb;
+}
+// Renders a lit model to the canvas. For the values study it renders into a texture first and then
+// draws that in three flat tones (shadow, half tone, light), split at L.cut, like a notan sketch.
+function renderScene({ T, renderer }, m, cam, L) {
+  if (L.mat !== "values") return renderer.render(m.scene, cam);
+  if (!notan) {
+    const mat = new T.ShaderMaterial({
+      uniforms: { map: { value: null }, cut: { value: 0.4 } }, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+      vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: `uniform sampler2D map; uniform float cut; varying vec2 vUv;
+        void main() {
+          vec4 c = texture2D(map, vUv);
+          if (c.a < 0.004) discard;
+          float lum = dot(c.rgb / c.a, vec3(0.2126, 0.7152, 0.0722));
+          float v = clamp(lum * 2.2, 0.0, 1.0), hi = cut + (1.0 - cut) * 0.6;   // lit clay peaks near lum 0.5
+          float t = v < cut ? 0.22 : v < hi ? 0.56 : 0.93;
+          gl_FragColor = vec4(vec3(t) * c.a, c.a);
+        }`,
+    });
+    const scene = new T.Scene(); scene.add(new T.Mesh(new T.PlaneGeometry(2, 2), mat));
+    notan = { rt: new T.WebGLRenderTarget(1, 1, { samples: 4, type: T.HalfFloatType }), scene, mat,
+      cam: new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), size: new T.Vector2() };
+  }
+  renderer.getDrawingBufferSize(notan.size);
+  notan.rt.setSize(notan.size.x, notan.size.y);
+  renderer.setRenderTarget(notan.rt); renderer.clear(); renderer.render(m.scene, cam); renderer.setRenderTarget(null);
+  notan.mat.uniforms.map.value = notan.rt.texture; notan.mat.uniforms.cut.value = L.cut;
+  renderer.render(notan.scene, notan.cam);
+}
+// Renders a model from a saved camera (or the default one) into a transparent PNG of w × h pixels.
+async function renderShot(mid, c, L, w, h, it) {
+  const { T, renderer } = await three(), m = await loadModel(mid);
+  const v = it && viewOf(it), asp = v ? v.W / v.H : w / h;
+  const cam = makeCamera(T, c || defaultCam(asp), asp);
+  if (it) applyView(cam, it);
+  lightUp(m, L || DEF_L, cam);
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+  renderScene({ T, renderer }, m, cam, L || DEF_L);
+  const p = new Promise((res, rej) => renderer.domElement.toBlob(b => b ? res(b) : rej(new Error("encode")), "image/png"));
+  if (live) { live.w = 0; render(); }   // the live canvas gets its own size back on the next frame
+  return p;
+}
+// Stores a 3D file and adds it to the top of this board's tray, with a thumbnail of the default view.
+async function importModel(file) {
+  const ext = file.name.match(MODEL_EXT)[1].toLowerCase(), id = newId();
+  const blob = new Blob([await file.arrayBuffer()], { type: "application/octet-stream" });
+  const p = buildModel(blob, ext);
+  models.set(id, p);
+  try { await p; } catch (e) { models.delete(id); throw e; }
+  const thumb = await renderShot(id, null, DEF_L, THUMB_SIDE, THUMB_SIDE);
+  await dbPut("model:" + id, { blob, ext, name: file.name });
+  await dbPut("thumb:" + id, thumb);
+  const t = { id, a: 1, kind: "model", ext };
+  B.tray.unshift(t);
+  return t;
+}
+// Re-renders the picture a model card shows, from its saved camera.
+async function refreshSnap(it) {
+  const boardId = IDX.current;
+  try {
+    it.sv = SNAP_V;
+    const blob = await renderShot(it.model, it.cam, lightOf(it), SNAP_SIDE, Math.max(1, Math.round(SNAP_SIDE * it.a)), it);
+    if (IDX.current === boardId && !findItem(it.id)) return;   // removed meanwhile
+    await dbPut("snap:" + it.id, blob);
+    save();
+    forgetURL("snap:" + it.id);
+    const u = await blobURL("snap:" + it.id), img = nodes.get(it.id)?.firstChild;
+    if (u && img && IDX.current === boardId) img.src = u;
+  } catch { toast("No pude guardar la vista del modelo"); }
+}
+
+// Camera mode: one finger orbits, two fingers zoom and pan, double tap centres on a point.
+async function enterCam(id) {
+  const it = findItem(id);
+  if (!it || it.type !== "model" || live?.it === it) return;
+  exitCam();
+  let g, m;
+  if (!G3 || !models.has(it.model)) toast("Cargando 3D…");
+  try { [g, m] = await Promise.all([three(), loadModel(it.model)]); }
+  catch { return toast("No pude abrir el modelo 3D"); }
+  if (sel !== id || live || B.locked || findItem(id) !== it) return;   // something changed while loading
+  const v = viewOf(it), c = it.cam || defaultCam(v.W / v.H);
+  const cam = makeCamera(g.T, c, v.W / v.H);
+  applyView(cam, it);
+  const ctrl = new g.T.OrbitControls(cam, g.renderer.domElement);
+  ctrl.target.fromArray(c.t);
+  ctrl.minDistance = 0.05; ctrl.maxDistance = 100; ctrl.zoomToCursor = true;
+  ctrl.update();
+  ctrl.addEventListener("change", drawLive);
+  // Keep the camera saved after each gesture, in case the app is closed while orbiting.
+  ctrl.addEventListener("end", () => { it.cam = { p: cam.position.toArray(), t: ctrl.target.toArray(), fov: cam.fov }; it.sv = 0; save(); });
+  it.light = lightOf(it);   // edited in place by the light panel
+  live = { it, g, m, cam, ctrl, w: 0, h: 0 };
+  nodes.get(id)?.appendChild(g.renderer.domElement);
+  syncCamBar(); render();
+}
+function exitCam() {
+  if (!live) return;
+  const { it, g, cam, ctrl } = live;
+  live = null; showLightPanel(false);
+  it.cam = { p: cam.position.toArray(), t: ctrl.target.toArray(), fov: cam.fov };
+  ctrl.dispose(); g.renderer.domElement.remove();
+  refreshSnap(it); render(); save();
+}
+// Called from draw(): keeps the live canvas on its card and sized to it on screen.
+function sizeLive() {
+  const n = nodes.get(live.it.id);
+  if (!n) return exitCam();
+  const cv = live.g.renderer.domElement;
+  if (cv.parentNode !== n) n.appendChild(cv);
+  const w = Math.max(1, Math.round(live.it.w * B.cam.s)), h = Math.max(1, Math.round(w * live.it.a));
+  const key = JSON.stringify(viewOf(live.it));   // an edge drag can move the window without resizing it
+  if (w === live.w && h === live.h && key === live.key) return;
+  live.w = w; live.h = h; live.key = key;
+  live.g.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2, 2048 / Math.max(w, h)));
+  live.g.renderer.setSize(w, h, false);
+  applyView(live.cam, live.it);
+  drawLive();
+}
+function drawLive() {
+  if (!live) return;
+  lightUp(live.m, live.it.light, live.cam);
+  renderScene(live.g, live.m, live.cam, live.it.light);
+}
+function focusAt(x, y) {
+  if (!live) return;
+  const { g: { T, renderer }, cam, ctrl, m } = live, r = renderer.domElement.getBoundingClientRect();
+  const ray = new T.Raycaster();
+  ray.setFromCamera(new T.Vector2((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1), cam);
+  const hit = ray.intersectObject(m.root, true)[0];
+  if (!hit) return;
+  const d = hit.point.clone().sub(ctrl.target);
+  cam.position.add(d); ctrl.target.add(d); ctrl.update(); drawLive();
+}
+function syncCamBar() {
+  if (!live) return;
+  const mm = fovToMm(live.cam.fov);
+  $("#lens").value = mmToSlider(mm); $("#lensVal").textContent = Math.round(mm) + " mm";
+  syncLightPanel();
+}
+$("#camBtn").onclick = () => enterCam(sel);
+$("#camDone").onclick = exitCam;
+$("#camReset").onclick = () => {   // camera only: the light has its own presets
+  if (!live) return;
+  live.it.vw = null;   // the viewer becomes the whole frame again, so the model fits in it
+  const c = defaultCam(1 / live.it.a);
+  applyView(live.cam, live.it);
+  live.cam.fov = c.fov; live.cam.updateProjectionMatrix();
+  live.cam.position.fromArray(c.p); live.ctrl.target.fromArray(c.t); live.ctrl.update();
+  syncCamBar(); drawLive();
+};
+
+// Light panel: presets, then each setting by hand.
+const LIGHT_FIELDS = [   // [input id, key, label]
+  ["lAz", "az", v => Math.round(v) + "°"], ["lEl", "el", v => Math.round(v) + "°"],
+  ["lK", "k", v => v.toFixed(1)], ["lAmb", "amb", v => Math.round(v * 100) + " %"],
+  ["lRim", "rim", v => v.toFixed(1)], ["lTemp", "temp", v => Math.round(v) + " K"],
+];
+function showLightPanel(on) { $("#lightPanel").hidden = !on; $("#lightBtn").classList.toggle("on", on); }
+$("#lightBtn").onclick = () => showLightPanel($("#lightPanel").hidden);
+function syncLightPanel() {
+  if (!live) return;
+  const L = live.it.light;
+  for (const [id, key, fmt] of LIGHT_FIELDS) { $("#" + id).value = L[key]; $("#" + id + "V").textContent = fmt(L[key]); }
+  for (const b of $("#lSh").children) b.classList.toggle("on", +b.dataset.v === L.sh);
+  for (const b of $("#lMat").children) b.classList.toggle("on", b.dataset.k === L.mat);
+  const tint = MATERIALS.find(x => x[0] === L.mat)?.[2];
+  $("#lColorRow").hidden = !tint; if (tint) $("#lColor").value = L.color || tint;
+  $("#lCutRow").hidden = L.mat !== "values"; $("#lCut").value = L.cut; $("#lCutV").textContent = Math.round(L.cut * 100) + " %";
+  const same = (a, preset) => Object.keys(preset).every(k => a[k] === preset[k]);
+  for (const b of $("#lightPresets").children) b.classList.toggle("on", same(L, LIGHT_PRESETS[+b.dataset.i][1]));
+}
+for (const [id, key] of LIGHT_FIELDS) $("#" + id).oninput = e => {
+  if (!live) return;
+  live.it.light[key] = +e.target.value; syncLightPanel(); drawLive(); live.it.sv = 0; save();
+};
+const editLight = fn => { if (!live) return; fn(live.it.light); syncLightPanel(); drawLive(); live.it.sv = 0; save(); };
+MATERIALS.forEach(([k, name, tint]) => {
+  const b = document.createElement("button"); b.className = "pill"; b.textContent = name; b.dataset.k = k;
+  b.onclick = () => editLight(L => { L.mat = k; L.color = tint || null; });
+  $("#lMat").appendChild(b);
+});
+$("#lColor").oninput = e => editLight(L => { L.color = e.target.value; });
+$("#lCut").oninput = e => editLight(L => { L.cut = +e.target.value; });
+for (const [id, key] of [["lSh", "sh"]]) $("#" + id).onclick = e => {
+  const b = e.target.closest("button");
+  if (!b || !live) return;
+  live.it.light[key] = +b.dataset.v; syncLightPanel(); drawLive(); live.it.sv = 0; save();
+};
+LIGHT_PRESETS.forEach(([name], i) => {
+  const b = document.createElement("button"); b.className = "pill"; b.textContent = name; b.dataset.i = i;
+  b.onclick = () => { if (!live) return; Object.assign(live.it.light, LIGHT_PRESETS[i][1]); syncLightPanel(); drawLive(); live.it.sv = 0; save(); };
+  $("#lightPresets").appendChild(b);
+});
+// Changing the lens moves the camera so the model keeps its size on screen: only the perspective changes.
+$("#lens").oninput = e => {
+  if (!live) return;
+  const { cam, ctrl } = live, mm = sliderToMm(+e.target.value), fov = mmToFov(mm);
+  const k = Math.tan(cam.fov * Math.PI / 360) / Math.tan(fov * Math.PI / 360);
+  cam.position.sub(ctrl.target).multiplyScalar(k).add(ctrl.target);
+  cam.fov = fov; cam.updateProjectionMatrix(); ctrl.update();
+  $("#lensVal").textContent = Math.round(mm) + " mm"; drawLive();
+};
+$("#camShot").onclick = async () => {
+  if (!live) return;
+  const { it, cam, ctrl } = live;
+  const c = { p: cam.position.toArray(), t: ctrl.target.toArray(), fov: cam.fov };
+  try {
+    const blob = await renderShot(it.model, c, it.light, SHOT_SIDE, Math.max(1, Math.round(SHOT_SIDE * it.a)), it);
+    await importBlob(blob); save(); if (!trayEl.hidden) renderTray();
+    toast("Vista guardada en la bandeja");
+  } catch { toast("No pude guardar la vista"); }
+};
+
 // ---------- Canvas toolbar ----------
 function fitAll() {
   const left = trayRight() + 30, top = 80, m = 40;
@@ -519,7 +1085,7 @@ function fitAll() {
   render(); save();
 }
 $("#fit").onclick = fitAll;
-$("#lock").onclick = () => { B.locked = !B.locked; sel = null; toast(B.locked ? "Imágenes bloqueadas" : "Imágenes desbloqueadas"); render(); save(); };
+$("#lock").onclick = () => { exitCam(); B.locked = !B.locked; sel = null; toast(B.locked ? "Imágenes bloqueadas" : "Imágenes desbloqueadas"); render(); save(); };
 $("#theme").onclick = () => { IDX.light = !IDX.light; render(); save(); };
 function withSel(fn) { const it = findItem(sel); if (it) { fn(it); render(); save(); } }
 $("#front").onclick = () => withSel(it => { B.items = B.items.filter(i => i !== it); B.items.push(it); });
@@ -528,9 +1094,9 @@ $("#flip").onclick = () => withSel(it => { it.f = !it.f; });
 $("#gray").onclick = () => withSel(it => { it.g = !it.g; });
 $("#delete").onclick = () => withSel(it => {
   B.items = B.items.filter(i => i !== it); sel = null;
-  gcImage(it.img); if (!trayEl.hidden) renderTray();
+  dropSnap(it); gcImage(srcOf(it)); if (!trayEl.hidden) renderTray();
 });
-for (const b of document.querySelectorAll(".bar, #boards")) b.addEventListener("pointerdown", e => e.stopPropagation());
+for (const b of document.querySelectorAll(".bar, #boards, #lightPanel")) b.addEventListener("pointerdown", e => e.stopPropagation());
 
 // ---------- Boards (one per project) ----------
 function renderBoards() {
@@ -547,6 +1113,7 @@ function renderBoards() {
 $("#boardName").onclick = () => { const m = $("#boards"); m.hidden = !m.hidden; if (!m.hidden) renderBoards(); };
 async function openBoard(id) {
   if (id === IDX.current) return;
+  exitCam();
   await saveNow();
   const data = await dbGet("board:" + id).catch(() => null);
   IDX.current = id; B = data ? { ...freshBoard(), ...data } : freshBoard();
@@ -556,6 +1123,7 @@ async function openBoard(id) {
 $("#bNew").onclick = async () => {
   const name = (prompt("Nombre del tablero nuevo (por ejemplo, el proyecto):", "") || "").trim();
   if (!name) return;
+  exitCam();
   await saveNow();
   const id = newId();
   IDX.boards.push({ id, name });
@@ -571,8 +1139,13 @@ $("#bRename").onclick = () => {
 $("#bDelete").onclick = async () => {
   const b = IDX.boards.find(b => b.id === IDX.current); if (!b) return;
   if (!confirm(`¿Eliminar el tablero «${b.name}» y todas sus imágenes? No se puede deshacer.`)) return;
-  const imgs = new Set([...B.tray.map(t => t.id), ...B.items.map(i => i.img)]);
-  for (const id of imgs) { forgetURL("img:" + id); forgetURL("thumb:" + id); await dbDel("img:" + id).catch(() => {}); await dbDel("thumb:" + id).catch(() => {}); }
+  exitCam();
+  const imgs = new Set([...B.tray.map(t => t.id), ...B.items.map(srcOf)].filter(id => !isLib(id)));
+  for (const id of imgs) {
+    forgetURL("img:" + id); forgetURL("thumb:" + id); models.delete(id);
+    for (const k of ["img:", "thumb:", "model:"]) await dbDel(k + id).catch(() => {});
+  }
+  for (const it of B.items) await dropSnap(it);
   await dbDel("board:" + b.id).catch(() => {});
   IDX.boards = IDX.boards.filter(x => x.id !== b.id);
   if (!IDX.boards.length) IDX.boards.push({ id: newId(), name: "Mi tablero" });
